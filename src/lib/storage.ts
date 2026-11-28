@@ -123,11 +123,8 @@ export function synchronizeStudents(data: LessonsData): LessonsData {
 
 // ----------------- قراءة بيانات الدروس -----------------
 export async function getLessonsData(): Promise<LessonsData> {
-  // كاش ذاكرة فوري لتفادي تأخير كاش الـ CDN بعد الحفظ المباشر
-  if (memoryCache && Date.now() - memoryCache.timestamp < 30000) {
-    return JSON.parse(JSON.stringify(memoryCache.data));
-  }
-
+  // ملاحظة: لا نقرأ من ذاكرة المثيل هنا، لأن كل مثيل خادم قد يحمل نسخة قديمة
+  // بعد تعديل أو حذف حدث في مثيل آخر. المصدر الوحيد للحقيقة هو قاعدة Supabase.
   const supabase = getSupabaseClient();
 
   // 1. القراءة من جدول Supabase Database (الأسرع والأدق عبر PostgreSQL)
@@ -220,9 +217,7 @@ async function executeSave(data: LessonsData): Promise<void> {
   // دمج وقائي صارم لمنع فقدان الدروس أو التلاميذ عند حدوث أي خطأ في الكاش
   try {
     const existing = await getLessonsData();
-    if ((!data.lessons || data.lessons.length === 0) && existing.lessons && existing.lessons.length > 0) {
-      data.lessons = existing.lessons;
-    }
+    // ملاحظة: الدروس لا تُستعاد تلقائياً عند كونها فارغة، لأن حذف آخر درس يجب أن يُحفظ
     if ((!data.studentRoster || data.studentRoster.length === 0) && existing.studentRoster && existing.studentRoster.length > 0) {
       data.studentRoster = existing.studentRoster;
     }
@@ -259,32 +254,38 @@ async function executeSave(data: LessonsData): Promise<void> {
 
   // 1. الحفظ إلى Supabase Database & Storage
   const supabase = getSupabaseClient();
+
+  // على Vercel لا يوجد تخزين محلي دائم، لذلك يجب أن يفشل الحفظ بوضوح بدلاً من ضياع التعديل بصمت
+  if (!supabase && process.env.VERCEL) {
+    throw new Error("قاعدة البيانات غير مهيأة على الخادم (متغيرات Supabase مفقودة)");
+  }
+
   if (supabase) {
-    try {
-      await supabase
-        .from("math_platform_store")
-        .upsert({
-          id: "platform_state",
-          data,
-          updated_at: new Date().toISOString(),
-        });
-    } catch (dbSaveErr) {
-      console.error("Supabase DB upsert error:", dbSaveErr);
+    const { error: dbError } = await supabase
+      .from("math_platform_store")
+      .upsert({
+        id: "platform_state",
+        data,
+        updated_at: new Date().toISOString(),
+      });
+    if (dbError) {
+      console.error("Supabase DB upsert error:", dbError);
+      throw new Error("فشل حفظ البيانات في قاعدة البيانات: " + dbError.message);
     }
 
-    try {
-      await supabase.storage
-        .from(BUCKET_NAME)
-        .upload("lessons-db.json", Buffer.from(payload, "utf-8"), {
-          contentType: "application/json",
-          upsert: true,
-        });
-    } catch (saveErr) {
-      console.error("Supabase Storage save error on lessons-db.json:", saveErr);
+    const { error: storageError } = await supabase.storage
+      .from(BUCKET_NAME)
+      .upload("lessons-db.json", Buffer.from(payload, "utf-8"), {
+        contentType: "application/json",
+        upsert: true,
+      });
+    if (storageError) {
+      // نسخة الجدول هي المصدر الأساسي، لذا لا نفشل الحفظ بسبب نسخة الاحتياط فقط
+      console.error("Supabase Storage save error on lessons-db.json:", storageError);
     }
   }
 
-  // 2. حفظ نسخة محلية احتياطية
+  // نسخة محلية احتياطية (للتطوير المحلي فقط)
   ensureLocalDirs()
     .then(() => fs.writeFile(LOCAL_DATA_FILE, payload, "utf-8"))
     .catch(() => {});

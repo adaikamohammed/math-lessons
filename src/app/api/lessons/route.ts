@@ -174,16 +174,17 @@ export async function DELETE(req: NextRequest) {
 
     const [removed] = data.lessons.splice(index, 1);
 
-    // حذف الصور من التخزين
-    if (removed.images && Array.isArray(removed.images)) {
-      for (const img of removed.images) {
-        if (img?.url) {
-          await deleteImageFile(img.url);
-        }
+    // نحفظ القائمة أولاً؛ إذا فشل الحفظ لا نحذف الصور حتى لا يبقى الدرس بلا ملفات
+    await saveLessonsData(data);
+
+    // بعد نجاح الحفظ نحذف صور الدرس من التخزين
+    const images = [...(removed.images ?? []), ...(removed.homeworkImages ?? [])];
+    for (const img of images) {
+      if (img?.url) {
+        await deleteImageFile(img.url);
       }
     }
 
-    await saveLessonsData(data);
     return NextResponse.json({ success: true, deletedId: id });
   } catch (err: any) {
     console.error("DELETE lesson error:", err);
