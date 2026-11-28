@@ -1,22 +1,40 @@
-# دروس الرياضيات — 1 و 2 متوسط
+# منصة دروس الرياضيات (1 و 2 متوسط)
 
-موقع بسيط للتلاميذ: يمسح الـ QR ← يختار السنة ← يختار الدرس ← يشاهد صور الدرس ويفتحها أو يحمّلها.
+منصة للأستاذ والتلاميذ: دروس وأعمال موجهة وسلاسل وملخصات، مع النقاط والتقييم والانضباط والإعلانات وكشف النقاط للأولياء.
 
-- **التقنية:** Next.js + Tailwind + Supabase (قاعدة بيانات + تخزين الصور)
-- **صفحة التلاميذ:** `/`
-- **لوحة الأستاذ:** `/admin` (تسجيل دخول بالبريد وكلمة المرور)
+- **التقنية:** Next.js 16 (App Router) + React 19 + Tailwind 4 + Supabase، والنشر على Vercel.
+- **التلاميذ:** `/` — **لوحة الأستاذ:** `/admin` (تسجيل الدخول من زر القفل أسفل الصفحة).
 
-## الإعداد (مرة واحدة)
+## التخزين
+حالة المنصة كلها صف واحد JSON في جدول `public.math_platform_store` (`id = 'platform_state'`)، والملفات والصور في سلة Supabase Storage باسم `math-assets` (عامة للقراءة).
+الحفظ مشروط بنسخة الصف (`updated_at`) مع دمج التعارضات تلقائياً (`src/lib/merge.ts`)، فلا يمحو جهاز تعديل جهاز آخر.
 
-1. أنشئ مشروعاً في [supabase.com](https://supabase.com) (أو استعمل مشروعاً موجوداً).
-2. **SQL Editor** ← الصق محتوى `supabase/schema.sql` ← **Run**.
-3. **Authentication > Users > Add user** ← أنشئ حساب الأستاذ (بريد + كلمة مرور، فعّل *Auto Confirm*).
-4. **Project Settings > API** ← انسخ `Project URL` و `anon public key` إلى ملف `.env.local`:
-   ```
-   NEXT_PUBLIC_SUPABASE_URL=...
-   NEXT_PUBLIC_SUPABASE_ANON_KEY=...
-   ```
-5. تشغيل محلي: `npm install` ثم `npm run dev` ← http://localhost:3000
+## متغيرات البيئة (Vercel > Settings > Environment Variables)
+| المتغير | الغرض |
+|---|---|
+| `NEXT_PUBLIC_SUPABASE_URL` | رابط مشروع Supabase |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | المفتاح العام |
+| `SUPABASE_SERVICE_ROLE_KEY` | مفتاح الخدمة (للخادم فقط، لا يُنشر أبداً) |
+| `ADMIN_PASSWORD` | كلمة مرور الأستاذ (8 أحرف أو أكثر، **لا توجد قيمة افتراضية**) |
+| `SESSION_SECRET` | اختياري: سر توقيع الجلسة (وإلا يُشتق من كلمة المرور) |
+| `CRON_SECRET` | سر مهمة النسخ الاحتياطي اليومي |
 
-## النشر على Vercel
-أضف نفس المتغيرين في **Vercel > Settings > Environment Variables** ثم انشر.
+بعد تغيير أي متغير أعد النشر (Redeploy).
+
+## الأمان
+- جلسة الأستاذ كوكي موقّع بـ HMAC ينتهي بعد 7 أيام، وحد 5 محاولات دخول خاطئة كل 15 دقيقة.
+- بحث الأولياء عن النقاط محدود المعدل، وقائمة أسماء التلاميذ لا تُعرض للعموم (اقتراحات بعد 3 أحرف).
+- شغّل `supabase/phase0_security.sql` مرة واحدة في Supabase SQL Editor لإغلاق الكتابة العامة.
+- لا تضع بيانات التلاميذ في المستودع.
+
+## النسخ الاحتياطي
+`/api/cron/backup` (يومياً الساعة 03:00 UTC عبر `vercel.json`) ينسخ الحالة إلى `math-assets/backups/` ويحتفظ بـ 30 يوماً.
+
+## التطوير المحلي
+```
+npm install
+npm run dev        # http://localhost:3000
+npm run typecheck
+npm test
+```
+أنشئ `.env.local` بالمتغيرات أعلاه (ولا ترفعه إلى git).
