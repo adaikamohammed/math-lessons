@@ -30,12 +30,38 @@
       "id": "lesson_1m_n1",
       "type": "lessons",
       "field": "أنشطة عددية",
-      "files": [],
+      "files": [
+        {
+          "id": "img_1m_n1_1",
+          "name": "سبورة الدرس 1 : قراءة وكتابة عدد طبيعي (معدل) (صفحة 1)",
+          "url": "https://hpgzmbibwewzebufczrr.supabase.co/storage/v1/object/public/math-assets/images/1am/lesson_1m_n1/page_01.jpg",
+          "createdAt": "2026-11-28T17:26:45.082Z"
+        },
+        {
+          "id": "img_1m_n1_2",
+          "name": "سبورة الدرس 1 : قراءة وكتابة عدد طبيعي (معدل) (صفحة 2)",
+          "url": "https://hpgzmbibwewzebufczrr.supabase.co/storage/v1/object/public/math-assets/images/1am/lesson_1m_n1/page_02.jpg",
+          "createdAt": "2026-11-28T17:26:45.741Z"
+        }
+      ],
       "level": 1,
       "notes": "كتابة الأعداد بالكلمات والأرقام والمفردات الرياضية",
       "title": "قراءة وكتابة عدد طبيعي (معدل)",
       "views": 36,
-      "images": [],
+      "images": [
+        {
+          "id": "img_1m_n1_1",
+          "name": "سبورة الدرس 1 : قراءة وكتابة عدد طبيعي (معدل) (صفحة 1)",
+          "url": "https://hpgzmbibwewzebufczrr.supabase.co/storage/v1/object/public/math-assets/images/1am/lesson_1m_n1/page_01.jpg",
+          "createdAt": "2026-11-28T17:26:45.082Z"
+        },
+        {
+          "id": "img_1m_n1_2",
+          "name": "سبورة الدرس 1 : قراءة وكتابة عدد طبيعي (معدل) (صفحة 2)",
+          "url": "https://hpgzmbibwewzebufczrr.supabase.co/storage/v1/object/public/math-assets/images/1am/lesson_1m_n1/page_02.jpg",
+          "createdAt": "2026-11-28T17:26:45.741Z"
+        }
+      ],
       "number": 1,
       "section": "المقطع 1 : الأعداد الطبيعية والأعداد العشرية",
       "orderNumber": 1,
@@ -45,12 +71,50 @@
       "id": "lesson_1m_n2",
       "type": "lessons",
       "field": "أنشطة عددية",
-      "files": [],
+      "files": [
+        {
+          "id": "img_1m_n2_1",
+          "name": "سبورة الدرس 2 : جمع وطرح وضرب أعداد طبيعية (صفحة 1)",
+          "url": "https://hpgzmbibwewzebufczrr.supabase.co/storage/v1/object/public/math-assets/images/1am/lesson_1m_n2/page_01.jpg",
+          "createdAt": "2026-11-28T17:26:46.342Z"
+        },
+        {
+          "id": "img_1m_n2_2",
+          "name": "سبورة الدرس 2 : جمع وطرح وضرب أعداد طبيعية (صفحة 2)",
+          "url": "https://hpgzmbibwewzebufczrr.supabase.co/storage/v1/object/public/math-assets/images/1am/lesson_1m_n2/page_02.jpg",
+          "createdAt": "2026-11-28T17:26:47.427Z"
+        },
+        {
+          "id": "img_1m_n2_3",
+          "name": "سبورة الدرس 2 : جمع وطرح وضرب أعداد طبيعية (صفحة 3)",
+          "url": "https://hpgzmbibwewzebufczrr.supabase.co/storage/v1/object/public/math-assets/images/1am/lesson_1m_n2/page_03.jpg",
+          "createdAt": "2026-11-28T17:26:48.513Z"
+        }
+      ],
       "level": 1,
       "notes": "وضع العمليات عمودياً واستعمال خواص العمليات",
       "title": "جمع وطرح وضرب أعداد طبيعية",
       "views": 26,
-      "images": [],
+      "images": [
+        {
+          "id": "img_1m_n2_1",
+          "name": "سبورة الدرس 2 : جمع وطرح وضرب أعداد طبيعية (صفحة 1)",
+          "url": "https://hpgzmbibwewzebufczrr.supabase.co/storage/v1/object/public/math-assets/images/1am/lesson_1m_n2/page_01.jpg",
+          "createdAt": "2026-11-28T17:26:46.342Z"
+        },
+        {
+          "id": "img_1m_n2_2",
+          "name": "سبورة الدرس 2 : جمع وطرح وضرب أعداد طبيعية (صفحة 2)",
+          "url": "https://hpgzmbibwewzebufczrr.supabase.co/storage/v1/object/public/math-assets/images/1am/lesson_1m_n2/page_02.jpg",
+          "createdAt": "2026-11-28T17:26:47.427Z"
+        },
+        {
+          "id": "img_1m_n2_3",
+          "name": "سبورة الدرس 2 : جمع وطرح وضرب أعداد طبيعية (صفحة 3)",
+          "url": "https://hpgzmbibwewzebufczrr.supabase.co/storage/v1/object/public/math-assets/images/1am/lesson_1m_n2/page_03.jpg",
+          "createdAt": "2026-11-28T17:26:48.513Z"
+        }
+      ],
       "number": 2,
       "section": "المقطع 1 : الأعداد الطبيعية والأعداد العشرية",
       "orderNumber": 2,
@@ -60,12 +124,38 @@
       "id": "lesson_1m_n3",
       "type": "lessons",
       "field": "أنشطة عددية",
-      "files": [],
+      "files": [
+        {
+          "id": "img_1m_n3_1",
+          "name": "سبورة الدرس 3 : إستعمال الكتابة الكسرية والكتابة العشرية والإنتقال بينهما (صفحة 1)",
+          "url": "https://hpgzmbibwewzebufczrr.supabase.co/storage/v1/object/public/math-assets/images/1am/lesson_1m_n3/page_01.jpg",
+          "createdAt": "2026-11-28T17:26:49.228Z"
+        },
+        {
+          "id": "img_1m_n3_2",
+          "name": "سبورة الدرس 3 : إستعمال الكتابة الكسرية والكتابة العشرية والإنتقال بينهما (صفحة 2)",
+          "url": "https://hpgzmbibwewzebufczrr.supabase.co/storage/v1/object/public/math-assets/images/1am/lesson_1m_n3/page_02.jpg",
+          "createdAt": "2026-11-28T17:26:49.711Z"
+        }
+      ],
       "level": 1,
       "notes": "الانتقال بين الكسور العشرية والكتابة بالفاصلة",
       "title": "إستعمال الكتابة الكسرية والكتابة العشرية والإنتقال بينهما",
       "views": 26,
-      "images": [],
+      "images": [
+        {
+          "id": "img_1m_n3_1",
+          "name": "سبورة الدرس 3 : إستعمال الكتابة الكسرية والكتابة العشرية والإنتقال بينهما (صفحة 1)",
+          "url": "https://hpgzmbibwewzebufczrr.supabase.co/storage/v1/object/public/math-assets/images/1am/lesson_1m_n3/page_01.jpg",
+          "createdAt": "2026-11-28T17:26:49.228Z"
+        },
+        {
+          "id": "img_1m_n3_2",
+          "name": "سبورة الدرس 3 : إستعمال الكتابة الكسرية والكتابة العشرية والإنتقال بينهما (صفحة 2)",
+          "url": "https://hpgzmbibwewzebufczrr.supabase.co/storage/v1/object/public/math-assets/images/1am/lesson_1m_n3/page_02.jpg",
+          "createdAt": "2026-11-28T17:26:49.711Z"
+        }
+      ],
       "number": 3,
       "section": "المقطع 1 : الأعداد الطبيعية والأعداد العشرية",
       "orderNumber": 3,
@@ -75,12 +165,38 @@
       "id": "lesson_1m_n4",
       "type": "lessons",
       "field": "أنشطة عددية",
-      "files": [],
+      "files": [
+        {
+          "id": "img_1m_n4_1",
+          "name": "سبورة الدرس 4 : ضرب عدد عشري في 10 / 100 / 1000 أو في 0.1 / 0.01 / 0.001 (صفحة 1)",
+          "url": "https://hpgzmbibwewzebufczrr.supabase.co/storage/v1/object/public/math-assets/images/1am/lesson_1m_n4/page_01.jpg",
+          "createdAt": "2026-11-28T17:26:50.215Z"
+        },
+        {
+          "id": "img_1m_n4_2",
+          "name": "سبورة الدرس 4 : ضرب عدد عشري في 10 / 100 / 1000 أو في 0.1 / 0.01 / 0.001 (صفحة 2)",
+          "url": "https://hpgzmbibwewzebufczrr.supabase.co/storage/v1/object/public/math-assets/images/1am/lesson_1m_n4/page_02.jpg",
+          "createdAt": "2026-11-28T17:26:50.802Z"
+        }
+      ],
       "level": 1,
       "notes": "إزاحة الفاصلة إلى اليمين وإلى اليسار وقواعد الحساب السريع",
       "title": "ضرب عدد عشري في 10 / 100 / 1000 أو في 0.1 / 0.01 / 0.001",
       "views": 26,
-      "images": [],
+      "images": [
+        {
+          "id": "img_1m_n4_1",
+          "name": "سبورة الدرس 4 : ضرب عدد عشري في 10 / 100 / 1000 أو في 0.1 / 0.01 / 0.001 (صفحة 1)",
+          "url": "https://hpgzmbibwewzebufczrr.supabase.co/storage/v1/object/public/math-assets/images/1am/lesson_1m_n4/page_01.jpg",
+          "createdAt": "2026-11-28T17:26:50.215Z"
+        },
+        {
+          "id": "img_1m_n4_2",
+          "name": "سبورة الدرس 4 : ضرب عدد عشري في 10 / 100 / 1000 أو في 0.1 / 0.01 / 0.001 (صفحة 2)",
+          "url": "https://hpgzmbibwewzebufczrr.supabase.co/storage/v1/object/public/math-assets/images/1am/lesson_1m_n4/page_02.jpg",
+          "createdAt": "2026-11-28T17:26:50.802Z"
+        }
+      ],
       "number": 4,
       "section": "المقطع 1 : الأعداد الطبيعية والأعداد العشرية",
       "orderNumber": 4,
@@ -506,14 +622,14 @@
       "files": [
         {
           "id": "file_series_02_distribution",
-          "name": "السلسلة 02 : توزيع الضرب على الجمع والطرح.pdf",
           "url": "https://hpgzmbibwewzebufczrr.supabase.co/storage/v1/object/public/math-assets/documents/2am/series_02_distribution.pdf",
+          "name": "السلسلة 02 : توزيع الضرب على الجمع والطرح.pdf",
           "createdAt": "2026-11-28T16:31:04.454Z"
         },
         {
           "id": "file_summary_02_distribution",
-          "name": "ملخص 02 : توزيع الضرب على الجمع والطرح.pdf",
           "url": "https://hpgzmbibwewzebufczrr.supabase.co/storage/v1/object/public/math-assets/documents/2am/summary_02_distribution.pdf",
+          "name": "ملخص 02 : توزيع الضرب على الجمع والطرح.pdf",
           "createdAt": "2026-11-28T16:31:04.964Z"
         }
       ],
@@ -524,14 +640,14 @@
       "images": [
         {
           "id": "file_series_02_distribution",
-          "name": "السلسلة 02 : توزيع الضرب على الجمع والطرح.pdf",
           "url": "https://hpgzmbibwewzebufczrr.supabase.co/storage/v1/object/public/math-assets/documents/2am/series_02_distribution.pdf",
+          "name": "السلسلة 02 : توزيع الضرب على الجمع والطرح.pdf",
           "createdAt": "2026-11-28T16:31:04.454Z"
         },
         {
           "id": "file_summary_02_distribution",
-          "name": "ملخص 02 : توزيع الضرب على الجمع والطرح.pdf",
           "url": "https://hpgzmbibwewzebufczrr.supabase.co/storage/v1/object/public/math-assets/documents/2am/summary_02_distribution.pdf",
+          "name": "ملخص 02 : توزيع الضرب على الجمع والطرح.pdf",
           "createdAt": "2026-11-28T16:31:04.964Z"
         }
       ],
@@ -541,8 +657,8 @@
       "homeworkImages": [
         {
           "id": "file_series_02_distribution_solution",
-          "name": "حل السلسلة 02 : توزيع الضرب على الجمع والطرح.pdf",
           "url": "https://hpgzmbibwewzebufczrr.supabase.co/storage/v1/object/public/math-assets/documents/2am/series_02_distribution_solution.pdf",
+          "name": "حل السلسلة 02 : توزيع الضرب على الجمع والطرح.pdf",
           "createdAt": "2026-11-28T16:31:05.609Z"
         }
       ]
@@ -674,8 +790,8 @@
       "files": [
         {
           "id": "file_directed_02_distribution",
-          "name": "أعمال موجهة 02 : توزيع الضرب على الجمع والطرح.pdf",
           "url": "https://hpgzmbibwewzebufczrr.supabase.co/storage/v1/object/public/math-assets/documents/2am/directed_02_distribution.pdf",
+          "name": "أعمال موجهة 02 : توزيع الضرب على الجمع والطرح.pdf",
           "createdAt": "2026-11-28T16:31:06.063Z"
         }
       ],
@@ -686,8 +802,8 @@
       "images": [
         {
           "id": "file_directed_02_distribution",
-          "name": "أعمال موجهة 02 : توزيع الضرب على الجمع والطرح.pdf",
           "url": "https://hpgzmbibwewzebufczrr.supabase.co/storage/v1/object/public/math-assets/documents/2am/directed_02_distribution.pdf",
+          "name": "أعمال موجهة 02 : توزيع الضرب على الجمع والطرح.pdf",
           "createdAt": "2026-11-28T16:31:06.063Z"
         }
       ],
@@ -697,8 +813,8 @@
       "homeworkImages": [
         {
           "id": "file_directed_02_distribution_solution",
-          "name": "حل الأعمال الموجهة 02 : توزيع الضرب على الجمع والطرح.pdf",
           "url": "https://hpgzmbibwewzebufczrr.supabase.co/storage/v1/object/public/math-assets/documents/2am/directed_02_distribution_solution.pdf",
+          "name": "حل الأعمال الموجهة 02 : توزيع الضرب على الجمع والطرح.pdf",
           "createdAt": "2026-11-28T16:31:06.586Z"
         }
       ]
