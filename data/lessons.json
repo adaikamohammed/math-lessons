@@ -503,16 +503,49 @@
       "id": "lesson_2m_5",
       "type": "lessons",
       "field": "أنشطة عددية",
-      "files": [],
+      "files": [
+        {
+          "id": "file_series_02_distribution",
+          "name": "السلسلة 02 : توزيع الضرب على الجمع والطرح.pdf",
+          "url": "https://hpgzmbibwewzebufczrr.supabase.co/storage/v1/object/public/math-assets/documents/2am/series_02_distribution.pdf",
+          "createdAt": "2026-11-28T16:31:04.454Z"
+        },
+        {
+          "id": "file_summary_02_distribution",
+          "name": "ملخص 02 : توزيع الضرب على الجمع والطرح.pdf",
+          "url": "https://hpgzmbibwewzebufczrr.supabase.co/storage/v1/object/public/math-assets/documents/2am/summary_02_distribution.pdf",
+          "createdAt": "2026-11-28T16:31:04.964Z"
+        }
+      ],
       "level": 2,
       "notes": "توظيف خاصية التوزيع في الحساب الذهني والسريع والنشر والتبسيط",
       "title": "توزيع الضرب على الجمع والطرح",
       "views": 38,
-      "images": [],
+      "images": [
+        {
+          "id": "file_series_02_distribution",
+          "name": "السلسلة 02 : توزيع الضرب على الجمع والطرح.pdf",
+          "url": "https://hpgzmbibwewzebufczrr.supabase.co/storage/v1/object/public/math-assets/documents/2am/series_02_distribution.pdf",
+          "createdAt": "2026-11-28T16:31:04.454Z"
+        },
+        {
+          "id": "file_summary_02_distribution",
+          "name": "ملخص 02 : توزيع الضرب على الجمع والطرح.pdf",
+          "url": "https://hpgzmbibwewzebufczrr.supabase.co/storage/v1/object/public/math-assets/documents/2am/summary_02_distribution.pdf",
+          "createdAt": "2026-11-28T16:31:04.964Z"
+        }
+      ],
       "number": 3,
       "section": "المقطع 1 : العمليات على الأعداد الطبيعية والعشرية",
       "orderNumber": 5,
-      "homeworkImages": []
+      "homeworkImages": [
+        {
+          "id": "file_series_02_distribution_solution",
+          "name": "حل السلسلة 02 : توزيع الضرب على الجمع والطرح.pdf",
+          "url": "https://hpgzmbibwewzebufczrr.supabase.co/storage/v1/object/public/math-assets/documents/2am/series_02_distribution_solution.pdf",
+          "createdAt": "2026-11-28T16:31:05.609Z"
+        }
+      ]
     },
     {
       "id": "lesson_2m_6",
@@ -638,16 +671,37 @@
       "id": "directed_2m_2",
       "type": "directed_work",
       "field": "أنشطة عددية",
-      "files": [],
+      "files": [
+        {
+          "id": "file_directed_02_distribution",
+          "name": "أعمال موجهة 02 : توزيع الضرب على الجمع والطرح.pdf",
+          "url": "https://hpgzmbibwewzebufczrr.supabase.co/storage/v1/object/public/math-assets/documents/2am/directed_02_distribution.pdf",
+          "createdAt": "2026-11-28T16:31:06.063Z"
+        }
+      ],
       "level": 2,
       "notes": "النشر والتحليل المبسط لتسهيل الحساب",
       "title": "حصة الأعمال الموجهة 2 : توظيف خاصية توزيع الضرب على الجمع والطرح في الحساب الذهني والسريع",
       "views": 15,
-      "images": [],
+      "images": [
+        {
+          "id": "file_directed_02_distribution",
+          "name": "أعمال موجهة 02 : توزيع الضرب على الجمع والطرح.pdf",
+          "url": "https://hpgzmbibwewzebufczrr.supabase.co/storage/v1/object/public/math-assets/documents/2am/directed_02_distribution.pdf",
+          "createdAt": "2026-11-28T16:31:06.063Z"
+        }
+      ],
       "number": 2,
       "section": "حصص التفويج والأعمال الموجهة",
       "orderNumber": 2,
-      "homeworkImages": []
+      "homeworkImages": [
+        {
+          "id": "file_directed_02_distribution_solution",
+          "name": "حل الأعمال الموجهة 02 : توزيع الضرب على الجمع والطرح.pdf",
+          "url": "https://hpgzmbibwewzebufczrr.supabase.co/storage/v1/object/public/math-assets/documents/2am/directed_02_distribution_solution.pdf",
+          "createdAt": "2026-11-28T16:31:06.586Z"
+        }
+      ]
     },
     {
       "id": "directed_2m_3",
