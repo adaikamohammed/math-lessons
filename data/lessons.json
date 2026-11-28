@@ -33,14 +33,14 @@
       "files": [
         {
           "id": "img_1m_n1_1",
-          "name": "سبورة الدرس 1 : قراءة وكتابة عدد طبيعي (معدل) (صفحة 1)",
           "url": "https://hpgzmbibwewzebufczrr.supabase.co/storage/v1/object/public/math-assets/images/1am/lesson_1m_n1/page_01.jpg",
+          "name": "سبورة الدرس 1 : قراءة وكتابة عدد طبيعي (معدل) (صفحة 1)",
           "createdAt": "2026-11-28T17:26:45.082Z"
         },
         {
           "id": "img_1m_n1_2",
-          "name": "سبورة الدرس 1 : قراءة وكتابة عدد طبيعي (معدل) (صفحة 2)",
           "url": "https://hpgzmbibwewzebufczrr.supabase.co/storage/v1/object/public/math-assets/images/1am/lesson_1m_n1/page_02.jpg",
+          "name": "سبورة الدرس 1 : قراءة وكتابة عدد طبيعي (معدل) (صفحة 2)",
           "createdAt": "2026-11-28T17:26:45.741Z"
         }
       ],
@@ -51,14 +51,14 @@
       "images": [
         {
           "id": "img_1m_n1_1",
-          "name": "سبورة الدرس 1 : قراءة وكتابة عدد طبيعي (معدل) (صفحة 1)",
           "url": "https://hpgzmbibwewzebufczrr.supabase.co/storage/v1/object/public/math-assets/images/1am/lesson_1m_n1/page_01.jpg",
+          "name": "سبورة الدرس 1 : قراءة وكتابة عدد طبيعي (معدل) (صفحة 1)",
           "createdAt": "2026-11-28T17:26:45.082Z"
         },
         {
           "id": "img_1m_n1_2",
-          "name": "سبورة الدرس 1 : قراءة وكتابة عدد طبيعي (معدل) (صفحة 2)",
           "url": "https://hpgzmbibwewzebufczrr.supabase.co/storage/v1/object/public/math-assets/images/1am/lesson_1m_n1/page_02.jpg",
+          "name": "سبورة الدرس 1 : قراءة وكتابة عدد طبيعي (معدل) (صفحة 2)",
           "createdAt": "2026-11-28T17:26:45.741Z"
         }
       ],
@@ -74,20 +74,20 @@
       "files": [
         {
           "id": "img_1m_n2_1",
-          "name": "سبورة الدرس 2 : جمع وطرح وضرب أعداد طبيعية (صفحة 1)",
           "url": "https://hpgzmbibwewzebufczrr.supabase.co/storage/v1/object/public/math-assets/images/1am/lesson_1m_n2/page_01.jpg",
+          "name": "سبورة الدرس 2 : جمع وطرح وضرب أعداد طبيعية (صفحة 1)",
           "createdAt": "2026-11-28T17:26:46.342Z"
         },
         {
           "id": "img_1m_n2_2",
-          "name": "سبورة الدرس 2 : جمع وطرح وضرب أعداد طبيعية (صفحة 2)",
           "url": "https://hpgzmbibwewzebufczrr.supabase.co/storage/v1/object/public/math-assets/images/1am/lesson_1m_n2/page_02.jpg",
+          "name": "سبورة الدرس 2 : جمع وطرح وضرب أعداد طبيعية (صفحة 2)",
           "createdAt": "2026-11-28T17:26:47.427Z"
         },
         {
           "id": "img_1m_n2_3",
-          "name": "سبورة الدرس 2 : جمع وطرح وضرب أعداد طبيعية (صفحة 3)",
           "url": "https://hpgzmbibwewzebufczrr.supabase.co/storage/v1/object/public/math-assets/images/1am/lesson_1m_n2/page_03.jpg",
+          "name": "سبورة الدرس 2 : جمع وطرح وضرب أعداد طبيعية (صفحة 3)",
           "createdAt": "2026-11-28T17:26:48.513Z"
         }
       ],
@@ -98,20 +98,20 @@
       "images": [
         {
           "id": "img_1m_n2_1",
-          "name": "سبورة الدرس 2 : جمع وطرح وضرب أعداد طبيعية (صفحة 1)",
           "url": "https://hpgzmbibwewzebufczrr.supabase.co/storage/v1/object/public/math-assets/images/1am/lesson_1m_n2/page_01.jpg",
+          "name": "سبورة الدرس 2 : جمع وطرح وضرب أعداد طبيعية (صفحة 1)",
           "createdAt": "2026-11-28T17:26:46.342Z"
         },
         {
           "id": "img_1m_n2_2",
-          "name": "سبورة الدرس 2 : جمع وطرح وضرب أعداد طبيعية (صفحة 2)",
           "url": "https://hpgzmbibwewzebufczrr.supabase.co/storage/v1/object/public/math-assets/images/1am/lesson_1m_n2/page_02.jpg",
+          "name": "سبورة الدرس 2 : جمع وطرح وضرب أعداد طبيعية (صفحة 2)",
           "createdAt": "2026-11-28T17:26:47.427Z"
         },
         {
           "id": "img_1m_n2_3",
-          "name": "سبورة الدرس 2 : جمع وطرح وضرب أعداد طبيعية (صفحة 3)",
           "url": "https://hpgzmbibwewzebufczrr.supabase.co/storage/v1/object/public/math-assets/images/1am/lesson_1m_n2/page_03.jpg",
+          "name": "سبورة الدرس 2 : جمع وطرح وضرب أعداد طبيعية (صفحة 3)",
           "createdAt": "2026-11-28T17:26:48.513Z"
         }
       ],
@@ -127,14 +127,14 @@
       "files": [
         {
           "id": "img_1m_n3_1",
-          "name": "سبورة الدرس 3 : إستعمال الكتابة الكسرية والكتابة العشرية والإنتقال بينهما (صفحة 1)",
           "url": "https://hpgzmbibwewzebufczrr.supabase.co/storage/v1/object/public/math-assets/images/1am/lesson_1m_n3/page_01.jpg",
+          "name": "سبورة الدرس 3 : إستعمال الكتابة الكسرية والكتابة العشرية والإنتقال بينهما (صفحة 1)",
           "createdAt": "2026-11-28T17:26:49.228Z"
         },
         {
           "id": "img_1m_n3_2",
-          "name": "سبورة الدرس 3 : إستعمال الكتابة الكسرية والكتابة العشرية والإنتقال بينهما (صفحة 2)",
           "url": "https://hpgzmbibwewzebufczrr.supabase.co/storage/v1/object/public/math-assets/images/1am/lesson_1m_n3/page_02.jpg",
+          "name": "سبورة الدرس 3 : إستعمال الكتابة الكسرية والكتابة العشرية والإنتقال بينهما (صفحة 2)",
           "createdAt": "2026-11-28T17:26:49.711Z"
         }
       ],
@@ -145,14 +145,14 @@
       "images": [
         {
           "id": "img_1m_n3_1",
-          "name": "سبورة الدرس 3 : إستعمال الكتابة الكسرية والكتابة العشرية والإنتقال بينهما (صفحة 1)",
           "url": "https://hpgzmbibwewzebufczrr.supabase.co/storage/v1/object/public/math-assets/images/1am/lesson_1m_n3/page_01.jpg",
+          "name": "سبورة الدرس 3 : إستعمال الكتابة الكسرية والكتابة العشرية والإنتقال بينهما (صفحة 1)",
           "createdAt": "2026-11-28T17:26:49.228Z"
         },
         {
           "id": "img_1m_n3_2",
-          "name": "سبورة الدرس 3 : إستعمال الكتابة الكسرية والكتابة العشرية والإنتقال بينهما (صفحة 2)",
           "url": "https://hpgzmbibwewzebufczrr.supabase.co/storage/v1/object/public/math-assets/images/1am/lesson_1m_n3/page_02.jpg",
+          "name": "سبورة الدرس 3 : إستعمال الكتابة الكسرية والكتابة العشرية والإنتقال بينهما (صفحة 2)",
           "createdAt": "2026-11-28T17:26:49.711Z"
         }
       ],
@@ -168,14 +168,14 @@
       "files": [
         {
           "id": "img_1m_n4_1",
-          "name": "سبورة الدرس 4 : ضرب عدد عشري في 10 / 100 / 1000 أو في 0.1 / 0.01 / 0.001 (صفحة 1)",
           "url": "https://hpgzmbibwewzebufczrr.supabase.co/storage/v1/object/public/math-assets/images/1am/lesson_1m_n4/page_01.jpg",
+          "name": "سبورة الدرس 4 : ضرب عدد عشري في 10 / 100 / 1000 أو في 0.1 / 0.01 / 0.001 (صفحة 1)",
           "createdAt": "2026-11-28T17:26:50.215Z"
         },
         {
           "id": "img_1m_n4_2",
-          "name": "سبورة الدرس 4 : ضرب عدد عشري في 10 / 100 / 1000 أو في 0.1 / 0.01 / 0.001 (صفحة 2)",
           "url": "https://hpgzmbibwewzebufczrr.supabase.co/storage/v1/object/public/math-assets/images/1am/lesson_1m_n4/page_02.jpg",
+          "name": "سبورة الدرس 4 : ضرب عدد عشري في 10 / 100 / 1000 أو في 0.1 / 0.01 / 0.001 (صفحة 2)",
           "createdAt": "2026-11-28T17:26:50.802Z"
         }
       ],
@@ -186,14 +186,14 @@
       "images": [
         {
           "id": "img_1m_n4_1",
-          "name": "سبورة الدرس 4 : ضرب عدد عشري في 10 / 100 / 1000 أو في 0.1 / 0.01 / 0.001 (صفحة 1)",
           "url": "https://hpgzmbibwewzebufczrr.supabase.co/storage/v1/object/public/math-assets/images/1am/lesson_1m_n4/page_01.jpg",
+          "name": "سبورة الدرس 4 : ضرب عدد عشري في 10 / 100 / 1000 أو في 0.1 / 0.01 / 0.001 (صفحة 1)",
           "createdAt": "2026-11-28T17:26:50.215Z"
         },
         {
           "id": "img_1m_n4_2",
-          "name": "سبورة الدرس 4 : ضرب عدد عشري في 10 / 100 / 1000 أو في 0.1 / 0.01 / 0.001 (صفحة 2)",
           "url": "https://hpgzmbibwewzebufczrr.supabase.co/storage/v1/object/public/math-assets/images/1am/lesson_1m_n4/page_02.jpg",
+          "name": "سبورة الدرس 4 : ضرب عدد عشري في 10 / 100 / 1000 أو في 0.1 / 0.01 / 0.001 (صفحة 2)",
           "createdAt": "2026-11-28T17:26:50.802Z"
         }
       ],
@@ -206,12 +206,38 @@
       "id": "lesson_1m_n5",
       "type": "lessons",
       "field": "أنشطة عددية",
-      "files": [],
+      "files": [
+        {
+          "id": "img_1m_n5_1",
+          "name": "سبورة الدرس 5 : قسمة عدد عشري على 10 / 100 / 1000 أو في 0.1 / 0.01 / 0.001 (صفحة 1)",
+          "url": "https://hpgzmbibwewzebufczrr.supabase.co/storage/v1/object/public/math-assets/images/1am/lesson_1m_n5/page_01.jpg",
+          "createdAt": "2026-11-28T17:29:53.733Z"
+        },
+        {
+          "id": "img_1m_n5_2",
+          "name": "سبورة الدرس 5 : قسمة عدد عشري على 10 / 100 / 1000 أو في 0.1 / 0.01 / 0.001 (صفحة 2)",
+          "url": "https://hpgzmbibwewzebufczrr.supabase.co/storage/v1/object/public/math-assets/images/1am/lesson_1m_n5/page_02.jpg",
+          "createdAt": "2026-11-28T17:29:54.280Z"
+        }
+      ],
       "level": 1,
       "notes": "تطبيق قواعد الإزاحة وإضافة الأصفار",
       "title": "قسمة عدد عشري على 10 / 100 / 1000 أو في 0.1 / 0.01 / 0.001",
       "views": 27,
-      "images": [],
+      "images": [
+        {
+          "id": "img_1m_n5_1",
+          "name": "سبورة الدرس 5 : قسمة عدد عشري على 10 / 100 / 1000 أو في 0.1 / 0.01 / 0.001 (صفحة 1)",
+          "url": "https://hpgzmbibwewzebufczrr.supabase.co/storage/v1/object/public/math-assets/images/1am/lesson_1m_n5/page_01.jpg",
+          "createdAt": "2026-11-28T17:29:53.733Z"
+        },
+        {
+          "id": "img_1m_n5_2",
+          "name": "سبورة الدرس 5 : قسمة عدد عشري على 10 / 100 / 1000 أو في 0.1 / 0.01 / 0.001 (صفحة 2)",
+          "url": "https://hpgzmbibwewzebufczrr.supabase.co/storage/v1/object/public/math-assets/images/1am/lesson_1m_n5/page_02.jpg",
+          "createdAt": "2026-11-28T17:29:54.280Z"
+        }
+      ],
       "number": 5,
       "section": "المقطع 1 : الأعداد الطبيعية والأعداد العشرية",
       "orderNumber": 5,
@@ -221,12 +247,38 @@
       "id": "lesson_1m_n6",
       "type": "lessons",
       "field": "أنشطة عددية",
-      "files": [],
+      "files": [
+        {
+          "id": "img_1m_n6_1",
+          "name": "سبورة الدرس 6 : مقارنة وترتيب الأعداد العشرية (صفحة 1)",
+          "url": "https://hpgzmbibwewzebufczrr.supabase.co/storage/v1/object/public/math-assets/images/1am/lesson_1m_n6/page_01.jpg",
+          "createdAt": "2026-11-28T17:29:54.854Z"
+        },
+        {
+          "id": "img_1m_n6_2",
+          "name": "سبورة الدرس 6 : مقارنة وترتيب الأعداد العشرية (صفحة 2)",
+          "url": "https://hpgzmbibwewzebufczrr.supabase.co/storage/v1/object/public/math-assets/images/1am/lesson_1m_n6/page_02.jpg",
+          "createdAt": "2026-11-28T17:29:55.325Z"
+        }
+      ],
       "level": 1,
       "notes": "المقارنة بمقارنة الجزء الصحيح ثم الأجزاء من عشرة ومائة",
       "title": "مقارنة وترتيب الأعداد العشرية",
       "views": 58,
-      "images": [],
+      "images": [
+        {
+          "id": "img_1m_n6_1",
+          "name": "سبورة الدرس 6 : مقارنة وترتيب الأعداد العشرية (صفحة 1)",
+          "url": "https://hpgzmbibwewzebufczrr.supabase.co/storage/v1/object/public/math-assets/images/1am/lesson_1m_n6/page_01.jpg",
+          "createdAt": "2026-11-28T17:29:54.854Z"
+        },
+        {
+          "id": "img_1m_n6_2",
+          "name": "سبورة الدرس 6 : مقارنة وترتيب الأعداد العشرية (صفحة 2)",
+          "url": "https://hpgzmbibwewzebufczrr.supabase.co/storage/v1/object/public/math-assets/images/1am/lesson_1m_n6/page_02.jpg",
+          "createdAt": "2026-11-28T17:29:55.325Z"
+        }
+      ],
       "number": 6,
       "section": "المقطع 1 : الأعداد الطبيعية والأعداد العشرية",
       "orderNumber": 6,
@@ -236,12 +288,38 @@
       "id": "lesson_1m_n7",
       "type": "lessons",
       "field": "أنشطة عددية",
-      "files": [],
+      "files": [
+        {
+          "id": "img_1m_n7_1",
+          "name": "سبورة الدرس 7 : جمع وطرح وضرب أعداد عشرية (طريقة وضع العمليات عمودياً) (صفحة 1)",
+          "url": "https://hpgzmbibwewzebufczrr.supabase.co/storage/v1/object/public/math-assets/images/1am/lesson_1m_n7/page_01.jpg",
+          "createdAt": "2026-11-28T17:29:55.803Z"
+        },
+        {
+          "id": "img_1m_n7_2",
+          "name": "سبورة الدرس 7 : جمع وطرح وضرب أعداد عشرية (طريقة وضع العمليات عمودياً) (صفحة 2)",
+          "url": "https://hpgzmbibwewzebufczrr.supabase.co/storage/v1/object/public/math-assets/images/1am/lesson_1m_n7/page_02.jpg",
+          "createdAt": "2026-11-28T17:29:56.452Z"
+        }
+      ],
       "level": 1,
       "notes": "محاذاة الفواصل وجمع الأجزاء العشرية بدقة",
       "title": "جمع وطرح وضرب أعداد عشرية (طريقة وضع العمليات عمودياً)",
       "views": 48,
-      "images": [],
+      "images": [
+        {
+          "id": "img_1m_n7_1",
+          "name": "سبورة الدرس 7 : جمع وطرح وضرب أعداد عشرية (طريقة وضع العمليات عمودياً) (صفحة 1)",
+          "url": "https://hpgzmbibwewzebufczrr.supabase.co/storage/v1/object/public/math-assets/images/1am/lesson_1m_n7/page_01.jpg",
+          "createdAt": "2026-11-28T17:29:55.803Z"
+        },
+        {
+          "id": "img_1m_n7_2",
+          "name": "سبورة الدرس 7 : جمع وطرح وضرب أعداد عشرية (طريقة وضع العمليات عمودياً) (صفحة 2)",
+          "url": "https://hpgzmbibwewzebufczrr.supabase.co/storage/v1/object/public/math-assets/images/1am/lesson_1m_n7/page_02.jpg",
+          "createdAt": "2026-11-28T17:29:56.452Z"
+        }
+      ],
       "number": 7,
       "section": "المقطع 1 : الأعداد الطبيعية والأعداد العشرية",
       "orderNumber": 7,
@@ -251,12 +329,38 @@
       "id": "lesson_1m_n8",
       "type": "lessons",
       "field": "أنشطة عددية",
-      "files": [],
+      "files": [
+        {
+          "id": "img_1m_n8_1",
+          "name": "سبورة الدرس 8 : رتبة مقدار (المجموع، الفرق، الجداء) (صفحة 1)",
+          "url": "https://hpgzmbibwewzebufczrr.supabase.co/storage/v1/object/public/math-assets/images/1am/lesson_1m_n8/page_01.jpg",
+          "createdAt": "2026-11-28T17:29:56.890Z"
+        },
+        {
+          "id": "img_1m_n8_2",
+          "name": "سبورة الدرس 8 : رتبة مقدار (المجموع، الفرق، الجداء) (صفحة 2)",
+          "url": "https://hpgzmbibwewzebufczrr.supabase.co/storage/v1/object/public/math-assets/images/1am/lesson_1m_n8/page_02.jpg",
+          "createdAt": "2026-11-28T17:29:57.530Z"
+        }
+      ],
       "level": 1,
       "notes": "تقريب الأعداد للتنبؤ بالنتيجة والتأكد من معقولية الحساب",
       "title": "رتبة مقدار (المجموع، الفرق، الجداء)",
       "views": 44,
-      "images": [],
+      "images": [
+        {
+          "id": "img_1m_n8_1",
+          "name": "سبورة الدرس 8 : رتبة مقدار (المجموع، الفرق، الجداء) (صفحة 1)",
+          "url": "https://hpgzmbibwewzebufczrr.supabase.co/storage/v1/object/public/math-assets/images/1am/lesson_1m_n8/page_01.jpg",
+          "createdAt": "2026-11-28T17:29:56.890Z"
+        },
+        {
+          "id": "img_1m_n8_2",
+          "name": "سبورة الدرس 8 : رتبة مقدار (المجموع، الفرق، الجداء) (صفحة 2)",
+          "url": "https://hpgzmbibwewzebufczrr.supabase.co/storage/v1/object/public/math-assets/images/1am/lesson_1m_n8/page_02.jpg",
+          "createdAt": "2026-11-28T17:29:57.530Z"
+        }
+      ],
       "number": 8,
       "section": "المقطع 1 : الأعداد الطبيعية والأعداد العشرية",
       "orderNumber": 8,
@@ -266,12 +370,50 @@
       "id": "lesson_1m_n9",
       "type": "lessons",
       "field": "أنشطة عددية",
-      "files": [],
+      "files": [
+        {
+          "id": "img_1m_n9_1",
+          "name": "سبورة الدرس 9 : القسمة الإقليدية (حاصل وباقي القسمة) (صفحة 1)",
+          "url": "https://hpgzmbibwewzebufczrr.supabase.co/storage/v1/object/public/math-assets/images/1am/lesson_1m_n9/page_01.jpg",
+          "createdAt": "2026-11-28T17:29:58.022Z"
+        },
+        {
+          "id": "img_1m_n9_2",
+          "name": "سبورة الدرس 9 : القسمة الإقليدية (حاصل وباقي القسمة) (صفحة 2)",
+          "url": "https://hpgzmbibwewzebufczrr.supabase.co/storage/v1/object/public/math-assets/images/1am/lesson_1m_n9/page_02.jpg",
+          "createdAt": "2026-11-28T17:29:58.589Z"
+        },
+        {
+          "id": "img_1m_n9_3",
+          "name": "سبورة الدرس 9 : القسمة الإقليدية (حاصل وباقي القسمة) (صفحة 3)",
+          "url": "https://hpgzmbibwewzebufczrr.supabase.co/storage/v1/object/public/math-assets/images/1am/lesson_1m_n9/page_03.jpg",
+          "createdAt": "2026-11-28T17:29:59.049Z"
+        }
+      ],
       "level": 1,
       "notes": "المساواة المعبرة عن القسمة الإقليدية: المقسوم = المقسوم عليه × الحاصل + الباقي",
       "title": "القسمة الإقليدية (حاصل وباقي القسمة)",
       "views": 31,
-      "images": [],
+      "images": [
+        {
+          "id": "img_1m_n9_1",
+          "name": "سبورة الدرس 9 : القسمة الإقليدية (حاصل وباقي القسمة) (صفحة 1)",
+          "url": "https://hpgzmbibwewzebufczrr.supabase.co/storage/v1/object/public/math-assets/images/1am/lesson_1m_n9/page_01.jpg",
+          "createdAt": "2026-11-28T17:29:58.022Z"
+        },
+        {
+          "id": "img_1m_n9_2",
+          "name": "سبورة الدرس 9 : القسمة الإقليدية (حاصل وباقي القسمة) (صفحة 2)",
+          "url": "https://hpgzmbibwewzebufczrr.supabase.co/storage/v1/object/public/math-assets/images/1am/lesson_1m_n9/page_02.jpg",
+          "createdAt": "2026-11-28T17:29:58.589Z"
+        },
+        {
+          "id": "img_1m_n9_3",
+          "name": "سبورة الدرس 9 : القسمة الإقليدية (حاصل وباقي القسمة) (صفحة 3)",
+          "url": "https://hpgzmbibwewzebufczrr.supabase.co/storage/v1/object/public/math-assets/images/1am/lesson_1m_n9/page_03.jpg",
+          "createdAt": "2026-11-28T17:29:59.049Z"
+        }
+      ],
       "number": 9,
       "section": "المقطع 1 : الأعداد الطبيعية والأعداد العشرية",
       "orderNumber": 9,
@@ -281,12 +423,26 @@
       "id": "lesson_1m_n10",
       "type": "lessons",
       "field": "أنشطة عددية",
-      "files": [],
+      "files": [
+        {
+          "id": "img_1m_n10_1",
+          "name": "سبورة الدرس 10 : القسمة العشرية والقيم المقربة وحصر حاصل قسمة (صفحة 1)",
+          "url": "https://hpgzmbibwewzebufczrr.supabase.co/storage/v1/object/public/math-assets/images/1am/lesson_1m_n10/page_01.jpg",
+          "createdAt": "2026-11-28T17:29:59.485Z"
+        }
+      ],
       "level": 1,
       "notes": "القسمة التامة وغير التامة، القيمة المقربة بالنقصان وبالزيادة والمدور",
       "title": "القسمة العشرية والقيم المقربة وحصر حاصل قسمة",
       "views": 29,
-      "images": [],
+      "images": [
+        {
+          "id": "img_1m_n10_1",
+          "name": "سبورة الدرس 10 : القسمة العشرية والقيم المقربة وحصر حاصل قسمة (صفحة 1)",
+          "url": "https://hpgzmbibwewzebufczrr.supabase.co/storage/v1/object/public/math-assets/images/1am/lesson_1m_n10/page_01.jpg",
+          "createdAt": "2026-11-28T17:29:59.485Z"
+        }
+      ],
       "number": 10,
       "section": "المقطع 1 : الأعداد الطبيعية والأعداد العشرية",
       "orderNumber": 10,
@@ -296,12 +452,50 @@
       "id": "lesson_1m_n11",
       "type": "lessons",
       "field": "أنشطة عددية",
-      "files": [],
+      "files": [
+        {
+          "id": "img_1m_n11_1",
+          "name": "سبورة الدرس 11 : الكسور كحواصل قسمة وضرب كسر في عدد (صفحة 1)",
+          "url": "https://hpgzmbibwewzebufczrr.supabase.co/storage/v1/object/public/math-assets/images/1am/lesson_1m_n11/page_01.jpg",
+          "createdAt": "2026-11-28T17:29:59.910Z"
+        },
+        {
+          "id": "img_1m_n11_2",
+          "name": "سبورة الدرس 11 : الكسور كحواصل قسمة وضرب كسر في عدد (صفحة 2)",
+          "url": "https://hpgzmbibwewzebufczrr.supabase.co/storage/v1/object/public/math-assets/images/1am/lesson_1m_n11/page_02.jpg",
+          "createdAt": "2026-11-28T17:30:00.338Z"
+        },
+        {
+          "id": "img_1m_n11_3",
+          "name": "سبورة الدرس 11 : الكسور كحواصل قسمة وضرب كسر في عدد (صفحة 3)",
+          "url": "https://hpgzmbibwewzebufczrr.supabase.co/storage/v1/object/public/math-assets/images/1am/lesson_1m_n11/page_03.jpg",
+          "createdAt": "2026-11-28T17:30:00.770Z"
+        }
+      ],
       "level": 1,
       "notes": "التعرف على الكسر كحاصل قسمة عددين وتطبيقات الحساب",
       "title": "الكسور كحواصل قسمة وضرب كسر في عدد",
       "views": 25,
-      "images": [],
+      "images": [
+        {
+          "id": "img_1m_n11_1",
+          "name": "سبورة الدرس 11 : الكسور كحواصل قسمة وضرب كسر في عدد (صفحة 1)",
+          "url": "https://hpgzmbibwewzebufczrr.supabase.co/storage/v1/object/public/math-assets/images/1am/lesson_1m_n11/page_01.jpg",
+          "createdAt": "2026-11-28T17:29:59.910Z"
+        },
+        {
+          "id": "img_1m_n11_2",
+          "name": "سبورة الدرس 11 : الكسور كحواصل قسمة وضرب كسر في عدد (صفحة 2)",
+          "url": "https://hpgzmbibwewzebufczrr.supabase.co/storage/v1/object/public/math-assets/images/1am/lesson_1m_n11/page_02.jpg",
+          "createdAt": "2026-11-28T17:30:00.338Z"
+        },
+        {
+          "id": "img_1m_n11_3",
+          "name": "سبورة الدرس 11 : الكسور كحواصل قسمة وضرب كسر في عدد (صفحة 3)",
+          "url": "https://hpgzmbibwewzebufczrr.supabase.co/storage/v1/object/public/math-assets/images/1am/lesson_1m_n11/page_03.jpg",
+          "createdAt": "2026-11-28T17:30:00.770Z"
+        }
+      ],
       "number": 11,
       "section": "المقطع 1 : الأعداد الطبيعية والأعداد العشرية",
       "orderNumber": 11,
