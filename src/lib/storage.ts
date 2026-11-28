@@ -2,6 +2,7 @@ import { createClient, SupabaseClient } from "@supabase/supabase-js";
 import fs from "fs/promises";
 import path from "path";
 import { Lesson, LessonsData } from "./types";
+import { mergeStates } from "./merge";
 import seedLessonsData from "../../data/lessons.json";
 
 // نسخة احتياطية مضمّنة في البناء (مستوردة من data/lessons.json)
@@ -42,6 +43,9 @@ let writeQueue: Promise<any> = Promise.resolve();
 
 // كاش ذاكرة فوري لمنع قراءة بيانات قديمة من كاش CDN بعد الحفظ المباشر
 let memoryCache: { data: LessonsData; timestamp: number } | null = null;
+
+// نسخة قاعدة البيانات التي قُرئ منها كل كائن بيانات، لنعرف عند الحفظ هل غيّر جهاز آخر الحالة في الأثناء
+const baseVersions = new WeakMap<LessonsData, { updatedAt: string; snapshot: LessonsData }>();
 
 function normalizeClass(raw?: string): string {
   if (!raw) return "1م1";
@@ -132,12 +136,15 @@ export async function getLessonsData(): Promise<LessonsData> {
     try {
       const { data: row, error } = await supabase
         .from("math_platform_store")
-        .select("data")
+        .select("data, updated_at")
         .eq("id", "platform_state")
         .single();
 
-      if (!error && row && row.data && Array.isArray(row.data.lessons) && row.data.lessons.length > 0) {
+      if (!error && row && row.data && Array.isArray(row.data.lessons)) {
         const result = synchronizeStudents(row.data);
+        if (row.updated_at) {
+          baseVersions.set(result, { updatedAt: row.updated_at, snapshot: JSON.parse(JSON.stringify(result)) });
+        }
         memoryCache = { data: JSON.parse(JSON.stringify(result)), timestamp: Date.now() };
         ensureLocalDirs()
           .then(() => fs.writeFile(LOCAL_DATA_FILE, JSON.stringify(result, null, 2), "utf-8"))
@@ -209,6 +216,69 @@ export async function getLessonsData(): Promise<LessonsData> {
   return fallback;
 }
 
+const MAX_SAVE_ATTEMPTS = 6;
+
+// حفظ آمن من التعارض: نكتب فقط إن لم يتغير الصف منذ قراءته، وإلا ندمج تعديلنا مع آخر نسخة ونعيد المحاولة
+async function persistState(supabase: SupabaseClient, data: LessonsData): Promise<LessonsData> {
+  const base = baseVersions.get(data);
+  let mine: LessonsData = data;
+  let expected: string | null = base?.updatedAt ?? null;
+  let snapshot: LessonsData | null = base?.snapshot ?? null;
+
+  for (let attempt = 0; attempt < MAX_SAVE_ATTEMPTS; attempt++) {
+    const nowIso = new Date().toISOString();
+
+    if (expected === null || snapshot === null) {
+      // لا نعرف نسخة مرجعية (أول كتابة أو قراءة من مصدر بديل): كتابة مباشرة
+      const { error } = await supabase
+        .from("math_platform_store")
+        .upsert({ id: "platform_state", data: mine, updated_at: nowIso });
+      if (error) {
+        console.error("Supabase DB upsert error:", error);
+        throw new Error("فشل حفظ البيانات في قاعدة البيانات: " + error.message);
+      }
+      return finish(data, mine, nowIso);
+    }
+
+    const { data: updated, error } = await supabase
+      .from("math_platform_store")
+      .update({ data: mine, updated_at: nowIso })
+      .eq("id", "platform_state")
+      .eq("updated_at", expected)
+      .select("id");
+    if (error) {
+      console.error("Supabase DB update error:", error);
+      throw new Error("فشل حفظ البيانات في قاعدة البيانات: " + error.message);
+    }
+    if (updated && updated.length > 0) return finish(data, mine, nowIso);
+
+    // تعارض: جهاز آخر حفظ قبلنا. ندمج تعديلنا مع آخر نسخة ثم نعيد المحاولة
+    const { data: row, error: readError } = await supabase
+      .from("math_platform_store")
+      .select("data, updated_at")
+      .eq("id", "platform_state")
+      .single();
+    if (readError || !row?.data || !row.updated_at) {
+      throw new Error("تعذر دمج التعديلات المتزامنة، أعد المحاولة");
+    }
+    const theirs = synchronizeStudents(row.data as LessonsData);
+    mine = mergeStates(snapshot, mine, theirs);
+    snapshot = JSON.parse(JSON.stringify(theirs));
+    expected = row.updated_at;
+  }
+  throw new Error("تعذر الحفظ بسبب تعديلات متزامنة كثيرة، أعد المحاولة بعد لحظات");
+}
+
+function finish(data: LessonsData, saved: LessonsData, updatedAt: string): LessonsData {
+  if (saved !== data) {
+    // نُظهر الحالة المدموجة في الكائن الأصلي ليبقى متسقاً إن حُفظ مرة أخرى
+    for (const key of Object.keys(data)) delete (data as unknown as Record<string, unknown>)[key];
+    Object.assign(data, saved);
+  }
+  baseVersions.set(data, { updatedAt, snapshot: JSON.parse(JSON.stringify(data)) });
+  return data;
+}
+
 // ----------------- حفظ بيانات الدروس -----------------
 async function executeSave(data: LessonsData): Promise<void> {
   synchronizeStudents(data);
@@ -250,7 +320,6 @@ async function executeSave(data: LessonsData): Promise<void> {
   }
 
   synchronizeStudents(data);
-  const payload = JSON.stringify(data, null, 2);
 
   // 1. الحفظ إلى Supabase Database & Storage
   const supabase = getSupabaseClient();
@@ -260,22 +329,14 @@ async function executeSave(data: LessonsData): Promise<void> {
     throw new Error("قاعدة البيانات غير مهيأة على الخادم (متغيرات Supabase مفقودة)");
   }
 
+  let finalData = data;
   if (supabase) {
-    const { error: dbError } = await supabase
-      .from("math_platform_store")
-      .upsert({
-        id: "platform_state",
-        data,
-        updated_at: new Date().toISOString(),
-      });
-    if (dbError) {
-      console.error("Supabase DB upsert error:", dbError);
-      throw new Error("فشل حفظ البيانات في قاعدة البيانات: " + dbError.message);
-    }
+    finalData = await persistState(supabase, data);
+    const finalPayload = JSON.stringify(finalData, null, 2);
 
     const { error: storageError } = await supabase.storage
       .from(BUCKET_NAME)
-      .upload("lessons-db.json", Buffer.from(payload, "utf-8"), {
+      .upload("lessons-db.json", Buffer.from(finalPayload, "utf-8"), {
         contentType: "application/json",
         upsert: true,
       });
@@ -287,7 +348,7 @@ async function executeSave(data: LessonsData): Promise<void> {
 
   // نسخة محلية احتياطية (للتطوير المحلي فقط)
   ensureLocalDirs()
-    .then(() => fs.writeFile(LOCAL_DATA_FILE, payload, "utf-8"))
+    .then(() => fs.writeFile(LOCAL_DATA_FILE, JSON.stringify(finalData, null, 2), "utf-8"))
     .catch(() => {});
 }
 
