@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getLessonsData } from "@/lib/storage";
+import { getClientIp, isLimited, recordHit } from "@/lib/rateLimit";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -58,6 +59,17 @@ function normalizeClass(cls?: string): string {
 }
 
 export async function POST(req: NextRequest) {
+  // حد معدل لمنع تخمين تواريخ الميلاد
+  const rlKey = `lookup:${getClientIp(req)}`;
+  const rl = isLimited(rlKey, 15, 10 * 60 * 1000);
+  if (rl.limited) {
+    return NextResponse.json(
+      { error: "محاولات بحث كثيرة. يرجى المحاولة بعد قليل." },
+      { status: 429, headers: { "Retry-After": String(rl.retryAfterSec) } }
+    );
+  }
+  recordHit(rlKey, 10 * 60 * 1000);
+
   try {
     const body = await req.json();
     const { className, studentName, studentId, birthDate, trimester = 1 } = body;

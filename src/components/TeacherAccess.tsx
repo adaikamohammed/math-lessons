@@ -1,48 +1,15 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import Link from "next/link";
 import { Lock, Sparkles, ExternalLink, X, ClipboardCheck, Settings, CheckCircle2 } from "lucide-react";
 
 export function TeacherAccess() {
   const [isOpen, setIsOpen] = useState(false);
-  const [typedCode, setTypedCode] = useState("");
   const [inputCode, setInputCode] = useState("");
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [errorMsg, setErrorMsg] = useState("");
   const [loading, setLoading] = useState(false);
-
-  // 1. مراقبة الكتابة السرية في أي مكان بالصفحة (لو كتب adaika2026 يفتح فوراً)
-  useEffect(() => {
-    let buffer = "";
-    const handleKeyDown = (e: KeyboardEvent) => {
-      // تجاهل إذا كان يكتب داخل حقل إدخال عادي
-      const target = e.target as HTMLElement;
-      if (target.tagName === "INPUT" || target.tagName === "TEXTAREA") return;
-
-      buffer += e.key.toLowerCase();
-      if (buffer.length > 20) buffer = buffer.slice(-20);
-
-      if (buffer.includes("adaika2026")) {
-        buffer = "";
-        doAuth("adaika2026");
-      }
-    };
-
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, []);
-
-  // 2. فحص الرابط المباشر (مثل ?code=adaika2026)
-  useEffect(() => {
-    if (typeof window !== "undefined") {
-      const params = new URLSearchParams(window.location.search);
-      const code = params.get("code");
-      if (code && code.toLowerCase() === "adaika2026") {
-        doAuth("adaika2026");
-      }
-    }
-  }, []);
 
   const doAuth = async (pass: string) => {
     setLoading(true);
