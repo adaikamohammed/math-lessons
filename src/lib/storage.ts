@@ -2,6 +2,7 @@ import { put, del, list, get } from "@vercel/blob";
 import fs from "fs/promises";
 import path from "path";
 import { Lesson, LessonsData } from "./types";
+import seedLessonsData from "../../data/lessons.json";
 
 const LOCAL_DATA_DIR = path.join(process.cwd(), "data");
 const LOCAL_DATA_FILE = path.join(LOCAL_DATA_DIR, "lessons.json");
@@ -164,11 +165,19 @@ export async function getLessonsData(): Promise<LessonsData> {
     }
   }
 
-  // Local fallback
+  // Local fallback: الملف مستورد كوحدة (import) حتى يُضمَّن في بناء Vercel
+  let json: any;
   try {
-    await ensureLocalDirs();
-    const data = await fs.readFile(LOCAL_DATA_FILE, "utf-8");
-    const json = JSON.parse(data);
+    json = seedLessonsData as any;
+  } catch {
+    json = null;
+  }
+  try {
+    if (!json) {
+      await ensureLocalDirs();
+      const data = await fs.readFile(LOCAL_DATA_FILE, "utf-8");
+      json = JSON.parse(data);
+    }
     return {
       lessons: Array.isArray(json.lessons) ? json.lessons : [],
       summons: Array.isArray(json.summons) ? json.summons : [],
