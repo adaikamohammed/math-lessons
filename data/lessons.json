@@ -30,420 +30,192 @@
       "id": "lesson_1m_n1",
       "type": "lessons",
       "field": "أنشطة عددية",
-      "files": [
-        {
-          "id": "img_1m_1",
-          "url": "https://hpgzmbibwewzebufczrr.supabase.co/storage/v1/object/public/math-assets/images/1am/remplacement_p2.png",
-          "name": "سبورة الدرس 1 : قراءة وكتابة عدد طبيعي (معدل)"
-        }
-      ],
+      "files": [],
       "level": 1,
       "notes": "كتابة الأعداد بالكلمات والأرقام والمفردات الرياضية",
       "title": "قراءة وكتابة عدد طبيعي (معدل)",
       "views": 36,
-      "images": [
-        {
-          "id": "img_1m_1",
-          "url": "https://hpgzmbibwewzebufczrr.supabase.co/storage/v1/object/public/math-assets/images/1am/remplacement_p2.png",
-          "name": "سبورة الدرس 1 : قراءة وكتابة عدد طبيعي (معدل)"
-        }
-      ],
+      "images": [],
       "number": 1,
       "section": "المقطع 1 : الأعداد الطبيعية والأعداد العشرية",
       "orderNumber": 1,
-      "homeworkImages": [
-        {
-          "id": "hw_1m_1",
-          "url": "https://hpgzmbibwewzebufczrr.supabase.co/storage/v1/object/public/math-assets/images/1am/t1.png",
-          "name": "حل الواجب المنزلي للدرس 1"
-        }
-      ]
+      "homeworkImages": []
     },
     {
       "id": "lesson_1m_n2",
       "type": "lessons",
       "field": "أنشطة عددية",
-      "files": [
-        {
-          "id": "img_1m_2",
-          "url": "https://hpgzmbibwewzebufczrr.supabase.co/storage/v1/object/public/math-assets/images/1am/remplacement_p3.png",
-          "name": "سبورة الدرس 2 : جمع وطرح وضرب أعداد طبيعية"
-        }
-      ],
+      "files": [],
       "level": 1,
       "notes": "وضع العمليات عمودياً واستعمال خواص العمليات",
       "title": "جمع وطرح وضرب أعداد طبيعية",
       "views": 26,
-      "images": [
-        {
-          "id": "img_1m_2",
-          "url": "https://hpgzmbibwewzebufczrr.supabase.co/storage/v1/object/public/math-assets/images/1am/remplacement_p3.png",
-          "name": "سبورة الدرس 2 : جمع وطرح وضرب أعداد طبيعية"
-        }
-      ],
+      "images": [],
       "number": 2,
       "section": "المقطع 1 : الأعداد الطبيعية والأعداد العشرية",
       "orderNumber": 2,
-      "homeworkImages": [
-        {
-          "id": "hw_1m_2",
-          "url": "https://hpgzmbibwewzebufczrr.supabase.co/storage/v1/object/public/math-assets/images/1am/t2.png",
-          "name": "حل الواجب المنزلي للدرس 2"
-        }
-      ]
+      "homeworkImages": []
     },
     {
       "id": "lesson_1m_n3",
       "type": "lessons",
       "field": "أنشطة عددية",
-      "files": [
-        {
-          "id": "img_1m_3",
-          "url": "https://hpgzmbibwewzebufczrr.supabase.co/storage/v1/object/public/math-assets/images/1am/remplacement_p4.png",
-          "name": "سبورة الدرس 3 : إستعمال الكتابة الكسرية والكتابة العشرية والإنتقال بينهما"
-        }
-      ],
+      "files": [],
       "level": 1,
       "notes": "الانتقال بين الكسور العشرية والكتابة بالفاصلة",
       "title": "إستعمال الكتابة الكسرية والكتابة العشرية والإنتقال بينهما",
       "views": 26,
-      "images": [
-        {
-          "id": "img_1m_3",
-          "url": "https://hpgzmbibwewzebufczrr.supabase.co/storage/v1/object/public/math-assets/images/1am/remplacement_p4.png",
-          "name": "سبورة الدرس 3 : إستعمال الكتابة الكسرية والكتابة العشرية والإنتقال بينهما"
-        }
-      ],
+      "images": [],
       "number": 3,
       "section": "المقطع 1 : الأعداد الطبيعية والأعداد العشرية",
       "orderNumber": 3,
-      "homeworkImages": [
-        {
-          "id": "hw_1m_3",
-          "url": "https://hpgzmbibwewzebufczrr.supabase.co/storage/v1/object/public/math-assets/images/1am/t3.png",
-          "name": "حل الواجب المنزلي للدرس 3"
-        }
-      ]
+      "homeworkImages": []
     },
     {
       "id": "lesson_1m_n4",
       "type": "lessons",
       "field": "أنشطة عددية",
-      "files": [
-        {
-          "id": "img_1m_4",
-          "url": "https://hpgzmbibwewzebufczrr.supabase.co/storage/v1/object/public/math-assets/images/1am/remplacement_p1.png",
-          "name": "سبورة الدرس 4 : ضرب عدد عشري في 10 / 100 / 1000 أو في 0.1 / 0.01 / 0.001"
-        }
-      ],
+      "files": [],
       "level": 1,
       "notes": "إزاحة الفاصلة إلى اليمين وإلى اليسار وقواعد الحساب السريع",
       "title": "ضرب عدد عشري في 10 / 100 / 1000 أو في 0.1 / 0.01 / 0.001",
       "views": 26,
-      "images": [
-        {
-          "id": "img_1m_4",
-          "url": "https://hpgzmbibwewzebufczrr.supabase.co/storage/v1/object/public/math-assets/images/1am/remplacement_p1.png",
-          "name": "سبورة الدرس 4 : ضرب عدد عشري في 10 / 100 / 1000 أو في 0.1 / 0.01 / 0.001"
-        }
-      ],
+      "images": [],
       "number": 4,
       "section": "المقطع 1 : الأعداد الطبيعية والأعداد العشرية",
       "orderNumber": 4,
-      "homeworkImages": [
-        {
-          "id": "hw_1m_4",
-          "url": "https://hpgzmbibwewzebufczrr.supabase.co/storage/v1/object/public/math-assets/images/1am/t1.png",
-          "name": "حل الواجب المنزلي للدرس 4"
-        }
-      ]
+      "homeworkImages": []
     },
     {
       "id": "lesson_1m_n5",
       "type": "lessons",
       "field": "أنشطة عددية",
-      "files": [
-        {
-          "id": "img_1m_5",
-          "url": "https://hpgzmbibwewzebufczrr.supabase.co/storage/v1/object/public/math-assets/images/1am/remplacement_p2.png",
-          "name": "سبورة الدرس 5 : قسمة عدد عشري على 10 / 100 / 1000 أو في 0.1 / 0.01 / 0.001"
-        }
-      ],
+      "files": [],
       "level": 1,
       "notes": "تطبيق قواعد الإزاحة وإضافة الأصفار",
       "title": "قسمة عدد عشري على 10 / 100 / 1000 أو في 0.1 / 0.01 / 0.001",
       "views": 27,
-      "images": [
-        {
-          "id": "img_1m_5",
-          "url": "https://hpgzmbibwewzebufczrr.supabase.co/storage/v1/object/public/math-assets/images/1am/remplacement_p2.png",
-          "name": "سبورة الدرس 5 : قسمة عدد عشري على 10 / 100 / 1000 أو في 0.1 / 0.01 / 0.001"
-        }
-      ],
+      "images": [],
       "number": 5,
       "section": "المقطع 1 : الأعداد الطبيعية والأعداد العشرية",
       "orderNumber": 5,
-      "homeworkImages": [
-        {
-          "id": "hw_1m_5",
-          "url": "https://hpgzmbibwewzebufczrr.supabase.co/storage/v1/object/public/math-assets/images/1am/t2.png",
-          "name": "حل الواجب المنزلي للدرس 5"
-        }
-      ]
+      "homeworkImages": []
     },
     {
       "id": "lesson_1m_n6",
       "type": "lessons",
       "field": "أنشطة عددية",
-      "files": [
-        {
-          "id": "img_1m_6",
-          "url": "https://hpgzmbibwewzebufczrr.supabase.co/storage/v1/object/public/math-assets/images/1am/remplacement_p3.png",
-          "name": "سبورة الدرس 6 : مقارنة وترتيب الأعداد العشرية"
-        }
-      ],
+      "files": [],
       "level": 1,
       "notes": "المقارنة بمقارنة الجزء الصحيح ثم الأجزاء من عشرة ومائة",
       "title": "مقارنة وترتيب الأعداد العشرية",
       "views": 58,
-      "images": [
-        {
-          "id": "img_1m_6",
-          "url": "https://hpgzmbibwewzebufczrr.supabase.co/storage/v1/object/public/math-assets/images/1am/remplacement_p3.png",
-          "name": "سبورة الدرس 6 : مقارنة وترتيب الأعداد العشرية"
-        }
-      ],
+      "images": [],
       "number": 6,
       "section": "المقطع 1 : الأعداد الطبيعية والأعداد العشرية",
       "orderNumber": 6,
-      "homeworkImages": [
-        {
-          "id": "hw_1m_6",
-          "url": "https://hpgzmbibwewzebufczrr.supabase.co/storage/v1/object/public/math-assets/images/1am/t3.png",
-          "name": "حل الواجب المنزلي للدرس 6"
-        }
-      ]
+      "homeworkImages": []
     },
     {
       "id": "lesson_1m_n7",
       "type": "lessons",
       "field": "أنشطة عددية",
-      "files": [
-        {
-          "id": "img_1m_7",
-          "url": "https://hpgzmbibwewzebufczrr.supabase.co/storage/v1/object/public/math-assets/images/1am/remplacement_p4.png",
-          "name": "سبورة الدرس 7 : جمع وطرح وضرب أعداد عشرية (طريقة وضع العمليات عمودياً)"
-        }
-      ],
+      "files": [],
       "level": 1,
       "notes": "محاذاة الفواصل وجمع الأجزاء العشرية بدقة",
       "title": "جمع وطرح وضرب أعداد عشرية (طريقة وضع العمليات عمودياً)",
       "views": 48,
-      "images": [
-        {
-          "id": "img_1m_7",
-          "url": "https://hpgzmbibwewzebufczrr.supabase.co/storage/v1/object/public/math-assets/images/1am/remplacement_p4.png",
-          "name": "سبورة الدرس 7 : جمع وطرح وضرب أعداد عشرية (طريقة وضع العمليات عمودياً)"
-        }
-      ],
+      "images": [],
       "number": 7,
       "section": "المقطع 1 : الأعداد الطبيعية والأعداد العشرية",
       "orderNumber": 7,
-      "homeworkImages": [
-        {
-          "id": "hw_1m_7",
-          "url": "https://hpgzmbibwewzebufczrr.supabase.co/storage/v1/object/public/math-assets/images/1am/t1.png",
-          "name": "حل الواجب المنزلي للدرس 7"
-        }
-      ]
+      "homeworkImages": []
     },
     {
       "id": "lesson_1m_n8",
       "type": "lessons",
       "field": "أنشطة عددية",
-      "files": [
-        {
-          "id": "img_1m_8",
-          "url": "https://hpgzmbibwewzebufczrr.supabase.co/storage/v1/object/public/math-assets/images/1am/remplacement_p1.png",
-          "name": "سبورة الدرس 8 : رتبة مقدار (المجموع، الفرق، الجداء)"
-        }
-      ],
+      "files": [],
       "level": 1,
       "notes": "تقريب الأعداد للتنبؤ بالنتيجة والتأكد من معقولية الحساب",
       "title": "رتبة مقدار (المجموع، الفرق، الجداء)",
       "views": 44,
-      "images": [
-        {
-          "id": "img_1m_8",
-          "url": "https://hpgzmbibwewzebufczrr.supabase.co/storage/v1/object/public/math-assets/images/1am/remplacement_p1.png",
-          "name": "سبورة الدرس 8 : رتبة مقدار (المجموع، الفرق، الجداء)"
-        }
-      ],
+      "images": [],
       "number": 8,
       "section": "المقطع 1 : الأعداد الطبيعية والأعداد العشرية",
       "orderNumber": 8,
-      "homeworkImages": [
-        {
-          "id": "hw_1m_8",
-          "url": "https://hpgzmbibwewzebufczrr.supabase.co/storage/v1/object/public/math-assets/images/1am/t2.png",
-          "name": "حل الواجب المنزلي للدرس 8"
-        }
-      ]
+      "homeworkImages": []
     },
     {
       "id": "lesson_1m_n9",
       "type": "lessons",
       "field": "أنشطة عددية",
-      "files": [
-        {
-          "id": "img_1m_9",
-          "url": "https://hpgzmbibwewzebufczrr.supabase.co/storage/v1/object/public/math-assets/images/1am/remplacement_p2.png",
-          "name": "سبورة الدرس 9 : القسمة الإقليدية (حاصل وباقي القسمة)"
-        }
-      ],
+      "files": [],
       "level": 1,
       "notes": "المساواة المعبرة عن القسمة الإقليدية: المقسوم = المقسوم عليه × الحاصل + الباقي",
       "title": "القسمة الإقليدية (حاصل وباقي القسمة)",
       "views": 31,
-      "images": [
-        {
-          "id": "img_1m_9",
-          "url": "https://hpgzmbibwewzebufczrr.supabase.co/storage/v1/object/public/math-assets/images/1am/remplacement_p2.png",
-          "name": "سبورة الدرس 9 : القسمة الإقليدية (حاصل وباقي القسمة)"
-        }
-      ],
+      "images": [],
       "number": 9,
       "section": "المقطع 1 : الأعداد الطبيعية والأعداد العشرية",
       "orderNumber": 9,
-      "homeworkImages": [
-        {
-          "id": "hw_1m_9",
-          "url": "https://hpgzmbibwewzebufczrr.supabase.co/storage/v1/object/public/math-assets/images/1am/t3.png",
-          "name": "حل الواجب المنزلي للدرس 9"
-        }
-      ]
+      "homeworkImages": []
     },
     {
       "id": "lesson_1m_n10",
       "type": "lessons",
       "field": "أنشطة عددية",
-      "files": [
-        {
-          "id": "img_1m_10",
-          "url": "https://hpgzmbibwewzebufczrr.supabase.co/storage/v1/object/public/math-assets/images/1am/remplacement_p3.png",
-          "name": "سبورة الدرس 10 : القسمة العشرية والقيم المقربة وحصر حاصل قسمة"
-        }
-      ],
+      "files": [],
       "level": 1,
       "notes": "القسمة التامة وغير التامة، القيمة المقربة بالنقصان وبالزيادة والمدور",
       "title": "القسمة العشرية والقيم المقربة وحصر حاصل قسمة",
       "views": 29,
-      "images": [
-        {
-          "id": "img_1m_10",
-          "url": "https://hpgzmbibwewzebufczrr.supabase.co/storage/v1/object/public/math-assets/images/1am/remplacement_p3.png",
-          "name": "سبورة الدرس 10 : القسمة العشرية والقيم المقربة وحصر حاصل قسمة"
-        }
-      ],
+      "images": [],
       "number": 10,
       "section": "المقطع 1 : الأعداد الطبيعية والأعداد العشرية",
       "orderNumber": 10,
-      "homeworkImages": [
-        {
-          "id": "hw_1m_10",
-          "url": "https://hpgzmbibwewzebufczrr.supabase.co/storage/v1/object/public/math-assets/images/1am/t1.png",
-          "name": "حل الواجب المنزلي للدرس 10"
-        }
-      ]
+      "homeworkImages": []
     },
     {
       "id": "lesson_1m_n11",
       "type": "lessons",
       "field": "أنشطة عددية",
-      "files": [
-        {
-          "id": "img_1m_11",
-          "url": "https://hpgzmbibwewzebufczrr.supabase.co/storage/v1/object/public/math-assets/images/1am/remplacement_p4.png",
-          "name": "سبورة الدرس 11 : الكسور كحواصل قسمة وضرب كسر في عدد"
-        }
-      ],
+      "files": [],
       "level": 1,
       "notes": "التعرف على الكسر كحاصل قسمة عددين وتطبيقات الحساب",
       "title": "الكسور كحواصل قسمة وضرب كسر في عدد",
       "views": 25,
-      "images": [
-        {
-          "id": "img_1m_11",
-          "url": "https://hpgzmbibwewzebufczrr.supabase.co/storage/v1/object/public/math-assets/images/1am/remplacement_p4.png",
-          "name": "سبورة الدرس 11 : الكسور كحواصل قسمة وضرب كسر في عدد"
-        }
-      ],
+      "images": [],
       "number": 11,
       "section": "المقطع 1 : الأعداد الطبيعية والأعداد العشرية",
       "orderNumber": 11,
-      "homeworkImages": [
-        {
-          "id": "hw_1m_11",
-          "url": "https://hpgzmbibwewzebufczrr.supabase.co/storage/v1/object/public/math-assets/images/1am/t2.png",
-          "name": "حل الواجب المنزلي للدرس 11"
-        }
-      ]
+      "homeworkImages": []
     },
     {
       "id": "lesson_1m_n12",
       "type": "lessons",
       "field": "أنشطة عددية",
-      "files": [
-        {
-          "id": "img_1m_12",
-          "url": "https://hpgzmbibwewzebufczrr.supabase.co/storage/v1/object/public/math-assets/images/1am/remplacement_p1.png",
-          "name": "سبورة الدرس 12 : حل مشكلات بتوظيف العمليات على الأعداد العشرية والكسور"
-        }
-      ],
+      "files": [],
       "level": 1,
       "notes": "استراتيجيات اختيار العملية المناسبة وترييض مشكلات واقعية",
       "title": "حل مشكلات بتوظيف العمليات على الأعداد العشرية والكسور",
       "views": 22,
-      "images": [
-        {
-          "id": "img_1m_12",
-          "url": "https://hpgzmbibwewzebufczrr.supabase.co/storage/v1/object/public/math-assets/images/1am/remplacement_p1.png",
-          "name": "سبورة الدرس 12 : حل مشكلات بتوظيف العمليات على الأعداد العشرية والكسور"
-        }
-      ],
+      "images": [],
       "number": 12,
       "section": "المقطع 1 : الأعداد الطبيعية والأعداد العشرية",
       "orderNumber": 12,
-      "homeworkImages": [
-        {
-          "id": "hw_1m_12",
-          "url": "https://hpgzmbibwewzebufczrr.supabase.co/storage/v1/object/public/math-assets/images/1am/t3.png",
-          "name": "حل الواجب المنزلي للدرس 12"
-        }
-      ]
+      "homeworkImages": []
     },
     {
       "id": "lesson_1m_g1",
       "type": "lessons",
       "field": "أنشطة هندسية",
-      "files": [
-        {
-          "id": "img_1mg_13",
-          "url": "https://hpgzmbibwewzebufczrr.supabase.co/storage/v1/object/public/math-assets/images/series/fig_ex12_rect.png",
-          "name": "الإنشاء الهندسي : المورد 01 : ترميزات (المستقيم، نصف المستقيم، قطعة مستقيم)"
-        }
-      ],
+      "files": [],
       "level": 1,
       "notes": "التمييز بين الترميزات الرياضية: (AB), [AB), [AB] وطول القطعة AB",
       "title": "المورد 01 : ترميزات (المستقيم، نصف المستقيم، قطعة مستقيم)",
       "views": 49,
-      "images": [
-        {
-          "id": "img_1mg_13",
-          "url": "https://hpgzmbibwewzebufczrr.supabase.co/storage/v1/object/public/math-assets/images/series/fig_ex12_rect.png",
-          "name": "الإنشاء الهندسي : المورد 01 : ترميزات (المستقيم، نصف المستقيم، قطعة مستقيم)"
-        }
-      ],
+      "images": [],
       "number": 1,
       "section": "المقطع 2 : إنشاء أشكال هندسية مستوية",
       "orderNumber": 13,
@@ -453,24 +225,12 @@
       "id": "lesson_1m_g2",
       "type": "lessons",
       "field": "أنشطة هندسية",
-      "files": [
-        {
-          "id": "img_1mg_14",
-          "url": "https://hpgzmbibwewzebufczrr.supabase.co/storage/v1/object/public/math-assets/images/series/fig_ex13_angle.png",
-          "name": "الإنشاء الهندسي : المورد 02 : استقامية نقط وتقاطع مستقيمين"
-        }
-      ],
+      "files": [],
       "level": 1,
       "notes": "النقط على استقامة واحدة والمستقيمان المتقاطعان في نقطة وحيدة",
       "title": "المورد 02 : استقامية نقط وتقاطع مستقيمين",
       "views": 51,
-      "images": [
-        {
-          "id": "img_1mg_14",
-          "url": "https://hpgzmbibwewzebufczrr.supabase.co/storage/v1/object/public/math-assets/images/series/fig_ex13_angle.png",
-          "name": "الإنشاء الهندسي : المورد 02 : استقامية نقط وتقاطع مستقيمين"
-        }
-      ],
+      "images": [],
       "number": 2,
       "section": "المقطع 2 : إنشاء أشكال هندسية مستوية",
       "orderNumber": 14,
@@ -480,24 +240,12 @@
       "id": "lesson_1m_g3",
       "type": "lessons",
       "field": "أنشطة هندسية",
-      "files": [
-        {
-          "id": "img_1mg_15",
-          "url": "https://hpgzmbibwewzebufczrr.supabase.co/storage/v1/object/public/math-assets/images/series/fig_ex14_house.png",
-          "name": "الإنشاء الهندسي : المورد 03 : تعامد مستقيمين (المستقيمان المتعامدان)"
-        }
-      ],
+      "files": [],
       "level": 1,
       "notes": "إنشاء مستقيم يشمل نقطة ويعامد مستقيماً باستعمال الكوس والمسطرة",
       "title": "المورد 03 : تعامد مستقيمين (المستقيمان المتعامدان)",
       "views": 41,
-      "images": [
-        {
-          "id": "img_1mg_15",
-          "url": "https://hpgzmbibwewzebufczrr.supabase.co/storage/v1/object/public/math-assets/images/series/fig_ex14_house.png",
-          "name": "الإنشاء الهندسي : المورد 03 : تعامد مستقيمين (المستقيمان المتعامدان)"
-        }
-      ],
+      "images": [],
       "number": 3,
       "section": "المقطع 2 : إنشاء أشكال هندسية مستوية",
       "orderNumber": 15,
@@ -507,24 +255,12 @@
       "id": "lesson_1m_g4",
       "type": "lessons",
       "field": "أنشطة هندسية",
-      "files": [
-        {
-          "id": "img_1mg_16",
-          "url": "https://hpgzmbibwewzebufczrr.supabase.co/storage/v1/object/public/math-assets/images/series/fig_ex15_laghouat.png",
-          "name": "الإنشاء الهندسي : المورد 04 : توازي مستقيمين (المستقيمان المتوازيان)"
-        }
-      ],
+      "files": [],
       "level": 1,
       "notes": "خاصية تعامد وتوازي: إذا عامد مستقيم أحد مستقيمين متوازيين فإنه يعامد الآخر",
       "title": "المورد 04 : توازي مستقيمين (المستقيمان المتوازيان)",
       "views": 56,
-      "images": [
-        {
-          "id": "img_1mg_16",
-          "url": "https://hpgzmbibwewzebufczrr.supabase.co/storage/v1/object/public/math-assets/images/series/fig_ex15_laghouat.png",
-          "name": "الإنشاء الهندسي : المورد 04 : توازي مستقيمين (المستقيمان المتوازيان)"
-        }
-      ],
+      "images": [],
       "number": 4,
       "section": "المقطع 2 : إنشاء أشكال هندسية مستوية",
       "orderNumber": 16,
@@ -534,24 +270,12 @@
       "id": "lesson_1m_g5",
       "type": "lessons",
       "field": "أنشطة هندسية",
-      "files": [
-        {
-          "id": "img_1mg_17",
-          "url": "https://hpgzmbibwewzebufczrr.supabase.co/storage/v1/object/public/math-assets/images/series/fig_ex20_shape.png",
-          "name": "الإنشاء الهندسي : المورد 5 : الدائرة وقوس الدائرة"
-        }
-      ],
+      "files": [],
       "level": 1,
       "notes": "المركز ونصف القطر والوتر والقوس واستعمال المدور",
       "title": "المورد 5 : الدائرة وقوس الدائرة",
       "views": 38,
-      "images": [
-        {
-          "id": "img_1mg_17",
-          "url": "https://hpgzmbibwewzebufczrr.supabase.co/storage/v1/object/public/math-assets/images/series/fig_ex20_shape.png",
-          "name": "الإنشاء الهندسي : المورد 5 : الدائرة وقوس الدائرة"
-        }
-      ],
+      "images": [],
       "number": 5,
       "section": "المقطع 2 : إنشاء أشكال هندسية مستوية",
       "orderNumber": 17,
@@ -561,24 +285,12 @@
       "id": "lesson_1m_g6",
       "type": "lessons",
       "field": "أنشطة هندسية",
-      "files": [
-        {
-          "id": "img_1mg_18",
-          "url": "https://hpgzmbibwewzebufczrr.supabase.co/storage/v1/object/public/math-assets/images/series/fig_ex6_board.png",
-          "name": "الإنشاء الهندسي : المورد 6 : المضلعات"
-        }
-      ],
+      "files": [],
       "level": 1,
       "notes": "المثلثات الخاصة والرباعيات الخاصة (المستطيل، المربع، المعين) وخواص أقطارها وأضلاعها",
       "title": "المورد 6 : المضلعات",
       "views": 35,
-      "images": [
-        {
-          "id": "img_1mg_18",
-          "url": "https://hpgzmbibwewzebufczrr.supabase.co/storage/v1/object/public/math-assets/images/series/fig_ex6_board.png",
-          "name": "الإنشاء الهندسي : المورد 6 : المضلعات"
-        }
-      ],
+      "images": [],
       "number": 6,
       "section": "المقطع 2 : إنشاء أشكال هندسية مستوية",
       "orderNumber": 18,
@@ -588,82 +300,30 @@
       "id": "directed_1m_1",
       "type": "directed_work",
       "field": "أنشطة هندسية",
-      "files": [
-        {
-          "id": "img_d1_1",
-          "url": "https://hpgzmbibwewzebufczrr.supabase.co/storage/v1/object/public/math-assets/images/series/orig_page_2.jpeg",
-          "name": "صورة السبورة - سلسلة تمارين 1"
-        },
-        {
-          "id": "pdf_d1_1",
-          "url": "https://hpgzmbibwewzebufczrr.supabase.co/storage/v1/object/public/math-assets/documents/serie_exercices_1am.pdf",
-          "name": "سلسلة تمارين 1 (الأنشطة الهندسية).pdf"
-        }
-      ],
+      "files": [],
       "level": 1,
       "notes": "التركيز على دقة الرسم واستعمال الكوس والمدور وتدوين التشفيرات المناسبة",
       "title": "سلسلة تمارين 1 (الأنشطة الهندسية)",
       "views": 12,
-      "images": [
-        {
-          "id": "img_d1_1",
-          "url": "https://hpgzmbibwewzebufczrr.supabase.co/storage/v1/object/public/math-assets/images/series/orig_page_2.jpeg",
-          "name": "صورة السبورة - سلسلة تمارين 1"
-        },
-        {
-          "id": "pdf_d1_1",
-          "url": "https://hpgzmbibwewzebufczrr.supabase.co/storage/v1/object/public/math-assets/documents/serie_exercices_1am.pdf",
-          "name": "سلسلة تمارين 1 (الأنشطة الهندسية).pdf"
-        }
-      ],
+      "images": [],
       "number": 1,
       "section": "حصص التفويج والأعمال الموجهة",
       "orderNumber": 1,
-      "pdfDocument": {
-        "url": "https://hpgzmbibwewzebufczrr.supabase.co/storage/v1/object/public/math-assets/documents/serie_exercices_1am.pdf",
-        "name": "سلسلة تمارين 1 (الأنشطة الهندسية).pdf"
-      },
       "homeworkImages": []
     },
     {
       "id": "directed_1m_2",
       "type": "directed_work",
       "field": "أنشطة هندسية",
-      "files": [
-        {
-          "id": "img_d1_2",
-          "url": "https://hpgzmbibwewzebufczrr.supabase.co/storage/v1/object/public/math-assets/images/series/orig_page_3.jpeg",
-          "name": "صورة السبورة - سلسلة تمارين 2"
-        },
-        {
-          "id": "pdf_d1_2",
-          "url": "https://hpgzmbibwewzebufczrr.supabase.co/storage/v1/object/public/math-assets/documents/devoir_1am_sujet_remplacement_eleve.pdf",
-          "name": "سلسلة تمارين 2 (الأنشطة الهندسية).pdf"
-        }
-      ],
+      "files": [],
       "level": 1,
       "notes": "ملاحظة الأستاذ: التدرب على إنشاء الرباعيات الخاصة وبرهان الخواص الأساسية",
       "title": "سلسلة تمارين 2 (الأنشطة الهندسية)",
       "views": 11,
-      "images": [
-        {
-          "id": "img_d1_2",
-          "url": "https://hpgzmbibwewzebufczrr.supabase.co/storage/v1/object/public/math-assets/images/series/orig_page_3.jpeg",
-          "name": "صورة السبورة - سلسلة تمارين 2"
-        },
-        {
-          "id": "pdf_d1_2",
-          "url": "https://hpgzmbibwewzebufczrr.supabase.co/storage/v1/object/public/math-assets/documents/devoir_1am_sujet_remplacement_eleve.pdf",
-          "name": "سلسلة تمارين 2 (الأنشطة الهندسية).pdf"
-        }
-      ],
+      "images": [],
       "number": 2,
       "section": "حصص التفويج والأعمال الموجهة",
       "orderNumber": 2,
-      "pdfDocument": {
-        "url": "https://hpgzmbibwewzebufczrr.supabase.co/storage/v1/object/public/math-assets/documents/devoir_1am_sujet_remplacement_eleve.pdf",
-        "name": "سلسلة تمارين 2 (الأنشطة الهندسية).pdf"
-      },
       "viewedDevices": [
         "dev_w14hdnmx0heguh"
       ],
@@ -674,178 +334,75 @@
       "id": "directed_1m_3",
       "type": "directed_work",
       "field": "أنشطة هندسية",
-      "files": [
-        {
-          "id": "img_d1_3_1",
-          "url": "https://hpgzmbibwewzebufczrr.supabase.co/storage/v1/object/public/math-assets/images/series/fig_ex6_board.png",
-          "name": "حل تمرين 1 و 2 (صورة السبورة)"
-        },
-        {
-          "id": "img_d1_3_2",
-          "url": "https://hpgzmbibwewzebufczrr.supabase.co/storage/v1/object/public/math-assets/images/series/crop_ex6_board.png",
-          "name": "حل تمرين 3 و 4 (صورة السبورة)"
-        }
-      ],
+      "files": [],
       "level": 1,
       "notes": "حل تفصيلي ونموذجي لتمارين السلسلة 01 مع شروحات السبورة",
       "title": "حل سلسلة 01 في الأنشطة الهندسية",
       "views": 9,
-      "images": [
-        {
-          "id": "img_d1_3_1",
-          "url": "https://hpgzmbibwewzebufczrr.supabase.co/storage/v1/object/public/math-assets/images/series/fig_ex6_board.png",
-          "name": "حل تمرين 1 و 2 (صورة السبورة)"
-        },
-        {
-          "id": "img_d1_3_2",
-          "url": "https://hpgzmbibwewzebufczrr.supabase.co/storage/v1/object/public/math-assets/images/series/crop_ex6_board.png",
-          "name": "حل تمرين 3 و 4 (صورة السبورة)"
-        }
-      ],
+      "images": [],
       "number": 3,
       "section": "حصص التفويج والأعمال الموجهة",
       "orderNumber": 3,
-      "pdfDocument": null,
       "homeworkImages": []
     },
     {
       "id": "directed_1m_4",
       "type": "directed_work",
       "field": "أنشطة هندسية",
-      "files": [
-        {
-          "id": "img_d1_4",
-          "url": "https://hpgzmbibwewzebufczrr.supabase.co/storage/v1/object/public/math-assets/images/series/orig_page_4.jpeg",
-          "name": "حل السلسلة 2 (صورة السبورة)"
-        },
-        {
-          "id": "pdf_d1_4",
-          "url": "https://hpgzmbibwewzebufczrr.supabase.co/storage/v1/object/public/math-assets/documents/devoir_1am_sujet_remplacement_corrige.pdf",
-          "name": "حل سلسلة تمارين 2 (الأنشطة الهندسية).pdf"
-        }
-      ],
+      "files": [],
       "level": 1,
       "notes": "ملاحظة الأستاذ: مراجعة خطوات إنشاء الدائرة والمثلث القائم والمتساوي الساقين",
       "title": "حل سلسلة تمارين 2 (الأنشطة الهندسية)",
       "views": 8,
-      "images": [
-        {
-          "id": "img_d1_4",
-          "url": "https://hpgzmbibwewzebufczrr.supabase.co/storage/v1/object/public/math-assets/images/series/orig_page_4.jpeg",
-          "name": "حل السلسلة 2 (صورة السبورة)"
-        },
-        {
-          "id": "pdf_d1_4",
-          "url": "https://hpgzmbibwewzebufczrr.supabase.co/storage/v1/object/public/math-assets/documents/devoir_1am_sujet_remplacement_corrige.pdf",
-          "name": "حل سلسلة تمارين 2 (الأنشطة الهندسية).pdf"
-        }
-      ],
+      "images": [],
       "number": 4,
       "section": "حصص التفويج والأعمال الموجهة",
       "orderNumber": 4,
-      "pdfDocument": {
-        "url": "https://hpgzmbibwewzebufczrr.supabase.co/storage/v1/object/public/math-assets/documents/devoir_1am_sujet_remplacement_corrige.pdf",
-        "name": "حل سلسلة تمارين 2 (الأنشطة الهندسية).pdf"
-      },
       "homeworkImages": []
     },
     {
       "id": "ws_1m_1",
       "type": "worksheets",
       "field": "أنشطة عددية",
-      "files": [
-        {
-          "id": "ws1_pdf",
-          "url": "https://hpgzmbibwewzebufczrr.supabase.co/storage/v1/object/public/math-assets/documents/serie_exercices_1am.pdf",
-          "name": "السلسلة 01 : الأعداد الطبيعية والعشرية (PDF)"
-        }
-      ],
+      "files": [],
       "level": 1,
       "notes": "تمارين تطبيقية وتدريبات المقطع 1",
       "title": "السلسلة 01 : الأعداد الطبيعية والعشرية (سلسلة تمارين PDF)",
       "views": 49,
-      "images": [
-        {
-          "id": "ws1_pdf",
-          "url": "https://hpgzmbibwewzebufczrr.supabase.co/storage/v1/object/public/math-assets/documents/serie_exercices_1am.pdf",
-          "name": "السلسلة 01 : الأعداد الطبيعية والعشرية (PDF)"
-        }
-      ],
+      "images": [],
       "number": 1,
       "section": "سلاسل التمارين والواجبات الورقية",
       "orderNumber": 1,
-      "pdfDocument": {
-        "url": "https://hpgzmbibwewzebufczrr.supabase.co/storage/v1/object/public/math-assets/documents/serie_exercices_1am.pdf",
-        "name": "السلسلة 01 : الأعداد الطبيعية والعشرية (PDF)"
-      },
       "homeworkImages": []
     },
     {
       "id": "ws_1m_2",
       "type": "worksheets",
       "field": "تقويم ومتابعة",
-      "files": [
-        {
-          "id": "ws2_pdf",
-          "url": "https://hpgzmbibwewzebufczrr.supabase.co/storage/v1/object/public/math-assets/documents/devoir_1am_modele_1.pdf",
-          "name": "استجواب 1 مع الحل النموذجي (PDF)"
-        }
-      ],
+      "files": [],
       "level": 1,
       "notes": "تقويم مكتسبات المقطع الأول مع سلم التنقيط",
       "title": "استجواب 1 مع الحل النموذجي",
       "views": 0,
-      "images": [
-        {
-          "id": "ws2_pdf",
-          "url": "https://hpgzmbibwewzebufczrr.supabase.co/storage/v1/object/public/math-assets/documents/devoir_1am_modele_1.pdf",
-          "name": "استجواب 1 مع الحل النموذجي (PDF)"
-        }
-      ],
+      "images": [],
       "number": 1,
       "section": "سلاسل التمارين والواجبات الورقية",
       "orderNumber": 2,
-      "pdfDocument": {
-        "url": "https://hpgzmbibwewzebufczrr.supabase.co/storage/v1/object/public/math-assets/documents/devoir_1am_modele_1.pdf",
-        "name": "استجواب 1 مع الحل النموذجي.pdf"
-      },
-      "homeworkImages": [
-        {
-          "id": "ws2_sol_1",
-          "url": "https://hpgzmbibwewzebufczrr.supabase.co/storage/v1/object/public/math-assets/images/1am/devoir_1am_modele_1_p3.png",
-          "name": "الحل النموذجي وسلم التنقيط"
-        }
-      ]
+      "homeworkImages": []
     },
     {
       "id": "ws_1m_3",
       "type": "worksheets",
       "field": "أنشطة عددية",
-      "files": [
-        {
-          "id": "ws3_pdf",
-          "url": "https://hpgzmbibwewzebufczrr.supabase.co/storage/v1/object/public/math-assets/documents/devoir_1am_sujet_remplacement.pdf",
-          "name": "10 تمارين في الأنشطة العددية (PDF)"
-        }
-      ],
+      "files": [],
       "level": 1,
       "notes": "تحدي إضافي مع نقاط تشجيعية في التقويم المستمر",
       "title": "10 تمارين في الأنشطة العددية (+2 لمن قام بحلهم في ورقة مزدوجة)",
       "views": 48,
-      "images": [
-        {
-          "id": "ws3_pdf",
-          "url": "https://hpgzmbibwewzebufczrr.supabase.co/storage/v1/object/public/math-assets/documents/devoir_1am_sujet_remplacement.pdf",
-          "name": "10 تمارين في الأنشطة العددية (PDF)"
-        }
-      ],
+      "images": [],
       "number": 2,
       "section": "سلاسل التمارين والواجبات الورقية",
       "orderNumber": 3,
-      "pdfDocument": {
-        "url": "https://hpgzmbibwewzebufczrr.supabase.co/storage/v1/object/public/math-assets/documents/devoir_1am_sujet_remplacement.pdf",
-        "name": "10 تمارين في الأنشطة العددية.pdf"
-      },
       "viewedDevices": [
         "dev_w14hdnmx0heguh"
       ],
@@ -856,847 +413,365 @@
       "id": "ws_1m_4",
       "type": "worksheets",
       "field": "تقويم ومتابعة",
-      "files": [
-        {
-          "id": "ws4_pdf",
-          "url": "https://hpgzmbibwewzebufczrr.supabase.co/storage/v1/object/public/math-assets/documents/devoir_1am_modele_2.pdf",
-          "name": "استجواب 2 مع الحل النموذجي (PDF)"
-        }
-      ],
+      "files": [],
       "level": 1,
       "notes": "الاستجواب المحروس الثاني مع نموذج الإجابة وسلم التنقيط",
       "title": "استجواب 2 مع الحل النموذجي",
       "views": 2,
-      "images": [
-        {
-          "id": "ws4_pdf",
-          "url": "https://hpgzmbibwewzebufczrr.supabase.co/storage/v1/object/public/math-assets/documents/devoir_1am_modele_2.pdf",
-          "name": "استجواب 2 مع الحل النموذجي (PDF)"
-        }
-      ],
+      "images": [],
       "number": 2,
       "section": "سلاسل التمارين والواجبات الورقية",
       "orderNumber": 4,
-      "pdfDocument": {
-        "url": "https://hpgzmbibwewzebufczrr.supabase.co/storage/v1/object/public/math-assets/documents/devoir_1am_modele_2.pdf",
-        "name": "استجواب 2 مع الحل النموذجي.pdf"
-      },
-      "homeworkImages": [
-        {
-          "id": "ws4_sol_1",
-          "url": "https://hpgzmbibwewzebufczrr.supabase.co/storage/v1/object/public/math-assets/images/1am/devoir_1am_modele_2_p3.png",
-          "name": "الحل النموذجي للاستجواب 2"
-        }
-      ]
+      "homeworkImages": []
     },
     {
       "id": "ws_1m_5",
       "type": "worksheets",
       "field": "أنشطة هندسية",
-      "files": [
-        {
-          "id": "ws5_pdf",
-          "url": "https://hpgzmbibwewzebufczrr.supabase.co/storage/v1/object/public/math-assets/documents/devoir_rattrapage_1am.pdf",
-          "name": "الوظيفة 2 (الأنشطة الهندسية) (PDF)"
-        }
-      ],
+      "files": [],
       "level": 1,
       "notes": "ملاحظة الأستاذ: واجب منزلي محروس لتثبيت الإنشاءات الهندسية",
       "title": "الوظيفة 2 (الأنشطة الهندسية)",
       "views": 1,
-      "images": [
-        {
-          "id": "ws5_pdf",
-          "url": "https://hpgzmbibwewzebufczrr.supabase.co/storage/v1/object/public/math-assets/documents/devoir_rattrapage_1am.pdf",
-          "name": "الوظيفة 2 (الأنشطة الهندسية) (PDF)"
-        }
-      ],
+      "images": [],
       "number": 5,
       "section": "سلاسل التمارين والواجبات الورقية",
       "orderNumber": 5,
-      "pdfDocument": {
-        "url": "https://hpgzmbibwewzebufczrr.supabase.co/storage/v1/object/public/math-assets/documents/devoir_rattrapage_1am.pdf",
-        "name": "الوظيفة 2 (الأنشطة الهندسية).pdf"
-      },
       "homeworkImages": []
     },
     {
       "id": "lesson_2m_1",
       "type": "lessons",
       "field": "أنشطة عددية",
-      "files": [
-        {
-          "id": "img_2m_1",
-          "url": "https://hpgzmbibwewzebufczrr.supabase.co/storage/v1/object/public/math-assets/images/2am/devoir_2am_p1.png",
-          "name": "سبورة الدرس 1 : سلسلة عمليات بدون أقواس"
-        }
-      ],
+      "files": [],
       "level": 2,
       "notes": "أولوية الضرب والقسمة على الجمع والطرح والحساب من اليسار إلى اليمين",
       "title": "سلسلة عمليات بدون أقواس",
       "views": 45,
-      "images": [
-        {
-          "id": "img_2m_1",
-          "url": "https://hpgzmbibwewzebufczrr.supabase.co/storage/v1/object/public/math-assets/images/2am/devoir_2am_p1.png",
-          "name": "سبورة الدرس 1 : سلسلة عمليات بدون أقواس"
-        }
-      ],
+      "images": [],
       "number": 1,
       "section": "المقطع 1 : العمليات على الأعداد الطبيعية والعشرية",
       "orderNumber": 1,
-      "homeworkImages": [
-        {
-          "id": "hw_2m_1",
-          "url": "https://hpgzmbibwewzebufczrr.supabase.co/storage/v1/object/public/math-assets/images/2am/devoir_2am_p2.png",
-          "name": "حل الواجب المنزلي للدرس 1"
-        }
-      ]
+      "homeworkImages": []
     },
     {
       "id": "lesson_2m_2",
       "type": "lessons",
       "field": "أنشطة هندسية",
-      "files": [
-        {
-          "id": "img_2m_2",
-          "url": "https://hpgzmbibwewzebufczrr.supabase.co/storage/v1/object/public/math-assets/images/2am/devoir_2am_p2.png",
-          "name": "سبورة الدرس 1 : وضعية الانطلاق : إنشاء أشكال هندسية بسيطة والتناظر المركزي"
-        }
-      ],
+      "files": [],
       "level": 2,
       "notes": "استرجاع مكتسبات الإنشاءات الهندسية ومدخل للتناظر بالنسبة لنقطة",
       "title": "وضعية الانطلاق : إنشاء أشكال هندسية بسيطة والتناظر المركزي",
       "views": 41,
-      "images": [
-        {
-          "id": "img_2m_2",
-          "url": "https://hpgzmbibwewzebufczrr.supabase.co/storage/v1/object/public/math-assets/images/2am/devoir_2am_p2.png",
-          "name": "سبورة الدرس 1 : وضعية الانطلاق : إنشاء أشكال هندسية بسيطة والتناظر المركزي"
-        }
-      ],
+      "images": [],
       "number": 1,
       "section": "المقطع 2 : التناظر المركزي وإنشاء أشكال هندسية",
       "orderNumber": 2,
-      "homeworkImages": [
-        {
-          "id": "hw_2m_2",
-          "url": "https://hpgzmbibwewzebufczrr.supabase.co/storage/v1/object/public/math-assets/images/2am/devoir_2am_p3.png",
-          "name": "حل الواجب المنزلي للدرس 1"
-        }
-      ]
+      "homeworkImages": []
     },
     {
       "id": "lesson_2m_3",
       "type": "lessons",
       "field": "أنشطة عددية",
-      "files": [
-        {
-          "id": "img_2m_3",
-          "url": "https://hpgzmbibwewzebufczrr.supabase.co/storage/v1/object/public/math-assets/images/2am/devoir_2am_p3.png",
-          "name": "سبورة الدرس 2 : سلسلة عمليات بأقواس"
-        }
-      ],
+      "files": [],
       "level": 2,
       "notes": "أولوية ما بداخل الأقواس الداخلية ثم الخارجية",
       "title": "سلسلة عمليات بأقواس",
       "views": 38,
-      "images": [
-        {
-          "id": "img_2m_3",
-          "url": "https://hpgzmbibwewzebufczrr.supabase.co/storage/v1/object/public/math-assets/images/2am/devoir_2am_p3.png",
-          "name": "سبورة الدرس 2 : سلسلة عمليات بأقواس"
-        }
-      ],
+      "images": [],
       "number": 2,
       "section": "المقطع 1 : العمليات على الأعداد الطبيعية والعشرية",
       "orderNumber": 3,
-      "homeworkImages": [
-        {
-          "id": "hw_2m_3",
-          "url": "https://hpgzmbibwewzebufczrr.supabase.co/storage/v1/object/public/math-assets/images/2am/devoir_2am_p4.png",
-          "name": "حل الواجب المنزلي للدرس 2"
-        }
-      ]
+      "homeworkImages": []
     },
     {
       "id": "lesson_2m_4",
       "type": "lessons",
       "field": "أنشطة هندسية",
-      "files": [
-        {
-          "id": "img_2m_4",
-          "url": "https://hpgzmbibwewzebufczrr.supabase.co/storage/v1/object/public/math-assets/images/2am/devoir_2am_p4.png",
-          "name": "سبورة الدرس 2 : المورد 01 : إنشاء مستقيمات متوازية ومتعامدة"
-        }
-      ],
+      "files": [],
       "level": 2,
       "notes": "استعمال الأدوات الهندسية بدقة وتوظيف خواص التعامد والتوازي",
       "title": "المورد 01 : إنشاء مستقيمات متوازية ومتعامدة",
       "views": 48,
-      "images": [
-        {
-          "id": "img_2m_4",
-          "url": "https://hpgzmbibwewzebufczrr.supabase.co/storage/v1/object/public/math-assets/images/2am/devoir_2am_p4.png",
-          "name": "سبورة الدرس 2 : المورد 01 : إنشاء مستقيمات متوازية ومتعامدة"
-        }
-      ],
+      "images": [],
       "number": 2,
       "section": "المقطع 2 : التناظر المركزي وإنشاء أشكال هندسية",
       "orderNumber": 4,
-      "homeworkImages": [
-        {
-          "id": "hw_2m_4",
-          "url": "https://hpgzmbibwewzebufczrr.supabase.co/storage/v1/object/public/math-assets/images/2am/devoir_2am_p1.png",
-          "name": "حل الواجب المنزلي للدرس 2"
-        }
-      ]
+      "homeworkImages": []
     },
     {
       "id": "lesson_2m_5",
       "type": "lessons",
       "field": "أنشطة عددية",
-      "files": [
-        {
-          "id": "img_2m_5",
-          "url": "https://hpgzmbibwewzebufczrr.supabase.co/storage/v1/object/public/math-assets/images/2am/devoir_2am_p1.png",
-          "name": "سبورة الدرس 3 : توزيع الضرب على الجمع والطرح"
-        }
-      ],
+      "files": [],
       "level": 2,
       "notes": "توظيف خاصية التوزيع في الحساب الذهني والسريع والنشر والتبسيط",
       "title": "توزيع الضرب على الجمع والطرح",
       "views": 38,
-      "images": [
-        {
-          "id": "img_2m_5",
-          "url": "https://hpgzmbibwewzebufczrr.supabase.co/storage/v1/object/public/math-assets/images/2am/devoir_2am_p1.png",
-          "name": "سبورة الدرس 3 : توزيع الضرب على الجمع والطرح"
-        }
-      ],
+      "images": [],
       "number": 3,
       "section": "المقطع 1 : العمليات على الأعداد الطبيعية والعشرية",
       "orderNumber": 5,
-      "homeworkImages": [
-        {
-          "id": "hw_2m_5",
-          "url": "https://hpgzmbibwewzebufczrr.supabase.co/storage/v1/object/public/math-assets/images/2am/devoir_2am_p2.png",
-          "name": "حل الواجب المنزلي للدرس 3"
-        }
-      ]
+      "homeworkImages": []
     },
     {
       "id": "lesson_2m_6",
       "type": "lessons",
       "field": "أنشطة هندسية",
-      "files": [
-        {
-          "id": "img_2m_6",
-          "url": "https://hpgzmbibwewzebufczrr.supabase.co/storage/v1/object/public/math-assets/images/2am/devoir_2am_p2.png",
-          "name": "سبورة الدرس 3 : المورد 02 : إنشاء محور قطعة مستقيم وخواصه"
-        }
-      ],
+      "files": [],
       "level": 2,
       "notes": "محور قطعة مستقيم بالمدور والمسطرة وخاصية تساوي البعدين",
       "title": "المورد 02 : إنشاء محور قطعة مستقيم وخواصه",
       "views": 38,
-      "images": [
-        {
-          "id": "img_2m_6",
-          "url": "https://hpgzmbibwewzebufczrr.supabase.co/storage/v1/object/public/math-assets/images/2am/devoir_2am_p2.png",
-          "name": "سبورة الدرس 3 : المورد 02 : إنشاء محور قطعة مستقيم وخواصه"
-        }
-      ],
+      "images": [],
       "number": 3,
       "section": "المقطع 2 : التناظر المركزي وإنشاء أشكال هندسية",
       "orderNumber": 6,
-      "homeworkImages": [
-        {
-          "id": "hw_2m_6",
-          "url": "https://hpgzmbibwewzebufczrr.supabase.co/storage/v1/object/public/math-assets/images/2am/devoir_2am_p3.png",
-          "name": "حل الواجب المنزلي للدرس 3"
-        }
-      ]
+      "homeworkImages": []
     },
     {
       "id": "lesson_2m_7",
       "type": "lessons",
       "field": "أنشطة عددية",
-      "files": [
-        {
-          "id": "img_2m_7",
-          "url": "https://hpgzmbibwewzebufczrr.supabase.co/storage/v1/object/public/math-assets/images/2am/devoir_2am_p3.png",
-          "name": "سبورة الدرس 4 : تعيين حاصل وباقي القسمة الاقليدية لعدد على عدد غير معدوم"
-        }
-      ],
+      "files": [],
       "level": 2,
       "notes": "المقسوم = المقسوم عليه × الحاصل + الباقي مع الباقي أصغر تماماً من المقسوم عليه",
       "title": "تعيين حاصل وباقي القسمة الاقليدية لعدد على عدد غير معدوم",
       "views": 38,
-      "images": [
-        {
-          "id": "img_2m_7",
-          "url": "https://hpgzmbibwewzebufczrr.supabase.co/storage/v1/object/public/math-assets/images/2am/devoir_2am_p3.png",
-          "name": "سبورة الدرس 4 : تعيين حاصل وباقي القسمة الاقليدية لعدد على عدد غير معدوم"
-        }
-      ],
+      "images": [],
       "number": 4,
       "section": "المقطع 1 : العمليات على الأعداد الطبيعية والعشرية",
       "orderNumber": 7,
-      "homeworkImages": [
-        {
-          "id": "hw_2m_7",
-          "url": "https://hpgzmbibwewzebufczrr.supabase.co/storage/v1/object/public/math-assets/images/2am/devoir_2am_p4.png",
-          "name": "حل الواجب المنزلي للدرس 4"
-        }
-      ]
+      "homeworkImages": []
     },
     {
       "id": "lesson_2m_8",
       "type": "lessons",
       "field": "أنشطة عددية",
-      "files": [
-        {
-          "id": "img_2m_8",
-          "url": "https://hpgzmbibwewzebufczrr.supabase.co/storage/v1/object/public/math-assets/images/2am/devoir_2am_p4.png",
-          "name": "سبورة الدرس 5 : المورد 05 : تعيين القيمة المقربة لحاصل قسمة عدد عشري - حصر حاصل قسمة"
-        }
-      ],
+      "files": [],
       "level": 2,
       "notes": "القيمة المقربة إلى 1 و 0.1 و 0.01 بالنقصان وبالزيادة والمدور",
       "title": "المورد 05 : تعيين القيمة المقربة لحاصل قسمة عدد عشري - حصر حاصل قسمة",
       "views": 47,
-      "images": [
-        {
-          "id": "img_2m_8",
-          "url": "https://hpgzmbibwewzebufczrr.supabase.co/storage/v1/object/public/math-assets/images/2am/devoir_2am_p4.png",
-          "name": "سبورة الدرس 5 : المورد 05 : تعيين القيمة المقربة لحاصل قسمة عدد عشري - حصر حاصل قسمة"
-        }
-      ],
+      "images": [],
       "number": 5,
       "section": "المقطع 1 : العمليات على الأعداد الطبيعية والعشرية",
       "orderNumber": 8,
-      "homeworkImages": [
-        {
-          "id": "hw_2m_8",
-          "url": "https://hpgzmbibwewzebufczrr.supabase.co/storage/v1/object/public/math-assets/images/2am/devoir_2am_p1.png",
-          "name": "حل الواجب المنزلي للدرس 5"
-        }
-      ]
+      "homeworkImages": []
     },
     {
       "id": "lesson_2m_9",
       "type": "lessons",
       "field": "أنشطة عددية",
-      "files": [
-        {
-          "id": "img_2m_9",
-          "url": "https://hpgzmbibwewzebufczrr.supabase.co/storage/v1/object/public/math-assets/images/2am/devoir_2am_p1.png",
-          "name": "سبورة الدرس 6 : المورد 06 : ضرب كسرين (وضرب كسر في عدد طبيعي)"
-        }
-      ],
+      "files": [],
       "level": 2,
       "notes": "جداء كسرين: البسط في البسط والمقام في المقام مع الاختزال",
       "title": "المورد 06 : ضرب كسرين (وضرب كسر في عدد طبيعي)",
       "views": 37,
-      "images": [
-        {
-          "id": "img_2m_9",
-          "url": "https://hpgzmbibwewzebufczrr.supabase.co/storage/v1/object/public/math-assets/images/2am/devoir_2am_p1.png",
-          "name": "سبورة الدرس 6 : المورد 06 : ضرب كسرين (وضرب كسر في عدد طبيعي)"
-        }
-      ],
+      "images": [],
       "number": 6,
       "section": "المقطع 1 : الكسور والعمليات عليها",
       "orderNumber": 9,
-      "homeworkImages": [
-        {
-          "id": "hw_2m_9",
-          "url": "https://hpgzmbibwewzebufczrr.supabase.co/storage/v1/object/public/math-assets/images/2am/devoir_2am_p2.png",
-          "name": "حل الواجب المنزلي للدرس 6"
-        }
-      ]
+      "homeworkImages": []
     },
     {
       "id": "lesson_2m_10",
       "type": "lessons",
       "field": "أنشطة عددية",
-      "files": [
-        {
-          "id": "img_2m_10",
-          "url": "https://hpgzmbibwewzebufczrr.supabase.co/storage/v1/object/public/math-assets/images/2am/devoir_2am_p2.png",
-          "name": "سبورة الدرس 7 : المورد 07 : مقارنة كسرين لهما نفس المقام أو أحدهما مضاعف للآخر"
-        }
-      ],
+      "files": [],
       "level": 2,
       "notes": "توحيد المقامات ومقارنة البسطين وترتيب الكسور",
       "title": "المورد 07 : مقارنة كسرين لهما نفس المقام أو أحدهما مضاعف للآخر",
       "views": 42,
-      "images": [
-        {
-          "id": "img_2m_10",
-          "url": "https://hpgzmbibwewzebufczrr.supabase.co/storage/v1/object/public/math-assets/images/2am/devoir_2am_p2.png",
-          "name": "سبورة الدرس 7 : المورد 07 : مقارنة كسرين لهما نفس المقام أو أحدهما مضاعف للآخر"
-        }
-      ],
+      "images": [],
       "number": 7,
       "section": "المقطع 1 : الكسور والعمليات عليها",
       "orderNumber": 10,
-      "homeworkImages": [
-        {
-          "id": "hw_2m_10",
-          "url": "https://hpgzmbibwewzebufczrr.supabase.co/storage/v1/object/public/math-assets/images/2am/devoir_2am_p3.png",
-          "name": "حل الواجب المنزلي للدرس 7"
-        }
-      ]
+      "homeworkImages": []
     },
     {
       "id": "lesson_2m_11",
       "type": "lessons",
       "field": "أنشطة عددية",
-      "files": [
-        {
-          "id": "img_2m_11",
-          "url": "https://hpgzmbibwewzebufczrr.supabase.co/storage/v1/object/public/math-assets/images/2am/devoir_2am_p3.png",
-          "name": "سبورة الدرس 8 : المورد 08 : جمع وطرح كسرين ومسائل تطبيقية"
-        }
-      ],
+      "files": [],
       "level": 2,
       "notes": "توحيد المقامات والجمع والطرح وحل وضعيات مشكلة",
       "title": "المورد 08 : جمع وطرح كسرين ومسائل تطبيقية",
       "views": 52,
-      "images": [
-        {
-          "id": "img_2m_11",
-          "url": "https://hpgzmbibwewzebufczrr.supabase.co/storage/v1/object/public/math-assets/images/2am/devoir_2am_p3.png",
-          "name": "سبورة الدرس 8 : المورد 08 : جمع وطرح كسرين ومسائل تطبيقية"
-        }
-      ],
+      "images": [],
       "number": 8,
       "section": "المقطع 1 : الكسور والعمليات عليها",
       "orderNumber": 11,
-      "homeworkImages": [
-        {
-          "id": "hw_2m_11",
-          "url": "https://hpgzmbibwewzebufczrr.supabase.co/storage/v1/object/public/math-assets/images/2am/devoir_2am_p4.png",
-          "name": "حل الواجب المنزلي للدرس 8"
-        }
-      ]
+      "homeworkImages": []
     },
     {
       "id": "lesson_2m_12",
       "type": "lessons",
       "field": "أنشطة هندسية",
-      "files": [
-        {
-          "id": "img_2m_12",
-          "url": "https://hpgzmbibwewzebufczrr.supabase.co/storage/v1/object/public/math-assets/images/2am/devoir_2am_p4.png",
-          "name": "سبورة الدرس 3 : المورد 03 : نظير شكل بالتناظر المركزي وخواص التناظر المركزي (حفظ المسافات والمساحات)"
-        }
-      ],
+      "files": [],
       "level": 2,
       "notes": "نظير نقطة، قطعة مستقيم، زاوية، مستقيم، ودائرة وخواص حفظ الاستقامية والمساحة",
       "title": "المورد 03 : نظير شكل بالتناظر المركزي وخواص التناظر المركزي (حفظ المسافات والمساحات)",
       "views": 42,
-      "images": [
-        {
-          "id": "img_2m_12",
-          "url": "https://hpgzmbibwewzebufczrr.supabase.co/storage/v1/object/public/math-assets/images/2am/devoir_2am_p4.png",
-          "name": "سبورة الدرس 3 : المورد 03 : نظير شكل بالتناظر المركزي وخواص التناظر المركزي (حفظ المسافات والمساحات)"
-        }
-      ],
+      "images": [],
       "number": 3,
       "section": "المقطع 2 : التناظر المركزي وإنشاء أشكال هندسية",
       "orderNumber": 12,
-      "homeworkImages": [
-        {
-          "id": "hw_2m_12",
-          "url": "https://hpgzmbibwewzebufczrr.supabase.co/storage/v1/object/public/math-assets/images/2am/devoir_2am_p1.png",
-          "name": "حل الواجب المنزلي للدرس 3"
-        }
-      ]
+      "homeworkImages": []
     },
     {
       "id": "directed_2m_1",
       "type": "directed_work",
       "field": "أنشطة عددية",
-      "files": [
-        {
-          "id": "img_2md_1",
-          "url": "https://hpgzmbibwewzebufczrr.supabase.co/storage/v1/object/public/math-assets/images/2am/devoir_2am_p1.png",
-          "name": "سبورة الحصة 1"
-        },
-        {
-          "id": "pdf_2md_1",
-          "url": "https://hpgzmbibwewzebufczrr.supabase.co/storage/v1/object/public/math-assets/documents/serie_exercices_2am.pdf",
-          "name": "حصة الأعمال الموجهة 1 : إجراء حسابات تتضمن سلاسل عمليات بأقواس وبدون أقواس (PDF)"
-        }
-      ],
+      "files": [],
       "level": 2,
       "notes": "تطبيق عملي لأولويات العمليات وحساب العبارات الطويلة",
       "title": "حصة الأعمال الموجهة 1 : إجراء حسابات تتضمن سلاسل عمليات بأقواس وبدون أقواس",
       "views": 18,
-      "images": [
-        {
-          "id": "img_2md_1",
-          "url": "https://hpgzmbibwewzebufczrr.supabase.co/storage/v1/object/public/math-assets/images/2am/devoir_2am_p1.png",
-          "name": "سبورة الحصة 1"
-        },
-        {
-          "id": "pdf_2md_1",
-          "url": "https://hpgzmbibwewzebufczrr.supabase.co/storage/v1/object/public/math-assets/documents/serie_exercices_2am.pdf",
-          "name": "حصة الأعمال الموجهة 1 : إجراء حسابات تتضمن سلاسل عمليات بأقواس وبدون أقواس (PDF)"
-        }
-      ],
+      "images": [],
       "number": 1,
       "section": "حصص التفويج والأعمال الموجهة",
       "orderNumber": 1,
-      "pdfDocument": {
-        "url": "https://hpgzmbibwewzebufczrr.supabase.co/storage/v1/object/public/math-assets/documents/serie_exercices_2am.pdf",
-        "name": "حصة الأعمال الموجهة 1 : إجراء حسابات تتضمن سلاسل عمليات بأقواس وبدون أقواس (PDF)"
-      },
       "homeworkImages": []
     },
     {
       "id": "directed_2m_2",
       "type": "directed_work",
       "field": "أنشطة عددية",
-      "files": [
-        {
-          "id": "img_2md_2",
-          "url": "https://hpgzmbibwewzebufczrr.supabase.co/storage/v1/object/public/math-assets/images/2am/devoir_2am_p2.png",
-          "name": "سبورة الحصة 2"
-        },
-        {
-          "id": "pdf_2md_2",
-          "url": "https://hpgzmbibwewzebufczrr.supabase.co/storage/v1/object/public/math-assets/documents/serie_exercices_2am.pdf",
-          "name": "حصة الأعمال الموجهة 2 : توظيف خاصية توزيع الضرب على الجمع والطرح في الحساب الذهني والسريع (PDF)"
-        }
-      ],
+      "files": [],
       "level": 2,
       "notes": "النشر والتحليل المبسط لتسهيل الحساب",
       "title": "حصة الأعمال الموجهة 2 : توظيف خاصية توزيع الضرب على الجمع والطرح في الحساب الذهني والسريع",
       "views": 15,
-      "images": [
-        {
-          "id": "img_2md_2",
-          "url": "https://hpgzmbibwewzebufczrr.supabase.co/storage/v1/object/public/math-assets/images/2am/devoir_2am_p2.png",
-          "name": "سبورة الحصة 2"
-        },
-        {
-          "id": "pdf_2md_2",
-          "url": "https://hpgzmbibwewzebufczrr.supabase.co/storage/v1/object/public/math-assets/documents/serie_exercices_2am.pdf",
-          "name": "حصة الأعمال الموجهة 2 : توظيف خاصية توزيع الضرب على الجمع والطرح في الحساب الذهني والسريع (PDF)"
-        }
-      ],
+      "images": [],
       "number": 2,
       "section": "حصص التفويج والأعمال الموجهة",
       "orderNumber": 2,
-      "pdfDocument": {
-        "url": "https://hpgzmbibwewzebufczrr.supabase.co/storage/v1/object/public/math-assets/documents/serie_exercices_2am.pdf",
-        "name": "حصة الأعمال الموجهة 2 : توظيف خاصية توزيع الضرب على الجمع والطرح في الحساب الذهني والسريع (PDF)"
-      },
       "homeworkImages": []
     },
     {
       "id": "directed_2m_3",
       "type": "directed_work",
       "field": "أنشطة عددية",
-      "files": [
-        {
-          "id": "img_2md_3",
-          "url": "https://hpgzmbibwewzebufczrr.supabase.co/storage/v1/object/public/math-assets/images/2am/devoir_2am_p3.png",
-          "name": "سبورة الحصة 3"
-        },
-        {
-          "id": "pdf_2md_3",
-          "url": "https://hpgzmbibwewzebufczrr.supabase.co/storage/v1/object/public/math-assets/documents/serie_exercices_2am.pdf",
-          "name": "حصة الأعمال الموجهة 3 : القسمة الإقليدية والعشرية والقيم المقربة وحصر حواصل القسمة (PDF)"
-        }
-      ],
+      "files": [],
       "level": 2,
       "notes": "تقنيات القسمة المطولة وتعيين القيم المقربة بدقة",
       "title": "حصة الأعمال الموجهة 3 : القسمة الإقليدية والعشرية والقيم المقربة وحصر حواصل القسمة",
       "views": 14,
-      "images": [
-        {
-          "id": "img_2md_3",
-          "url": "https://hpgzmbibwewzebufczrr.supabase.co/storage/v1/object/public/math-assets/images/2am/devoir_2am_p3.png",
-          "name": "سبورة الحصة 3"
-        },
-        {
-          "id": "pdf_2md_3",
-          "url": "https://hpgzmbibwewzebufczrr.supabase.co/storage/v1/object/public/math-assets/documents/serie_exercices_2am.pdf",
-          "name": "حصة الأعمال الموجهة 3 : القسمة الإقليدية والعشرية والقيم المقربة وحصر حواصل القسمة (PDF)"
-        }
-      ],
+      "images": [],
       "number": 3,
       "section": "حصص التفويج والأعمال الموجهة",
       "orderNumber": 3,
-      "pdfDocument": {
-        "url": "https://hpgzmbibwewzebufczrr.supabase.co/storage/v1/object/public/math-assets/documents/serie_exercices_2am.pdf",
-        "name": "حصة الأعمال الموجهة 3 : القسمة الإقليدية والعشرية والقيم المقربة وحصر حواصل القسمة (PDF)"
-      },
       "homeworkImages": []
     },
     {
       "id": "directed_2m_4",
       "type": "directed_work",
       "field": "أنشطة عددية",
-      "files": [
-        {
-          "id": "img_2md_4",
-          "url": "https://hpgzmbibwewzebufczrr.supabase.co/storage/v1/object/public/math-assets/images/2am/devoir_2am_p4.png",
-          "name": "سبورة الحصة 4"
-        },
-        {
-          "id": "pdf_2md_4",
-          "url": "https://hpgzmbibwewzebufczrr.supabase.co/storage/v1/object/public/math-assets/documents/serie_exercices_2am.pdf",
-          "name": "حصة الأعمال الموجهة 4 : مقارنة، جمع، طرح، وضرب الكسور وحل مسائل تطبيقية (PDF)"
-        }
-      ],
+      "files": [],
       "level": 2,
       "notes": "مسائل واقعية تعتمد على جمع وضرب الكسور",
       "title": "حصة الأعمال الموجهة 4 : مقارنة، جمع، طرح، وضرب الكسور وحل مسائل تطبيقية",
       "views": 12,
-      "images": [
-        {
-          "id": "img_2md_4",
-          "url": "https://hpgzmbibwewzebufczrr.supabase.co/storage/v1/object/public/math-assets/images/2am/devoir_2am_p4.png",
-          "name": "سبورة الحصة 4"
-        },
-        {
-          "id": "pdf_2md_4",
-          "url": "https://hpgzmbibwewzebufczrr.supabase.co/storage/v1/object/public/math-assets/documents/serie_exercices_2am.pdf",
-          "name": "حصة الأعمال الموجهة 4 : مقارنة، جمع، طرح، وضرب الكسور وحل مسائل تطبيقية (PDF)"
-        }
-      ],
+      "images": [],
       "number": 4,
       "section": "حصص التفويج والأعمال الموجهة",
       "orderNumber": 4,
-      "pdfDocument": {
-        "url": "https://hpgzmbibwewzebufczrr.supabase.co/storage/v1/object/public/math-assets/documents/serie_exercices_2am.pdf",
-        "name": "حصة الأعمال الموجهة 4 : مقارنة، جمع، طرح، وضرب الكسور وحل مسائل تطبيقية (PDF)"
-      },
       "homeworkImages": []
     },
     {
       "id": "directed_2m_5",
       "type": "directed_work",
       "field": "أنشطة هندسية",
-      "files": [
-        {
-          "id": "img_2md_5",
-          "url": "https://hpgzmbibwewzebufczrr.supabase.co/storage/v1/object/public/math-assets/images/2am/devoir_2am_p1.png",
-          "name": "سبورة الحصة 5"
-        },
-        {
-          "id": "pdf_2md_5",
-          "url": "https://hpgzmbibwewzebufczrr.supabase.co/storage/v1/object/public/math-assets/documents/serie_exercices_2am.pdf",
-          "name": "حصة الأعمال الموجهة 5 : إنشاء نظير شكل هندسي ومحور قطعة مستقيم والخواص بالمدور (PDF)"
-        }
-      ],
+      "files": [],
       "level": 2,
       "notes": "الإنشاءات بالمدور والمسطرة غير المدرجة والبرهان على الخواص",
       "title": "حصة الأعمال الموجهة 5 : إنشاء نظير شكل هندسي ومحور قطعة مستقيم والخواص بالمدور",
       "views": 11,
-      "images": [
-        {
-          "id": "img_2md_5",
-          "url": "https://hpgzmbibwewzebufczrr.supabase.co/storage/v1/object/public/math-assets/images/2am/devoir_2am_p1.png",
-          "name": "سبورة الحصة 5"
-        },
-        {
-          "id": "pdf_2md_5",
-          "url": "https://hpgzmbibwewzebufczrr.supabase.co/storage/v1/object/public/math-assets/documents/serie_exercices_2am.pdf",
-          "name": "حصة الأعمال الموجهة 5 : إنشاء نظير شكل هندسي ومحور قطعة مستقيم والخواص بالمدور (PDF)"
-        }
-      ],
+      "images": [],
       "number": 5,
       "section": "حصص التفويج والأعمال الموجهة",
       "orderNumber": 5,
-      "pdfDocument": {
-        "url": "https://hpgzmbibwewzebufczrr.supabase.co/storage/v1/object/public/math-assets/documents/serie_exercices_2am.pdf",
-        "name": "حصة الأعمال الموجهة 5 : إنشاء نظير شكل هندسي ومحور قطعة مستقيم والخواص بالمدور (PDF)"
-      },
       "homeworkImages": []
     },
     {
       "id": "ws_2m_1",
       "type": "worksheets",
       "field": "أنشطة عددية",
-      "files": [
-        {
-          "id": "ws2m_pdf_1",
-          "url": "https://hpgzmbibwewzebufczrr.supabase.co/storage/v1/object/public/math-assets/documents/serie_exercices_2am.pdf",
-          "name": "السلسلة 01 : العمليات على الأعداد الطبيعية والعشرية والكسور (سلسلة تمارين PDF) (PDF)"
-        }
-      ],
+      "files": [],
       "level": 2,
       "notes": "تمارين وتطبيقات شاملة للمقطع 1",
       "title": "السلسلة 01 : العمليات على الأعداد الطبيعية والعشرية والكسور (سلسلة تمارين PDF)",
       "views": 45,
-      "images": [
-        {
-          "id": "ws2m_pdf_1",
-          "url": "https://hpgzmbibwewzebufczrr.supabase.co/storage/v1/object/public/math-assets/documents/serie_exercices_2am.pdf",
-          "name": "السلسلة 01 : العمليات على الأعداد الطبيعية والعشرية والكسور (سلسلة تمارين PDF) (PDF)"
-        }
-      ],
+      "images": [],
       "number": 1,
       "section": "سلاسل التمارين والواجبات الورقية",
       "orderNumber": 1,
-      "pdfDocument": {
-        "url": "https://hpgzmbibwewzebufczrr.supabase.co/storage/v1/object/public/math-assets/documents/serie_exercices_2am.pdf",
-        "name": "السلسلة 01 : العمليات على الأعداد الطبيعية والعشرية والكسور (سلسلة تمارين PDF) (PDF)"
-      },
       "homeworkImages": []
     },
     {
       "id": "ws_2m_2",
       "type": "worksheets",
       "field": "تقويم ومتابعة",
-      "files": [
-        {
-          "id": "ws2m_pdf_2",
-          "url": "https://hpgzmbibwewzebufczrr.supabase.co/storage/v1/object/public/math-assets/documents/devoir_2am.pdf",
-          "name": "استجواب 1 مع الحل النموذجي (PDF)"
-        }
-      ],
+      "files": [],
       "level": 2,
       "notes": "استجواب قصير محروس مع سلم التنقيط",
       "title": "استجواب 1 مع الحل النموذجي",
       "views": 13,
-      "images": [
-        {
-          "id": "ws2m_pdf_2",
-          "url": "https://hpgzmbibwewzebufczrr.supabase.co/storage/v1/object/public/math-assets/documents/devoir_2am.pdf",
-          "name": "استجواب 1 مع الحل النموذجي (PDF)"
-        }
-      ],
+      "images": [],
       "number": 1,
       "section": "سلاسل التمارين والواجبات الورقية",
       "orderNumber": 2,
-      "pdfDocument": {
-        "url": "https://hpgzmbibwewzebufczrr.supabase.co/storage/v1/object/public/math-assets/documents/devoir_2am.pdf",
-        "name": "استجواب 1 مع الحل النموذجي (PDF)"
-      },
       "viewedDevices": [
         "dev_w14hdnmx0heguh"
       ],
-      "homeworkImages": [
-        {
-          "id": "ws2m_sol_2",
-          "url": "https://hpgzmbibwewzebufczrr.supabase.co/storage/v1/object/public/math-assets/images/2am/devoir_2am_p3.png",
-          "name": "الحل النموذجي للاستجواب 1"
-        }
-      ],
+      "homeworkImages": [],
       "uniqueDevicesCount": 1
     },
     {
       "id": "ws_2m_3",
       "type": "worksheets",
       "field": "أنشطة هندسية",
-      "files": [
-        {
-          "id": "ws2m_pdf_3",
-          "url": "https://hpgzmbibwewzebufczrr.supabase.co/storage/v1/object/public/math-assets/documents/serie_exercices_2am.pdf",
-          "name": "السلسلة 02 : إنشاء أشكال هندسية والتناظر المركزي (سلسلة تمارين PDF) (PDF)"
-        }
-      ],
+      "files": [],
       "level": 2,
       "notes": "تمارين وتطبيقات المقطع 2 في الهندسة والتناظر المركزي",
       "title": "السلسلة 02 : إنشاء أشكال هندسية والتناظر المركزي (سلسلة تمارين PDF)",
       "views": 38,
-      "images": [
-        {
-          "id": "ws2m_pdf_3",
-          "url": "https://hpgzmbibwewzebufczrr.supabase.co/storage/v1/object/public/math-assets/documents/serie_exercices_2am.pdf",
-          "name": "السلسلة 02 : إنشاء أشكال هندسية والتناظر المركزي (سلسلة تمارين PDF) (PDF)"
-        }
-      ],
+      "images": [],
       "number": 2,
       "section": "سلاسل التمارين والواجبات الورقية",
       "orderNumber": 3,
-      "pdfDocument": {
-        "url": "https://hpgzmbibwewzebufczrr.supabase.co/storage/v1/object/public/math-assets/documents/serie_exercices_2am.pdf",
-        "name": "السلسلة 02 : إنشاء أشكال هندسية والتناظر المركزي (سلسلة تمارين PDF) (PDF)"
-      },
       "homeworkImages": []
     },
     {
       "id": "ws_2m_4",
       "type": "worksheets",
       "field": "تقويم ومتابعة",
-      "files": [
-        {
-          "id": "ws2m_pdf_4",
-          "url": "https://hpgzmbibwewzebufczrr.supabase.co/storage/v1/object/public/math-assets/documents/devoir_rattrapage_2am.pdf",
-          "name": "استجواب 2 مع الحل النموذجي (PDF)"
-        }
-      ],
+      "files": [],
       "level": 2,
       "notes": "استجواب تقويمي في الهندسة والتناظر المركزي",
       "title": "استجواب 2 مع الحل النموذجي",
       "views": 8,
-      "images": [
-        {
-          "id": "ws2m_pdf_4",
-          "url": "https://hpgzmbibwewzebufczrr.supabase.co/storage/v1/object/public/math-assets/documents/devoir_rattrapage_2am.pdf",
-          "name": "استجواب 2 مع الحل النموذجي (PDF)"
-        }
-      ],
+      "images": [],
       "number": 2,
       "section": "سلاسل التمارين والواجبات الورقية",
       "orderNumber": 4,
-      "pdfDocument": {
-        "url": "https://hpgzmbibwewzebufczrr.supabase.co/storage/v1/object/public/math-assets/documents/devoir_rattrapage_2am.pdf",
-        "name": "استجواب 2 مع الحل النموذجي (PDF)"
-      },
-      "homeworkImages": [
-        {
-          "id": "ws2m_sol_4",
-          "url": "https://hpgzmbibwewzebufczrr.supabase.co/storage/v1/object/public/math-assets/images/2am/devoir_rattrapage_2am_p1.png",
-          "name": "الحل النموذجي للاستجواب 2"
-        }
-      ]
+      "homeworkImages": []
     },
     {
       "id": "ws_2m_5",
       "type": "worksheets",
       "field": "فروض واختبارات",
-      "files": [
-        {
-          "id": "ws2m_pdf_5",
-          "url": "https://hpgzmbibwewzebufczrr.supabase.co/storage/v1/object/public/math-assets/documents/devoir_2am.pdf",
-          "name": "الفرض المحروس الرسمي للثلاثي الأول (PDF)"
-        }
-      ],
+      "files": [],
       "level": 2,
       "notes": "موضوع الفرض الرسمي للثلاثي الأول مع سلم التنقيط المعتمد",
       "title": "الفرض المحروس الرسمي للثلاثي الأول — متوسطة باهي علي (2 متوسط)",
       "views": 36,
-      "images": [
-        {
-          "id": "ws2m_pdf_5",
-          "url": "https://hpgzmbibwewzebufczrr.supabase.co/storage/v1/object/public/math-assets/documents/devoir_2am.pdf",
-          "name": "الفرض المحروس الرسمي للثلاثي الأول (PDF)"
-        }
-      ],
+      "images": [],
       "number": 5,
       "section": "سلاسل التمارين والواجبات الورقية",
       "orderNumber": 5,
-      "pdfDocument": {
-        "url": "https://hpgzmbibwewzebufczrr.supabase.co/storage/v1/object/public/math-assets/documents/devoir_2am.pdf",
-        "name": "الفرض المحروس الرسمي للثلاثي الأول.pdf"
-      },
-      "homeworkImages": [
-        {
-          "id": "ws2m_sol_5",
-          "url": "https://hpgzmbibwewzebufczrr.supabase.co/storage/v1/object/public/math-assets/images/2am/devoir_2am_p4.png",
-          "name": "التصحيح النموذجي وسلم التنقيط"
-        }
-      ]
+      "homeworkImages": []
     }
   ],
   "summons": [
