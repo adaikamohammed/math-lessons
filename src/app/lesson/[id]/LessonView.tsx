@@ -21,6 +21,7 @@ import Link from "next/link";
 import { LEVELS, NOTEBOOKS, isPdfFile, type Lesson, type LessonImage } from "@/lib/types";
 import { Loading, Empty } from "@/components/ui";
 import { trackAnalyticsEvent } from "@/lib/analyticsClient";
+import { markLessonSeen } from "@/lib/progress";
 
 export function LessonView({ id }: { id: string }) {
   const [lesson, setLesson] = useState<Lesson | null>(null);
@@ -34,6 +35,7 @@ export function LessonView({ id }: { id: string }) {
       .then((data) => {
         if (data.lesson) {
           setLesson(data.lesson);
+          markLessonSeen(id);
           // تسجيل مشاهدة الدرس مرة واحدة في الجلسة لمنع التكرار
           try {
             const sessionKey = `dz_math_viewed_lesson_${id}`;

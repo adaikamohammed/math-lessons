@@ -2,15 +2,27 @@
 
 import { useEffect, useState, useMemo } from "react";
 import Link from "next/link";
-import { ChevronLeft, Image as ImageIcon, BookOpen, Layers, StickyNote, Sparkles, FileText, Eye } from "lucide-react";
+import { ChevronLeft, Image as ImageIcon, BookOpen, Layers, StickyNote, Sparkles, FileText, Eye, Search, X, CheckCircle2 } from "lucide-react";
 import { LEVELS, NOTEBOOKS, isPdfFile, type Lesson, type NotebookType } from "@/lib/types";
 import { BackHeader, Loading, Empty } from "@/components/ui";
+import { getSeenLessons, normalizeSearchText } from "@/lib/progress";
 
 export function YearLessons({ level }: { level: 1 | 2 }) {
   const [activeTab, setActiveTab] = useState<NotebookType>("lessons");
   const [allLessons, setAllLessons] = useState<Lesson[] | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [query, setQuery] = useState("");
+  const [seen, setSeen] = useState<Set<string>>(new Set());
+
+  useEffect(() => {
+    setSeen(getSeenLessons());
+  }, []);
+
+  const normalizedQuery = useMemo(() => normalizeSearchText(query), [query]);
+  const matchesQuery = (l: Lesson) =>
+    !normalizedQuery ||
+    normalizeSearchText(`${l.title} ${l.number} ${l.field || ""} ${l.section || ""}`).includes(normalizedQuery);
 
   useEffect(() => {
     setLoading(true);
@@ -30,23 +42,23 @@ export function YearLessons({ level }: { level: 1 | 2 }) {
   // تقسيم الدروس حسب نوع الكراس والقسم
   const lessonsItems = useMemo(() => {
     if (!allLessons) return [];
-    return allLessons.filter((l) => !l.type || l.type === "lessons");
-  }, [allLessons]);
+    return allLessons.filter((l) => (!l.type || l.type === "lessons") && matchesQuery(l));
+  }, [allLessons, normalizedQuery]);
 
   const directedWorkItems = useMemo(() => {
     if (!allLessons) return [];
-    return allLessons.filter((l) => l.type === "directed_work");
-  }, [allLessons]);
+    return allLessons.filter((l) => l.type === "directed_work" && matchesQuery(l));
+  }, [allLessons, normalizedQuery]);
 
   const worksheetsItems = useMemo(() => {
     if (!allLessons) return [];
-    return allLessons.filter((l) => l.type === "worksheets");
-  }, [allLessons]);
+    return allLessons.filter((l) => l.type === "worksheets" && matchesQuery(l));
+  }, [allLessons, normalizedQuery]);
 
   const summariesItems = useMemo(() => {
     if (!allLessons) return [];
-    return allLessons.filter((l) => l.type === "summaries");
-  }, [allLessons]);
+    return allLessons.filter((l) => l.type === "summaries" && matchesQuery(l));
+  }, [allLessons, normalizedQuery]);
 
   // تجميع كراس الدروس حسب: الميدان -> المقطع المعرفي -> الموارد المعرفية
   const groupedLessons = useMemo(() => {
@@ -93,6 +105,12 @@ export function YearLessons({ level }: { level: 1 | 2 }) {
     return allLessons.reduce((acc, l) => acc + (l.views || 0), 0);
   }, [allLessons]);
 
+  const progress = useMemo(() => {
+    const list = allLessons || [];
+    const done = list.filter((l) => seen.has(l.id)).length;
+    return { done, total: list.length, pct: list.length ? Math.round((done / list.length) * 100) : 0 };
+  }, [allLessons, seen]);
+
   return (
     <div className="pb-12 space-y-4 fade-up">
       <BackHeader href="/" title={LEVELS[level].label} subtitle="اختر القسم لمشاهدة الدروس أو السلاسل والملخصات" />
@@ -118,6 +136,47 @@ export function YearLessons({ level }: { level: 1 | 2 }) {
           <span>مشاهدة</span>
         </div>
       </div>
+
+      {/* بحث داخل دروس هذا المستوى */}
+      <div className="relative">
+        <Search className="w-4 h-4 text-slate-400 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+        <input
+          type="search"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          placeholder="ابحث عن درس أو سلسلة أو ملخص..."
+          aria-label="بحث في الدروس"
+          className="w-full rounded-2xl border border-slate-200 bg-white py-2.5 pr-9 pl-9 text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+        />
+        {query && (
+          <button
+            type="button"
+            onClick={() => setQuery("")}
+            aria-label="مسح البحث"
+            className="absolute left-2.5 top-1/2 -translate-y-1/2 p-1 rounded-lg text-slate-400 hover:bg-slate-100"
+          >
+            <X className="w-3.5 h-3.5" />
+          </button>
+        )}
+      </div>
+
+      {/* تقدّمك على هذا الجهاز: الدروس التي فتحتها */}
+      {progress.total > 0 && (
+        <div className="bg-white rounded-2xl border border-slate-100 p-3 shadow-2xs space-y-1.5">
+          <div className="flex items-center justify-between text-[11px] font-black text-slate-700">
+            <span className="flex items-center gap-1.5">
+              <CheckCircle2 className="w-4 h-4 text-emerald-600" />
+              <span>تقدّمك في هذا المستوى</span>
+            </span>
+            <span className="text-emerald-700">
+              {progress.done} / {progress.total} ({progress.pct}%)
+            </span>
+          </div>
+          <div className="h-2 rounded-full bg-slate-100 overflow-hidden">
+            <div className="h-full rounded-full bg-emerald-500 transition-all" style={{ width: `${progress.pct}%` }} />
+          </div>
+        </div>
+      )}
 
       {/* أزرار اختيار الأقسام الـ 4 (الدروس، الأعمال الموجهة، سلاسل التمارين، الملخصات) */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3 bg-white p-2.5 sm:p-3 rounded-2xl border border-slate-100 shadow-2xs">
@@ -277,7 +336,7 @@ export function YearLessons({ level }: { level: 1 | 2 }) {
                           >
                             {/* شارة رقم المورد */}
                             <span className="w-8 h-8 shrink-0 rounded-lg bg-emerald-50 text-emerald-700 flex items-center justify-center font-black text-xs mt-0.5">
-                              {l.number}
+                              {seen.has(l.id) ? <CheckCircle2 className="w-4 h-4 text-emerald-600" aria-label="تمت مشاهدته" /> : l.number}
                             </span>
 
                             {/* تفاصيل المورد المعرفي - العنوان كامل دون اقتطاع */}
