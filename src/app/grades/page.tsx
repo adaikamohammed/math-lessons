@@ -202,27 +202,42 @@ export default function GradesLookupPage() {
     }
   };
 
-  // جلب قائمة تلاميذ القسم المختار
-  // جلب قائمة أسماء تلاميذ القسم المختار (متاح لجميع الزوار عبر endpoint الاستعلام العام)
+  // عند تغيير القسم نصفّر الاختيار
   useEffect(() => {
-    setLoadingStudents(true);
     setStudentName("");
+    setClassStudents([]);
     setIsStudentListOpen(false);
     setResult(null);
     setError(null);
-
-    fetch(`/api/grades/lookup?className=${encodeURIComponent(selectedClass)}`)
-      .then((res) => res.json())
-      .then((data) => {
-        if (data.students && Array.isArray(data.students)) {
-          setClassStudents(data.students);
-        } else {
-          setClassStudents([]);
-        }
-      })
-      .catch(() => setClassStudents([]))
-      .finally(() => setLoadingStudents(false));
   }, [selectedClass]);
+
+  // اقتراحات الأسماء: لا نحمّل قائمة القسم كاملة (خصوصية التلاميذ)، بل نقترح بعد كتابة 3 أحرف
+  useEffect(() => {
+    const typed = studentName.trim();
+    if (typed.length < 3) {
+      setClassStudents([]);
+      setLoadingStudents(false);
+      return;
+    }
+    setLoadingStudents(true);
+    const controller = new AbortController();
+    const timer = setTimeout(() => {
+      fetch(
+        `/api/grades/lookup?className=${encodeURIComponent(selectedClass)}&q=${encodeURIComponent(typed)}`,
+        { signal: controller.signal }
+      )
+        .then((res) => res.json())
+        .then((data) => {
+          setClassStudents(data.students && Array.isArray(data.students) ? data.students : []);
+        })
+        .catch(() => {})
+        .finally(() => setLoadingStudents(false));
+    }, 250);
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
+  }, [studentName, selectedClass]);
 
   // تطبيع الحروف العربية للبحث المرن (أ/إ/آ -> ا، ة -> ه، ى -> ي)
   const normalizeArabicSearch = (text: string) => {
@@ -598,7 +613,7 @@ export default function GradesLookupPage() {
               <div className="flex items-center justify-between">
                 <label className="text-xs font-black text-slate-700 block">2. اسم ولقب التلميذ:</label>
                 <span className="text-[10px] text-emerald-700 font-bold">
-                  اكتب اسمك للبحث ⚡ أو اختر من القائمة
+                  اكتب 3 أحرف من اسمك ⚡ وستظهر الاقتراحات
                 </span>
               </div>
 
@@ -612,8 +627,7 @@ export default function GradesLookupPage() {
                     setIsStudentListOpen(true);
                   }}
                   onFocus={() => setIsStudentListOpen(true)}
-                  placeholder={loadingStudents ? "جاري جلب أسماء القسم..." : "اكتب الاسم واللقب للبحث مباشرة..."}
-                  disabled={loadingStudents}
+                  placeholder="اكتب 3 أحرف من الاسم واللقب لتظهر الاقتراحات..."
                   className="w-full h-11 pr-9 pl-16 text-xs font-black bg-slate-50 border border-slate-200 rounded-xl focus:border-emerald-500 focus:bg-white outline-none transition"
                   autoComplete="off"
                 />

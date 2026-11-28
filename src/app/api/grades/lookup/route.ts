@@ -201,6 +201,24 @@ export async function GET(req: NextRequest) {
     const className = searchParams.get("className") || "";
     const normCls = normalizeClass(className);
 
+    // لا نكشف قائمة التلاميذ كاملة للعموم: اقتراحات فقط بعد كتابة 3 أحرف على الأقل، وبحد أقصى 6 أسماء
+    const rl = isLimited(`suggest:${getClientIp(req)}`, 90, 10 * 60 * 1000);
+    if (rl.limited) {
+      return NextResponse.json(
+        { error: "طلبات كثيرة. حاول بعد قليل." },
+        { status: 429, headers: { "Retry-After": String(rl.retryAfterSec) } }
+      );
+    }
+    recordHit(`suggest:${getClientIp(req)}`, 10 * 60 * 1000);
+
+    const q = normalizeArabic(searchParams.get("q") || "");
+    if (q.length < 3) {
+      return NextResponse.json(
+        { success: true, students: [], count: 0 },
+        { headers: { "Cache-Control": "no-store, no-cache, must-revalidate" } }
+      );
+    }
+
     const data = await getLessonsData();
     const roster = data.studentRoster || [];
 
@@ -210,8 +228,9 @@ export async function GET(req: NextRequest) {
 
     const names = students
       .map((s) => s.studentName)
-      .filter(Boolean)
-      .sort((a, b) => a.localeCompare(b, "ar"));
+      .filter((name) => Boolean(name) && normalizeArabic(name).includes(q))
+      .sort((a, b) => a.localeCompare(b, "ar"))
+      .slice(0, 6);
 
     return NextResponse.json(
       {
