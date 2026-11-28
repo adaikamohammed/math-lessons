@@ -1,31 +1,18 @@
-import { createClient, SupabaseClient } from "@supabase/supabase-js";
+import { put, del, list, get } from "@vercel/blob";
 import fs from "fs/promises";
 import path from "path";
 import { Lesson, LessonsData } from "./types";
-import { bundledLessonsData } from "./bundledData";
 
 const LOCAL_DATA_DIR = path.join(process.cwd(), "data");
 const LOCAL_DATA_FILE = path.join(LOCAL_DATA_DIR, "lessons.json");
 const LOCAL_UPLOADS_DIR = path.join(process.cwd(), "public", "uploads");
 
-const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL || "https://hpgzmbibwewzebufczrr.supabase.co";
-const SUPABASE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-const BUCKET_NAME = "math-assets";
-const FIXED_SUPABASE_DB_URL = `${SUPABASE_URL}/storage/v1/object/public/${BUCKET_NAME}/lessons-db.json`;
-
-let supabaseClientInstance: SupabaseClient | null = null;
-
-export function getSupabaseClient(): SupabaseClient | null {
-  if (supabaseClientInstance) return supabaseClientInstance;
-  if (!SUPABASE_KEY) return null;
-  supabaseClientInstance = createClient(SUPABASE_URL, SUPABASE_KEY, {
-    auth: { persistSession: false },
-  });
-  return supabaseClientInstance;
+export function getBlobToken(): string | undefined {
+  return process.env.BLOB_READ_WRITE_TOKEN;
 }
 
-export function isSupabaseConfigured(): boolean {
-  return Boolean(SUPABASE_KEY);
+export function isVercelBlobConfigured(): boolean {
+  return Boolean(getBlobToken());
 }
 
 // Ensure local folders exist
@@ -39,6 +26,13 @@ let writeQueue: Promise<any> = Promise.resolve();
 
 // كاش ذاكرة فوري لمنع قراءة بيانات قديمة من كاش CDN بعد الحفظ المباشر
 let memoryCache: { data: LessonsData; timestamp: number } | null = null;
+
+// استخراج الطابع الزمني الرقمي من مسار النسخة db/v-123456.json
+function getVersionTs(pathname: string, uploadedAt?: string | Date): number {
+  const match = pathname.match(/v-(\d+)\.json/);
+  if (match) return Number(match[1]);
+  return uploadedAt ? new Date(uploadedAt).getTime() : 0;
+}
 
 function normalizeClass(raw?: string): string {
   if (!raw) return "1م1";
@@ -118,6 +112,8 @@ export function synchronizeStudents(data: LessonsData): LessonsData {
   return data;
 }
 
+const FIXED_BLOB_DB_URL = "https://zcvevxcbfufx3f96.public.blob.vercel-storage.com/lessons-db.json";
+
 // ----------------- قراءة بيانات الدروس -----------------
 export async function getLessonsData(): Promise<LessonsData> {
   // كاش ذاكرة فوري لتفادي تأخير كاش الـ CDN بعد الحفظ المباشر
@@ -125,45 +121,23 @@ export async function getLessonsData(): Promise<LessonsData> {
     return JSON.parse(JSON.stringify(memoryCache.data));
   }
 
-  const supabase = getSupabaseClient();
+  const token = getBlobToken();
 
-  // 1. القراءة من جدول Supabase Database (الأسرع والأدق عبر PostgreSQL)
-  if (supabase) {
+  if (token) {
     try {
-      const { data: row, error } = await supabase
-        .from("math_platform_store")
-        .select("data")
-        .eq("id", "platform_state")
-        .single();
+      // قراءة مباشرة وفورية للملف الثابت lessons-db.json دون استهلاك أي Advanced Requests (list)
+      const res = await fetch(`${FIXED_BLOB_DB_URL}?_t=${Date.now()}`, {
+        cache: "no-store",
+        headers: {
+          "Cache-Control": "no-cache, no-store, must-revalidate",
+          Pragma: "no-cache",
+        },
+      });
 
-      if (!error && row && row.data && Array.isArray(row.data.lessons) && row.data.lessons.length > 0) {
-        const result = synchronizeStudents(row.data);
-        memoryCache = { data: JSON.parse(JSON.stringify(result)), timestamp: Date.now() };
-        ensureLocalDirs()
-          .then(() => fs.writeFile(LOCAL_DATA_FILE, JSON.stringify(result, null, 2), "utf-8"))
-          .catch(() => {});
-        return result;
-      }
-    } catch (dbErr) {
-      console.warn("[Storage] Supabase DB read error:", dbErr);
-    }
-  }
-
-  // 2. القراءة البديلة من سلة Supabase Storage
-  try {
-    const res = await fetch(`${FIXED_SUPABASE_DB_URL}?_t=${Date.now()}`, {
-      cache: "no-store",
-      headers: {
-        "Cache-Control": "no-cache, no-store, must-revalidate",
-        Pragma: "no-cache",
-      },
-    });
-
-    if (res.ok) {
-      const json = await res.json();
-      if (Array.isArray(json.lessons) && json.lessons.length > 0) {
+      if (res.ok) {
+        const json = await res.json();
         const rawResult: LessonsData = {
-          lessons: json.lessons,
+          lessons: Array.isArray(json.lessons) ? json.lessons : [],
           summons: Array.isArray(json.summons) ? json.summons : [],
           honors: Array.isArray(json.honors) ? json.honors : [],
           penalties: Array.isArray(json.penalties) ? json.penalties : [],
@@ -179,41 +153,60 @@ export async function getLessonsData(): Promise<LessonsData> {
         };
         const result = synchronizeStudents(rawResult);
         memoryCache = { data: JSON.parse(JSON.stringify(result)), timestamp: Date.now() };
+        // حفظ نسخة محلية احتياطية
         ensureLocalDirs()
           .then(() => fs.writeFile(LOCAL_DATA_FILE, JSON.stringify(result, null, 2), "utf-8"))
           .catch(() => {});
         return result;
       }
+    } catch (fetchErr) {
+      console.warn("Direct blob fetch failed, falling back to local file:", fetchErr);
     }
-  } catch (fetchErr) {
-    console.warn("[Storage] Direct Supabase storage fetch failed, trying local fallback:", fetchErr);
   }
 
-  // 3. Local filesystem fallback
+  // Local fallback
   try {
     await ensureLocalDirs();
     const data = await fs.readFile(LOCAL_DATA_FILE, "utf-8");
     const json = JSON.parse(data);
-    if (Array.isArray(json.lessons) && json.lessons.length > 0) {
-      const result = synchronizeStudents(json);
-      memoryCache = { data: JSON.parse(JSON.stringify(result)), timestamp: Date.now() };
-      return result;
-    }
+    return {
+      lessons: Array.isArray(json.lessons) ? json.lessons : [],
+      summons: Array.isArray(json.summons) ? json.summons : [],
+      honors: Array.isArray(json.honors) ? json.honors : [],
+      penalties: Array.isArray(json.penalties) ? json.penalties : [],
+      evaluations: Array.isArray(json.evaluations) ? json.evaluations : [],
+      inspectionSessions: Array.isArray(json.inspectionSessions) ? json.inspectionSessions : [],
+      studentRoster: Array.isArray(json.studentRoster) ? json.studentRoster : [],
+      gradebookRecords: Array.isArray(json.gradebookRecords) ? json.gradebookRecords : [],
+      parentGradebookLookup: Array.isArray(json.parentGradebookLookup) ? json.parentGradebookLookup : [],
+      announcements: Array.isArray(json.announcements) ? json.announcements : [],
+      anonymousMessages: Array.isArray(json.anonymousMessages) ? json.anonymousMessages : [],
+      siteAnalytics: json.siteAnalytics || { totalVisits: 0 },
+      rewardSubmissions: Array.isArray(json.rewardSubmissions) ? json.rewardSubmissions : [],
+    };
   } catch {
-    // Local filesystem not available on serverless
+    return {
+      lessons: [],
+      summons: [],
+      honors: [],
+      penalties: [],
+      evaluations: [],
+      inspectionSessions: [],
+      studentRoster: [],
+      gradebookRecords: [],
+      parentGradebookLookup: [],
+      announcements: [],
+      anonymousMessages: [],
+      siteAnalytics: { totalVisits: 0 },
+      rewardSubmissions: [],
+    };
   }
-
-  // 4. Guaranteed bundled fallback (always has complete 49 lessons, 166 students, 1088 views, 116 devices, 832 visits!)
-  const fallback = synchronizeStudents(JSON.parse(JSON.stringify(bundledLessonsData)));
-  memoryCache = { data: JSON.parse(JSON.stringify(fallback)), timestamp: Date.now() };
-  return fallback;
 }
 
 // ----------------- حفظ بيانات الدروس -----------------
 async function executeSave(data: LessonsData): Promise<void> {
   synchronizeStudents(data);
   memoryCache = { data: JSON.parse(JSON.stringify(data)), timestamp: Date.now() };
-
   // دمج وقائي صارم لمنع فقدان الدروس أو التلاميذ عند حدوث أي خطأ في الكاش
   try {
     const existing = await getLessonsData();
@@ -252,39 +245,34 @@ async function executeSave(data: LessonsData): Promise<void> {
   }
 
   synchronizeStudents(data);
-  const payload = JSON.stringify(data, null, 2);
+  const token = getBlobToken();
 
-  // 1. الحفظ إلى Supabase Database & Storage
-  const supabase = getSupabaseClient();
-  if (supabase) {
-    try {
-      await supabase
-        .from("math_platform_store")
-        .upsert({
-          id: "platform_state",
-          data,
-          updated_at: new Date().toISOString(),
-        });
-    } catch (dbSaveErr) {
-      console.error("Supabase DB upsert error:", dbSaveErr);
-    }
+  if (token) {
+    const payload = JSON.stringify(data, null, 2);
 
+    // تحديث مباشر للملف lessons-db.json دون استهلاك طلبات list أو del متقدمة
     try {
-      await supabase.storage
-        .from(BUCKET_NAME)
-        .upload("lessons-db.json", Buffer.from(payload, "utf-8"), {
-          contentType: "application/json",
-          upsert: true,
-        });
+      await put("lessons-db.json", payload, {
+        access: "public",
+        addRandomSuffix: false,
+        allowOverwrite: true,
+        token,
+      });
     } catch (saveErr) {
-      console.error("Supabase Storage save error on lessons-db.json:", saveErr);
+      console.error("Vercel Blob put error on lessons-db.json:", saveErr);
     }
+
+    // حفظ نسخة محلية أيضاً للأمان
+    ensureLocalDirs()
+      .then(() => fs.writeFile(LOCAL_DATA_FILE, payload, "utf-8"))
+      .catch(() => {});
+
+    return;
   }
 
-  // 2. حفظ نسخة محلية احتياطية
-  ensureLocalDirs()
-    .then(() => fs.writeFile(LOCAL_DATA_FILE, payload, "utf-8"))
-    .catch(() => {});
+  // Local fallback
+  await ensureLocalDirs();
+  await fs.writeFile(LOCAL_DATA_FILE, JSON.stringify(data, null, 2), "utf-8");
 }
 
 export function saveLessonsData(data: LessonsData): Promise<void> {
@@ -304,29 +292,18 @@ export async function uploadImageFile(
 ): Promise<{ url: string; downloadUrl: string }> {
   const safeName = fileName.replace(/[^a-zA-Z0-9.-]/g, "_");
   const uniqueName = `${Date.now()}-${safeName}`;
-  const supabase = getSupabaseClient();
+  const token = getBlobToken();
 
-  if (supabase) {
-    const storagePath = `lessons/${level}/${lessonId}/${uniqueName}`;
-    const buffer = Buffer.from(await file.arrayBuffer());
-    const mimeType = (file as any).type || "image/jpeg";
-
-    const { error } = await supabase.storage
-      .from(BUCKET_NAME)
-      .upload(storagePath, buffer, {
-        contentType: mimeType,
-        upsert: true,
-      });
-
-    if (!error) {
-      const publicUrl = `${SUPABASE_URL}/storage/v1/object/public/${BUCKET_NAME}/${storagePath}`;
-      return {
-        url: publicUrl,
-        downloadUrl: publicUrl,
-      };
-    } else {
-      console.error("Supabase upload error:", error);
-    }
+  if (token) {
+    const blobPath = `lessons/${level}/${lessonId}/${uniqueName}`;
+    const blob = await put(blobPath, file, {
+      access: "public",
+      token,
+    });
+    return {
+      url: blob.url,
+      downloadUrl: blob.downloadUrl || blob.url,
+    };
   }
 
   // Local fallback
@@ -352,26 +329,15 @@ export async function uploadRewardProofFile(
 ): Promise<{ url: string }> {
   const safeName = (fileName || "proof.jpg").replace(/[^a-zA-Z0-9.-]/g, "_");
   const uniqueName = `proof-${Date.now()}-${safeName}`;
-  const supabase = getSupabaseClient();
+  const token = getBlobToken();
 
-  if (supabase) {
-    const storagePath = `rewards/proofs/${uniqueName}`;
-    const buffer = Buffer.from(await file.arrayBuffer());
-    const mimeType = (file as any).type || "image/jpeg";
-
-    const { error } = await supabase.storage
-      .from(BUCKET_NAME)
-      .upload(storagePath, buffer, {
-        contentType: mimeType,
-        upsert: true,
-      });
-
-    if (!error) {
-      const publicUrl = `${SUPABASE_URL}/storage/v1/object/public/${BUCKET_NAME}/${storagePath}`;
-      return { url: publicUrl };
-    } else {
-      console.error("Supabase proof upload error:", error);
-    }
+  if (token) {
+    const blobPath = `rewards/proofs/${uniqueName}`;
+    const blob = await put(blobPath, file, {
+      access: "public",
+      token,
+    });
+    return { url: blob.url };
   }
 
   // Local fallback
@@ -386,16 +352,13 @@ export async function uploadRewardProofFile(
 
 // ----------------- حذف صورة -----------------
 export async function deleteImageFile(url: string): Promise<void> {
-  const supabase = getSupabaseClient();
+  const token = getBlobToken();
 
-  if (supabase && url.includes(`/storage/v1/object/public/${BUCKET_NAME}/`)) {
+  if (token && url.startsWith("http")) {
     try {
-      const relPath = url.split(`/storage/v1/object/public/${BUCKET_NAME}/`)[1];
-      if (relPath) {
-        await supabase.storage.from(BUCKET_NAME).remove([relPath]);
-      }
+      await del(url, { token });
     } catch (e) {
-      console.error("Error deleting from Supabase storage:", e);
+      console.error("Error deleting blob:", e);
     }
     return;
   }
