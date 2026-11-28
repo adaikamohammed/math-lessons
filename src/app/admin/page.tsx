@@ -1971,7 +1971,7 @@ function Dashboard({ onLogout }: { onLogout: () => void }) {
                   <Upload className="w-4 h-4 text-emerald-600" />
                   <span>
                     {notebookTab === "lessons"
-                      ? "📸 صور السبورة أو مستندات الدرس (مباشرة الآن - اختياري):"
+                      ? "📸 صور الدرس أو مستندات الدرس (مباشرة الآن - اختياري):"
                       : notebookTab === "directed_work"
                       ? "📸 صور أو مستندات حصة الأعمال الموجهة (اختياري):"
                       : notebookTab === "worksheets"
@@ -1988,13 +1988,13 @@ function Dashboard({ onLogout }: { onLogout: () => void }) {
                   <div className="flex items-center justify-between text-xs font-bold text-emerald-900 mb-1.5">
                     <span className="flex items-center gap-1">
                       <Plus className="w-3.5 h-3.5 text-emerald-600" />
-                      <span>📸 صور السبورة أو مستندات الدرس:</span>
+                      <span>📸 صور الدرس أو مستندات الدرس:</span>
                     </span>
                   </div>
                   <label className="flex flex-col items-center justify-center border-2 border-dashed border-emerald-300 hover:border-emerald-500 rounded-xl p-3 cursor-pointer bg-white transition hover:bg-emerald-50/30 group">
                     <div className="flex items-center gap-2 text-xs font-bold text-emerald-800 text-center">
                       <Plus className="w-4 h-4 text-emerald-600 group-hover:scale-110 transition-transform shrink-0" />
-                      <span>اختر صور السبورة أو ملفات الدرس من جهازك</span>
+                      <span>اختر صور الدرس أو ملفات الدرس من جهازك</span>
                     </div>
                     <span className="text-[10px] text-slate-400 mt-0.5">يمكنك اختيار عدة صور دفعة واحدة</span>
                     <input
@@ -4910,7 +4910,7 @@ function LessonCard({
   const [isDeletingImg, setIsDeletingImg] = useState(false);
   const [deletingHwImageId, setDeletingHwImageId] = useState<string | null>(null);
   const [isDeletingHwImg, setIsDeletingHwImg] = useState(false);
-  const [cardTab, setCardTab] = useState<"homework" | "board">("homework");
+  const [cardTab, setCardTab] = useState<"board">("board");
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
@@ -4939,7 +4939,7 @@ function LessonCard({
     setIsUploading(true);
     setUploadProgress(5);
     if (!open) onToggle();
-    setCardTab(isHomework ? "homework" : "board");
+    setCardTab("board");
 
     try {
       const preparedFiles: { file: File | Blob; name: string }[] = [];
@@ -5219,25 +5219,8 @@ function LessonCard({
               </span>
               <span>•</span>
               <span className="font-bold text-slate-500">
-                {lesson.images?.length || 0} {isLesson ? "صور سبورة" : "صور"}
+                {lesson.images?.length || 0} صور
               </span>
-              {(isLesson || isWorksheet) && (
-                (lesson.homeworkImages?.length || 0) > 0 ? (
-                  <>
-                    <span>•</span>
-                    <span className="text-blue-800 font-black bg-blue-50 px-1.5 py-0.5 rounded border border-blue-200">
-                      📝 {lesson.homeworkImages?.length} {isWorksheet ? "حل السلسلة ✓" : "حل واجب ✓"}
-                    </span>
-                  </>
-                ) : (
-                  <>
-                    <span>•</span>
-                    <span className="text-amber-800 font-bold bg-amber-50 px-1.5 py-0.5 rounded border border-amber-200 text-[10px]">
-                      ⚠️ {isWorksheet ? "لم يُرفع حل السلسلة بعد" : "لم يُرفع حل الواجب بعد"}
-                    </span>
-                  </>
-                )
-              )}
               {lesson.notes && (
                 <>
                   <span>•</span>
@@ -5259,7 +5242,7 @@ function LessonCard({
                 if (isUploading) { e.preventDefault(); return; }
                 e.stopPropagation();
                 if (!open) onToggle();
-                setCardTab("homework");
+                setCardTab("board");
               }}
               className={`flex-1 sm:flex-initial px-3 py-1.5 rounded-xl text-xs font-black transition flex items-center justify-center gap-1.5 shrink-0 shadow-2xs ${
                 isUploading
@@ -5276,7 +5259,7 @@ function LessonCard({
               ) : (
                 <>
                   <FileText className="w-3.5 h-3.5 text-white" />
-                  <span>{isWorksheet ? "📝 رفع الحل (صور/PDF)" : "📝 رفع حل الواجب (صور/PDF)"}</span>
+                  <span>{isWorksheet ? "📷 رفع الملفات (صور/PDF)" : "📷 رفع صور الدرس (صور/PDF)"}</span>
                 </>
               )}
               <input
@@ -5286,7 +5269,7 @@ function LessonCard({
                 hidden
                 disabled={isUploading}
                 onChange={(e) => {
-                  uploadFiles(e.target.files, true);
+                  uploadFiles(e.target.files, false);
                   e.target.value = "";
                 }}
               />
@@ -5469,231 +5452,15 @@ function LessonCard({
             </div>
           )}
 
-          {/* تبويبات بطاقة الدرس: حل الواجب مقابل صور وملفات العنصر */}
-          {!isSummary ? (
-            <div className="grid grid-cols-2 gap-1.5 bg-slate-200/70 p-1 rounded-xl text-center">
-              <button
-                type="button"
-                onClick={() => setCardTab("homework")}
-                className={`py-2 px-2 rounded-lg text-xs font-black transition flex items-center justify-center gap-1.5 ${
-                  cardTab === "homework"
-                    ? "bg-blue-600 text-white shadow-2xs"
-                    : "text-slate-700 hover:bg-white/60"
-                }`}
-              >
-                <FileText className="w-3.5 h-3.5" />
-                <span>
-                  {isWorksheet
-                    ? `📝 حل السلسلة (${lesson.homeworkImages?.length || 0})`
-                    : `📝 حل الواجب (${lesson.homeworkImages?.length || 0})`}
-                </span>
-              </button>
-              <button
-                type="button"
-                onClick={() => setCardTab("board")}
-                className={`py-2 px-2 rounded-lg text-xs font-black transition flex items-center justify-center gap-1.5 ${
-                  cardTab === "board"
-                    ? "bg-emerald-700 text-white shadow-2xs"
-                    : "text-slate-700 hover:bg-white/60"
-                }`}
-              >
-                <Upload className="w-3.5 h-3.5" />
-                <span>
-                  {isWorksheet
-                    ? `📑 ملفات السلسلة (${lesson.images?.length || 0})`
-                    : isDirectedWork
-                    ? `📗 صور الحصة (${lesson.images?.length || 0})`
-                    : `📷 صور السبورة (${lesson.images?.length || 0})`}
-                </span>
-              </button>
-            </div>
-          ) : (
+          {isSummary && (
             <div className="bg-amber-100/70 p-2.5 rounded-xl text-center text-xs font-black text-amber-900 flex items-center justify-center gap-2">
               <Upload className="w-4 h-4 text-amber-700" />
               <span>📌 ملفات وصور الملخص ({lesson.images?.length || 0}):</span>
             </div>
           )}
 
-          {/* ================= 1. قسم الحل النموذجي للواجب أو السلسلة ================= */}
-          {cardTab === "homework" && (
-            <div className="space-y-3 bg-blue-50/40 p-3 rounded-2xl border border-blue-200/80">
-              <div className="flex items-center justify-between text-xs font-bold text-slate-700">
-                <span className="flex items-center gap-1.5 text-blue-900 font-black">
-                  <FileText className="w-4 h-4 text-blue-600" />
-                  <span>
-                    {isWorksheet
-                      ? `ملفات وحلول السلسلة (${lesson.homeworkImages?.length || 0}):`
-                      : `صور وملفات الحل النموذجي للواجب (${lesson.homeworkImages?.length || 0}):`}
-                  </span>
-                </span>
-                <span className="text-[11px] text-blue-700 font-bold bg-blue-100 px-2 py-0.5 rounded">
-                  {isWorksheet ? "الحل النموذجي 📝" : "يُرفع بعد تصحيح الواجب في القسم 📝"}
-                </span>
-              </div>
-
-              {lesson.homeworkNotes && (
-                <div className="bg-white p-2.5 rounded-xl border border-blue-200 text-xs text-blue-900 space-y-1">
-                  <span className="font-black text-[11px] flex items-center gap-1">
-                    <StickyNote className="w-3.5 h-3.5 text-blue-600" /> تفاصيل وتمارين الواجب:
-                  </span>
-                  <p className="whitespace-pre-line leading-relaxed font-medium">{lesson.homeworkNotes}</p>
-                </div>
-              )}
-
-              {lesson.homeworkImages && lesson.homeworkImages.length > 0 ? (
-                <div className="space-y-2">
-                  {lesson.homeworkImages.map((img, idx) => {
-                    const isPdf = isPdfFile(img);
-                    return (
-                      <div
-                        key={img.id}
-                        className="flex items-center gap-2.5 bg-white p-2 rounded-xl border border-blue-100 shadow-2xs"
-                      >
-                        <span className="w-7 h-7 shrink-0 rounded-lg bg-blue-600 text-white font-black text-xs flex items-center justify-center">
-                          {idx + 1}
-                        </span>
-
-                        {isPdf ? (
-                          <div
-                            onClick={() => window.open(img.url, "_blank")}
-                            className="w-14 h-14 rounded-lg bg-red-50 border border-red-200 text-red-600 flex flex-col items-center justify-center shrink-0 cursor-pointer hover:bg-red-100 transition"
-                            title="فتح ملف PDF في نافذة جديدة"
-                          >
-                            <FileText className="w-6 h-6 text-red-600" />
-                            <span className="text-[9px] font-black text-red-700 mt-0.5">PDF</span>
-                          </div>
-                        ) : (
-                          /* eslint-disable-next-line @next/next/no-img-element */
-                          <img
-                            src={img.url}
-                            alt=""
-                            onClick={() => setPreviewImg(img.url)}
-                            className="w-14 h-14 object-cover rounded-lg border border-slate-100 shrink-0 cursor-pointer hover:opacity-90 transition"
-                          />
-                        )}
-
-                        <div className="flex-1 min-w-0">
-                          <div className="text-xs font-bold text-slate-700 truncate" title={img.name}>
-                            {img.name || (isPdf ? `حل الواجب (PDF) ${idx + 1}` : `حل الواجب صفحة ${idx + 1}`)}
-                          </div>
-                          <div className="flex items-center gap-2 mt-0.5">
-                            {isPdf ? (
-                              <a
-                                href={img.url}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="text-[11px] text-red-600 font-bold hover:underline flex items-center gap-1"
-                              >
-                                <Eye className="w-3 h-3" /> فتح PDF
-                              </a>
-                            ) : (
-                              <button
-                                onClick={() => setPreviewImg(img.url)}
-                                className="text-[11px] text-blue-600 hover:underline flex items-center gap-1"
-                              >
-                                <Eye className="w-3 h-3" /> معاينة كاملة
-                              </button>
-                            )}
-                            <a
-                              href={img.downloadUrl || img.url}
-                              download={img.name || (isPdf ? `حل-${idx + 1}.pdf` : `حل-${idx + 1}.jpg`)}
-                              className="text-[11px] text-slate-500 hover:text-slate-800 flex items-center gap-1"
-                            >
-                              <Download className="w-3 h-3" /> تحميل
-                            </a>
-                          </div>
-                        </div>
-
-                        <div className="flex items-center gap-1 shrink-0">
-                          <button
-                            disabled={idx === 0}
-                            onClick={() => moveHwImage(idx, "prev")}
-                            className={`w-7 h-7 rounded-lg border border-slate-200 flex items-center justify-center transition ${
-                              idx === 0
-                                ? "opacity-30 cursor-not-allowed text-slate-300"
-                                : "text-slate-600 hover:bg-slate-100"
-                            }`}
-                            title="نقل لأعلى (تقديم الترتيب)"
-                          >
-                            <ArrowUp className="w-3.5 h-3.5" />
-                          </button>
-                          <button
-                            disabled={idx === (lesson.homeworkImages?.length ?? 0) - 1}
-                            onClick={() => moveHwImage(idx, "next")}
-                            className={`w-7 h-7 rounded-lg border border-slate-200 flex items-center justify-center transition ${
-                              idx === (lesson.homeworkImages?.length ?? 0) - 1
-                                ? "opacity-30 cursor-not-allowed text-slate-300"
-                                : "text-slate-600 hover:bg-slate-100"
-                            }`}
-                            title="نقل لأسفل (تأخير الترتيب)"
-                          >
-                            <ArrowDown className="w-3.5 h-3.5" />
-                          </button>
-                        </div>
-
-                        <button
-                          onClick={() => setDeletingHwImageId(img.id)}
-                          className="w-7 h-7 rounded-lg bg-red-50 text-red-600 hover:bg-red-100 flex items-center justify-center transition shrink-0"
-                          title="حذف هذا الملف"
-                        >
-                          <Trash2 className="w-3.5 h-3.5" />
-                        </button>
-                      </div>
-                    );
-                  })}
-                </div>
-              ) : (
-                <div className="text-center py-6 bg-white rounded-xl border border-dashed border-blue-200 text-xs text-slate-500 space-y-1">
-                  <div className="font-bold text-slate-700">
-                    {isWorksheet
-                      ? "لم يتم رفع حل السلسلة بعد (يمكنك رفع ملف PDF أو صور)."
-                      : "لم يتم رفع الحل النموذجي للواجب بعد (يمكنك رفع ملف PDF أو صور)."}
-                  </div>
-                  <div className="text-[11px] text-blue-700">
-                    اضغط على الزر الأزرق أدناه لاختيار ورفع ملف PDF أو صور الحل من هاتفك أو حاسوبك.
-                  </div>
-                </div>
-              )}
-
-              <label
-                className={`w-full py-3 px-3 rounded-xl text-white text-xs font-black transition flex items-center justify-center gap-2 shadow-sm ${
-                  isUploading
-                    ? "bg-slate-400 cursor-not-allowed opacity-80 pointer-events-none"
-                    : "bg-blue-600 hover:bg-blue-700 cursor-pointer active:scale-95"
-                }`}
-              >
-                {isUploading ? (
-                  <>
-                    <Loader2 className="w-4 h-4 animate-spin text-white" />
-                    <span>⏳ قيد الرفع والمعالجة السحابية ({uploadProgress}%)... يرجى الانتظار</span>
-                  </>
-                ) : (
-                  <>
-                    <Upload className="w-4 h-4 text-white" />
-                    <span>
-                      {isWorksheet
-                        ? "📝 اضغط هنا لاختيار ورفع حل السلسلة (ملف PDF أو صور)"
-                        : "📝 اضغط هنا لاختيار ورفع صور أو ملف PDF لحل الواجب"}
-                    </span>
-                  </>
-                )}
-                <input
-                  type="file"
-                  accept="image/*,application/pdf,.pdf"
-                  multiple
-                  hidden
-                  disabled={isUploading}
-                  onChange={(e) => {
-                    uploadFiles(e.target.files, true);
-                    e.target.value = "";
-                  }}
-                />
-              </label>
-            </div>
-          )}
-
           {/* ================= 2. قسم ملفات وصور السبورة / السلسلة ================= */}
-          {cardTab === "board" && (
+          {(
             <div className="space-y-3 bg-emerald-50/40 p-3 rounded-2xl border border-emerald-200/80">
               <div className="flex items-center justify-between text-xs font-bold text-slate-700">
                 <span>
@@ -6050,8 +5817,8 @@ function EditLessonModal({
           number: Number(num) || lesson.number,
           field: type === "lessons" ? field.trim() : undefined,
           section: (type === "lessons" || type === "worksheets" || type === "summaries") ? section.trim() : undefined,
-          notes: notes.trim() || undefined,
-          homeworkNotes: type === "lessons" ? homeworkNotes.trim() || undefined : undefined,
+          notes: notes.trim(),
+          homeworkNotes: type === "lessons" ? homeworkNotes.trim() : undefined,
         }),
       });
 
