@@ -11,6 +11,7 @@ import {
 } from "react-dom";
 import Link from "next/link";
 import {
+  BellRing,
   History,
   Plus,
   Trash2,
@@ -69,6 +70,7 @@ import FormattedAnnouncementContent from "@/components/FormattedAnnouncementCont
 import { LessonCard, EditLessonModal, DeleteLessonModal } from "@/components/admin/LessonCard";
 import { inputCss } from "@/components/admin/inputCss";
 import { HistoryPanel } from "@/components/admin/HistoryPanel";
+import { AlertsPanel } from "@/components/admin/AlertsPanel";
 import { EditSummonsModal, DeleteSummonsModal, EditHonorModal, DeleteHonorModal, EditPenaltyModal, DeletePenaltyModal } from "@/components/admin/RecordModals";
 
 export default function AdminPage() {
@@ -167,6 +169,7 @@ function Login({ onLogin }: { onLogin: () => void }) {
 /* ---------------- 2. لوحة التحكم الرئيسية ---------------- */
 function Dashboard({ onLogout }: { onLogout: () => void }) {
   const [showHistory, setShowHistory] = useState(false);
+  const [showAlerts, setShowAlerts] = useState(false);
   const [mainTab, setMainTab] = useState<
     "lessons" | "summons" | "honors" | "evaluations" | "penalties" | "announcements" | "messages"
   >("lessons");
@@ -1269,6 +1272,13 @@ function Dashboard({ onLogout }: { onLogout: () => void }) {
           <div className="flex items-center gap-2">
             <button
               type="button"
+              onClick={() => setShowAlerts(true)}
+              className="flex items-center gap-1 text-xs text-amber-700 hover:text-amber-900 px-3 py-1.5 rounded-xl border border-amber-200 transition"
+            >
+              <BellRing className="w-3.5 h-3.5" /> تنبيهات
+            </button>
+            <button
+              type="button"
               onClick={() => setShowHistory(true)}
               className="flex items-center gap-1 text-xs text-slate-600 hover:text-emerald-700 px-3 py-1.5 rounded-xl border border-slate-200 transition"
             >
@@ -1282,6 +1292,8 @@ function Dashboard({ onLogout }: { onLogout: () => void }) {
             </button>
           </div>
         </div>
+
+        {showAlerts && <AlertsPanel onClose={() => setShowAlerts(false)} />}
 
         {showHistory && (
           <HistoryPanel onClose={() => setShowHistory(false)} onRestored={() => window.location.reload()} />
