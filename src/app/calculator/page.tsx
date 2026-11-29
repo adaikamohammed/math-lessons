@@ -59,8 +59,6 @@ export default function SimpleMathCalculatorPage() {
           محاكي معدل الرياضيات 🧮
         </span>
         <FeatureViewBadge
-          views={412}
-          uniqueDevices={84}
           featureKey="calculator"
           trackOnMount={true}
           size="xs"

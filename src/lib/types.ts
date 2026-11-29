@@ -299,6 +299,7 @@ export type SiteAnalyticsData = {
   todayViews?: number;
   totalViews?: number;
   uniqueDevicesCount?: number;
+  featureBaselineRemoved?: boolean; // أُزيلت الأرقام التقديرية القديمة من عدادات الخدمات (مرة واحدة)
   featureStats?: Record<string, FeatureMetric>; // إحصائيات الخدمات المحددة (calculator, rewards, grades, parents, honor, messages)
   hourly?: Record<string, HourlyBucket>; // key: "YYYY-MM-DD_HH"
   daily?: Record<string, DailyBucket>; // key: "YYYY-MM-DD"
@@ -307,7 +308,8 @@ export type SiteAnalyticsData = {
   quizStats?: Record<string, Record<string, { attempts: number; correct: number }>>; // إحصاءات مجهولة للاختبارات القصيرة: [lessonId][questionId]
 };
 
-export const DEFAULT_FEATURE_STATS: Record<string, { views: number; uniqueDevicesCount: number }> = {
+/** أرقام تقديرية كانت تُضاف سابقاً فوق العدّ الحقيقي؛ تُستعمل الآن فقط لإزالتها من القيم المخزّنة */
+export const LEGACY_FEATURE_BASELINE: Record<string, { views: number; uniqueDevicesCount: number }> = {
   calculator: { views: 412, uniqueDevicesCount: 84 },
   rewards: { views: 348, uniqueDevicesCount: 76 },
   grades: { views: 520, uniqueDevicesCount: 98 },
@@ -316,20 +318,27 @@ export const DEFAULT_FEATURE_STATS: Record<string, { views: number; uniqueDevice
   messages: { views: 180, uniqueDevicesCount: 45 },
 };
 
+/** يحوّل إحصاءة خدمة مخزّنة إلى عدّ حقيقي (يطرح الرقم التقديري القديم إن لم تُنظَّف بعد) */
+export function realFeatureMetric(
+  siteAnalytics: SiteAnalyticsData | null | undefined,
+  featureKey: string
+): { views: number; uniqueDevicesCount: number } {
+  const stat = siteAnalytics?.featureStats?.[featureKey];
+  if (!stat) return { views: 0, uniqueDevicesCount: 0 };
+  const deviceCount = stat.viewedDevices?.length || 0;
+  if (siteAnalytics?.featureBaselineRemoved) {
+    return { views: stat.views || 0, uniqueDevicesCount: Math.max(stat.uniqueDevicesCount || 0, deviceCount) };
+  }
+  const base = LEGACY_FEATURE_BASELINE[featureKey] || { views: 0, uniqueDevicesCount: 0 };
+  return { views: Math.max(0, (stat.views || 0) - base.views), uniqueDevicesCount: deviceCount };
+}
+
 export function getFeatureMetrics(
   siteAnalytics?: SiteAnalyticsData | null,
   featureKey?: string
 ): { views: number; uniqueDevicesCount: number } {
-  const fallback = (featureKey && DEFAULT_FEATURE_STATS[featureKey]) || { views: 0, uniqueDevicesCount: 0 };
-  if (!siteAnalytics?.featureStats || !featureKey) {
-    return fallback;
-  }
-  const stat = siteAnalytics.featureStats[featureKey];
-  if (!stat) return fallback;
-  return {
-    views: Math.max(stat.views || 0, fallback.views),
-    uniqueDevicesCount: Math.max(stat.uniqueDevicesCount || 0, fallback.uniqueDevicesCount),
-  };
+  if (!featureKey) return { views: 0, uniqueDevicesCount: 0 };
+  return realFeatureMetric(siteAnalytics, featureKey);
 }
 
 export type LessonsData = {

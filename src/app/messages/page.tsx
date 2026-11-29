@@ -266,8 +266,6 @@ export default function MessagesPage() {
               </h1>
             </div>
             <FeatureViewBadge
-              views={180}
-              uniqueDevices={45}
               featureKey="messages"
               trackOnMount={true}
               size="xs"

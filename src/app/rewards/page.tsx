@@ -93,8 +93,6 @@ export default function RewardsPage() {
           <span>الرئيسية</span>
         </Link>
         <FeatureViewBadge
-          views={348}
-          uniqueDevices={76}
           featureKey="rewards"
           trackOnMount={true}
           size="sm"

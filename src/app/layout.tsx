@@ -17,7 +17,7 @@ const cairo = Cairo({
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: { default: "دروس الرياضيات | الأستاذ محمد عدايكة", template: `%s | ${SITE_NAME}` },
+  title: { default: "منصة الأستاذ محمد عدايكة للرياضيات", template: `%s | ${SITE_NAME}` },
   description: "دروس الرياضيات للسنة الأولى والثانية متوسط ودفتر التقييم الميداني السريع - متوسطة باهي علي",
   manifest: "/manifest.json",
   openGraph: {
@@ -39,7 +39,7 @@ export const metadata: Metadata = {
   appleWebApp: {
     capable: true,
     statusBarStyle: "default",
-    title: "رياضيات عدايكة",
+    title: "منصة عدايكة للرياضيات",
   },
 };
 

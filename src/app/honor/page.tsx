@@ -81,8 +81,6 @@ export default function HonorRollPage() {
               <span className="text-amber-500 text-sm">✨</span>
             </div>
             <FeatureViewBadge
-              views={260}
-              uniqueDevices={65}
               featureKey="honor"
               trackOnMount={true}
               size="xs"

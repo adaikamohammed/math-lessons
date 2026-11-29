@@ -76,8 +76,7 @@ export default async function Home() {
   const totalVisits = data.siteAnalytics?.totalVisits || 0;
   const uniqueDevices =
     data.siteAnalytics?.uniqueDevicesCount ||
-    Object.keys(data.siteAnalytics?.knownDevices || {}).length ||
-    102;
+    Object.keys(data.siteAnalytics?.knownDevices || {}).length;
   const todayVisits = data.siteAnalytics?.todayVisits || 0;
 
   return (
@@ -92,7 +91,7 @@ export default async function Home() {
           />
         </div>
         <h1 className="mt-2.5 text-xl sm:text-2xl font-black text-slate-800 tracking-tight">
-          دروس مادة الرياضيات
+          منصة الأستاذ محمد عدايكة للرياضيات
         </h1>
         <p className="mt-0.5 text-xs sm:text-sm font-bold text-emerald-700">
           الأستاذ محمد عدايكة — متوسطة المجاهد باهي علي

@@ -528,8 +528,6 @@ export default function GradesLookupPage() {
                   متوسطة المجاهد باهي علي — الأستاذ محمد عدايكة — الوادي
                 </p>
                 <FeatureViewBadge
-                  views={520}
-                  uniqueDevices={98}
                   featureKey="grades"
                   trackOnMount={true}
                   size="xs"

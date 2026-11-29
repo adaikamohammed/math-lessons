@@ -83,8 +83,6 @@ export default function ParentsPage() {
               </span>
             </div>
             <FeatureViewBadge
-              views={195}
-              uniqueDevices={52}
               featureKey="parents"
               trackOnMount={true}
               size="xs"

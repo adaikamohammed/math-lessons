@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 
-export const SITE_NAME = "رياضيات عدايكة";
+export const SITE_NAME = "منصة الأستاذ محمد عدايكة للرياضيات";
 export const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://math-lessons-eta.vercel.app";
 
 /** عنوان ووصف ومعاينة مشاركة (واتساب وغيره) لصفحة. العنوان يُلحَق به اسم الموقع تلقائياً */

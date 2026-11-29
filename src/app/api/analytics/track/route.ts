@@ -5,7 +5,7 @@ import type {
   KnownDeviceSummary,
   VisitorDeviceType,
 } from "@/lib/types";
-import { DEFAULT_FEATURE_STATS } from "@/lib/types";
+import { LEGACY_FEATURE_BASELINE, realFeatureMetric } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -61,6 +61,15 @@ export async function POST(req: NextRequest) {
     data.siteAnalytics.knownDevices = data.siteAnalytics.knownDevices || {};
     data.siteAnalytics.recentEvents = data.siteAnalytics.recentEvents || [];
     data.siteAnalytics.featureStats = data.siteAnalytics.featureStats || {};
+    // تنظيف لمرة واحدة: إزالة الأرقام التقديرية القديمة والإبقاء على العدّ الحقيقي
+    if (!data.siteAnalytics.featureBaselineRemoved) {
+      for (const [key, stat] of Object.entries(data.siteAnalytics.featureStats)) {
+        const real = realFeatureMetric(data.siteAnalytics, key);
+        stat.views = real.views;
+        stat.uniqueDevicesCount = real.uniqueDevicesCount;
+      }
+      data.siteAnalytics.featureBaselineRemoved = true;
+    }
 
     const now = new Date();
     const isoTime = now.toISOString();
@@ -134,20 +143,19 @@ export async function POST(req: NextRequest) {
     }
 
     if (detectedFeature) {
-      const def = DEFAULT_FEATURE_STATS[detectedFeature] || { views: 50, uniqueDevicesCount: 20 };
       if (!data.siteAnalytics.featureStats[detectedFeature]) {
         data.siteAnalytics.featureStats[detectedFeature] = {
-          views: def.views,
-          uniqueDevicesCount: def.uniqueDevicesCount,
+          views: 0,
+          uniqueDevicesCount: 0,
           viewedDevices: [],
         };
       }
       const fStat = data.siteAnalytics.featureStats[detectedFeature];
-      fStat.views = (fStat.views || def.views) + 1;
+      fStat.views = (fStat.views || 0) + 1;
       if (!fStat.viewedDevices) fStat.viewedDevices = [];
       if (effectiveVisitorId && !fStat.viewedDevices.includes(effectiveVisitorId)) {
         fStat.viewedDevices.push(effectiveVisitorId);
-        fStat.uniqueDevicesCount = Math.max(fStat.uniqueDevicesCount || def.uniqueDevicesCount, fStat.viewedDevices.length);
+        fStat.uniqueDevicesCount = Math.max(fStat.uniqueDevicesCount || 0, fStat.viewedDevices.length);
         if (fStat.viewedDevices.length > 250) {
           fStat.viewedDevices = fStat.viewedDevices.slice(-200);
         }
@@ -564,7 +572,9 @@ export async function GET() {
         totalLessonViews,
         totalLessonsCount: data.lessons.length,
         topLessons,
-        featureStats: data.siteAnalytics?.featureStats || DEFAULT_FEATURE_STATS,
+        featureStats: Object.fromEntries(
+          Object.keys(LEGACY_FEATURE_BASELINE).map((k) => [k, realFeatureMetric(data.siteAnalytics, k)])
+        ),
         recentEvents: recentEvents.slice(0, 100),
       },
       {

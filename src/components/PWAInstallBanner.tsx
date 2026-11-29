@@ -96,12 +96,12 @@ export default function PWAInstallBanner() {
           <div className="flex items-center gap-2.5">
             <img
               src="/icons/icon-192.png"
-              alt="شعار تطبيق رياضيات عدايكة"
+              alt="شعار منصة الأستاذ محمد عدايكة للرياضيات"
               className="w-11 h-11 rounded-xl object-cover shrink-0 shadow-md shadow-emerald-950/40 border border-emerald-400/30"
             />
             <div className="min-w-0">
               <div className="flex items-center gap-1.5">
-                <span className="font-black text-xs text-white">تطبيق رياضيات عدايكة</span>
+                <span className="font-black text-xs text-white">تطبيق منصة عدايكة للرياضيات</span>
                 <span className="text-[10px] bg-emerald-500/30 text-emerald-200 px-1.5 py-0.2 rounded font-bold border border-emerald-400/30">
                   PWA ⚡
                 </span>

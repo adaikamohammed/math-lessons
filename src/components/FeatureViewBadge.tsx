@@ -1,11 +1,12 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { Eye, Smartphone } from "lucide-react";
 import { trackAnalyticsEvent } from "@/lib/analyticsClient";
 
 export interface FeatureViewBadgeProps {
-  views: number;
+  /** إن لم تُمرَّر القيمتان يجلب المكوّن العدّاد الفعلي من قاعدة البيانات */
+  views?: number;
   uniqueDevices?: number;
   showDevices?: boolean;
   featureKey?: string;
@@ -19,8 +20,8 @@ export interface FeatureViewBadgeProps {
 }
 
 export default function FeatureViewBadge({
-  views,
-  uniqueDevices,
+  views: viewsProp,
+  uniqueDevices: devicesProp,
   showDevices = false,
   featureKey,
   trackOnMount = false,
@@ -31,6 +32,23 @@ export default function FeatureViewBadge({
   devicesLabel,
   compactDevices = false,
 }: FeatureViewBadgeProps) {
+  const [fetched, setFetched] = useState<{ views: number; uniqueDevicesCount: number } | null>(null);
+  useEffect(() => {
+    if (viewsProp !== undefined || !featureKey) return;
+    let cancelled = false;
+    fetch(`/api/analytics/feature?key=${encodeURIComponent(featureKey)}`, { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => {
+        if (!cancelled && d) setFetched(d);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [viewsProp, featureKey]);
+  const views = viewsProp ?? fetched?.views;
+  const uniqueDevices = devicesProp ?? fetched?.uniqueDevicesCount;
+
   useEffect(() => {
     if (!trackOnMount || !featureKey || typeof window === "undefined") return;
     try {
@@ -74,6 +92,8 @@ export default function FeatureViewBadge({
   const resolvedDevicesLabel =
     devicesLabel || (compactDevices ? "جهاز" : "جهاز فريد");
 
+  if (views === undefined) return null;
+
   return (
     <div
       className={`inline-flex items-center border shadow-2xs font-black select-none whitespace-nowrap ${variantClasses} ${sizeClasses} ${className}`}
@@ -81,7 +101,7 @@ export default function FeatureViewBadge({
     >
       <span className="inline-flex items-center gap-1" title="إجمالي المشاهدات">
         <Eye className={`${iconSizes} opacity-85 shrink-0`} />
-        <span>+{views} {viewsLabel}</span>
+        <span>{views} {viewsLabel}</span>
       </span>
 
       {showDevices && uniqueDevices ? (
