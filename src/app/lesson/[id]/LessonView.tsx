@@ -24,7 +24,17 @@ import { trackAnalyticsEvent } from "@/lib/analyticsClient";
 import { markLessonSeen } from "@/lib/progress";
 import { LessonQuiz } from "@/components/LessonQuiz";
 
-export function LessonView({ id, initial }: { id: string; initial?: { lesson: Lesson | null } }) {
+type Neighbor = { id: string; title: string; number: number };
+
+export function LessonView({
+  id,
+  initial,
+  neighbors,
+}: {
+  id: string;
+  initial?: { lesson: Lesson | null };
+  neighbors?: { prev: Neighbor | null; next: Neighbor | null };
+}) {
   const [lesson, setLesson] = useState<Lesson | null>(initial?.lesson ?? null);
   const [viewMode, setViewMode] = useState<"lesson" | "homework">("lesson");
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
@@ -464,6 +474,40 @@ export function LessonView({ id, initial }: { id: string; initial?: { lesson: Le
             </div>
           )}
         </div>
+      )}
+
+      {/* التنقل بين الدروس */}
+      {lesson && (neighbors?.prev || neighbors?.next) && (
+        <nav aria-label="التنقل بين الدروس" className="mt-4 grid grid-cols-2 gap-2">
+          {neighbors.prev ? (
+            <Link
+              href={`/lesson/${neighbors.prev.id}`}
+              className="flex items-center gap-2 bg-white border border-slate-200 rounded-2xl p-3 hover:border-emerald-300 active:scale-[0.98] transition min-w-0"
+            >
+              <ChevronRight className="w-5 h-5 text-emerald-700 shrink-0" />
+              <span className="min-w-0">
+                <span className="block text-[12px] text-slate-500 font-bold">السابق ({neighbors.prev.number})</span>
+                <span className="block text-xs font-black text-slate-800 truncate">{neighbors.prev.title}</span>
+              </span>
+            </Link>
+          ) : (
+            <span />
+          )}
+          {neighbors.next ? (
+            <Link
+              href={`/lesson/${neighbors.next.id}`}
+              className="flex items-center justify-end gap-2 bg-emerald-700 text-white rounded-2xl p-3 hover:bg-emerald-800 active:scale-[0.98] transition min-w-0"
+            >
+              <span className="min-w-0 text-left">
+                <span className="block text-[12px] text-emerald-100 font-bold">التالي ({neighbors.next.number})</span>
+                <span className="block text-xs font-black truncate">{neighbors.next.title}</span>
+              </span>
+              <ChevronLeft className="w-5 h-5 shrink-0" />
+            </Link>
+          ) : (
+            <span />
+          )}
+        </nav>
       )}
 
       {/* نافذة التكبير بملء الشاشة (Fullscreen Viewer Modal) */}

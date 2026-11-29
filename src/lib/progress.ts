@@ -1,5 +1,16 @@
 // تقدّم التلميذ على جهازه فقط (بلا حساب ولا بيانات شخصية): الدروس التي فتحها.
 const SEEN_KEY = "jusoor_seen_lessons_v1";
+const LAST_KEY = "jusoor_last_lesson_v1";
+
+/** آخر درس فتحه التلميذ على جهازه */
+export function getLastLessonId(): string | null {
+  if (typeof window === "undefined") return null;
+  try {
+    return window.localStorage.getItem(LAST_KEY);
+  } catch {
+    return null;
+  }
+}
 
 export function getSeenLessons(): Set<string> {
   if (typeof window === "undefined") return new Set();
@@ -15,6 +26,7 @@ export function getSeenLessons(): Set<string> {
 export function markLessonSeen(id: string): void {
   if (typeof window === "undefined" || !id) return;
   try {
+    window.localStorage.setItem(LAST_KEY, id);
     const seen = getSeenLessons();
     if (seen.has(id)) return;
     seen.add(id);

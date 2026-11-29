@@ -23,6 +23,7 @@ import { getFeatureMetrics } from "@/lib/types";
 import HomeAnnouncements from "@/components/HomeAnnouncements";
 import PublicStatsToggle from "@/components/PublicStatsToggle";
 import FeatureViewBadge from "@/components/FeatureViewBadge";
+import { HomeLessonShortcuts } from "@/components/HomeLessonShortcuts";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -66,6 +67,11 @@ export default async function Home() {
   const honorStats = getFeatureMetrics(data.siteAnalytics, "honor");
   const messagesStats = getFeatureMetrics(data.siteAnalytics, "messages");
 
+  // أحدث الدروس لاختصار «جديد الدروس»
+  const shortcutLessons = [...(data.lessons || [])]
+    .sort((a, b) => (b.createdAt || "").localeCompare(a.createdAt || ""))
+    .map((l) => ({ id: l.id, title: l.title, number: l.number, level: l.level, createdAt: l.createdAt || "" }));
+
   const totalLessons = (data.lessons || []).length;
   const totalVisits = data.siteAnalytics?.totalVisits || 0;
   const uniqueDevices =
@@ -104,6 +110,8 @@ export default async function Home() {
 
       {/* 3. شريط الإعلانات والتنبيهات المباشرة (إن وُجدت) */}
       <HomeAnnouncements announcements={announcements} />
+
+      <HomeLessonShortcuts lessons={shortcutLessons} />
 
       {/* 4. [في القمة والصدارة]: الدروس المصورة للسنة الأولى والثانية متوسط */}
       <div className="space-y-2.5 pt-1">
