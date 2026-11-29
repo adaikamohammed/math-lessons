@@ -239,3 +239,5 @@ html[data-theme="dark"]:not([data-area="staff"]) .via-white { --tw-gradient-via:
 html[data-theme="dark"]:not([data-area="staff"]) .to-white { --tw-gradient-to: #0f172a; }
 html[data-theme="dark"]:not([data-area="staff"]) .text-slate-400 { color: #8193ab; }
 html[data-theme="dark"]:not([data-area="staff"]) .text-slate-500 { color: #94a3b8; }
+
+html[data-area="staff"] .theme-bar { display: none; }

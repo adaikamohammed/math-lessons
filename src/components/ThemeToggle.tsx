@@ -6,7 +6,7 @@ import { Moon, Sun } from "lucide-react";
 const KEY = "jusoor_theme_v1";
 
 // الوضع الداكن لصفحات التلاميذ والأولياء. الاختيار محفوظ على الجهاز فقط، والافتراضي يتبع نظام الجهاز
-export function ThemeToggle() {
+export function ThemeToggle({ labeled = false }: { labeled?: boolean }) {
   const [dark, setDark] = useState(false);
 
   useEffect(() => {
@@ -28,11 +28,16 @@ export function ThemeToggle() {
     <button
       type="button"
       onClick={toggle}
-      className="p-1.5 rounded-full text-slate-400 hover:text-emerald-700 hover:bg-emerald-50 transition"
+      className={
+        labeled
+          ? "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-black bg-white border border-slate-200 text-slate-700 hover:border-emerald-400 hover:text-emerald-700 shadow-2xs transition"
+          : "p-1.5 rounded-full text-slate-400 hover:text-emerald-700 hover:bg-emerald-50 transition"
+      }
       aria-label={dark ? "التبديل إلى الوضع الفاتح" : "التبديل إلى الوضع الداكن"}
       title={dark ? "الوضع الفاتح" : "الوضع الداكن"}
     >
       {dark ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+      {labeled && <span>{dark ? "الوضع الفاتح" : "الوضع الداكن"}</span>}
     </button>
   );
 }

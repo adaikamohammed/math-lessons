@@ -70,10 +70,12 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <RouteScope />
         <PWAInstallBanner />
         <div className="mx-auto w-full max-w-6xl xl:max-w-7xl min-h-screen flex flex-col px-3 sm:px-6 lg:px-8">
+          <div className="theme-bar flex justify-end pt-2">
+            <ThemeToggle labeled />
+          </div>
           <main className="flex-1 pb-10">{children}</main>
           <footer className="flex items-center justify-center gap-2 text-center text-xs text-slate-400 py-6 border-t border-slate-200/60 mt-auto">
             <span>الأستاذ محمد عدايكة — متوسطة باهي علي</span>
-            <ThemeToggle />
             <TeacherAccess />
           </footer>
         </div>

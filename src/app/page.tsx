@@ -197,9 +197,6 @@ export default async function Home() {
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-1.5">
                   <span className="font-black text-sm text-slate-900 truncate">كشف نقاط التلميذ</span>
-                  <span className="text-[9px] bg-emerald-100 text-emerald-800 font-black px-1.5 py-0.2 rounded border border-emerald-200">
-                    بتاريخ الميلاد 🛡️
-                  </span>
                 </div>
                 <p className="text-[11px] text-slate-600 mt-1 line-clamp-2 font-medium">
                   استعلام عن علامات التقويم، الفروض والمعدل الفصلي لمادة الرياضيات
@@ -233,9 +230,6 @@ export default async function Home() {
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-1.5">
                   <span className="font-black text-sm text-slate-900 truncate">محاكي معدل الرياضيات</span>
-                  <span className="text-[9px] bg-teal-100 text-teal-800 font-black px-1.5 py-0.2 rounded border border-teal-200">
-                    معامل 2 و 3 🧮
-                  </span>
                 </div>
                 <p className="text-[11px] text-slate-600 mt-1 line-clamp-2 font-medium">
                   جرّب علامة الاختبار وتعرف على معدلك ومجموع نقاطك بلمسة واحدة
@@ -269,9 +263,6 @@ export default async function Home() {
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-1.5">
                   <span className="font-black text-sm text-slate-900 truncate">هدايا وجوائز التفوق</span>
-                  <span className="text-[9px] bg-amber-100 text-amber-900 font-black px-1.5 py-0.2 rounded border border-amber-200">
-                    4 فئات 🎁
-                  </span>
                 </div>
                 <p className="text-[11px] text-slate-600 mt-1 line-clamp-2 font-medium">
                   جوائز تحفيزية قيّمة • شروط استحقاق الهدية وقوائم التحدي للأقسام
@@ -319,9 +310,6 @@ export default async function Home() {
             <div className="flex-1 min-w-0">
               <div className="flex items-center gap-1.5">
                 <span className="font-black text-xs sm:text-sm text-slate-900 truncate">أولياء أود استقبالهم</span>
-                <span className="text-[9px] bg-sky-100 text-sky-800 font-black px-1.5 py-0.2 rounded border border-sky-200">
-                  تشاور 🤝
-                </span>
               </div>
               <p className="text-[11px] text-slate-500 mt-0.5 line-clamp-1 font-medium">
                 مواعيد المقابلة وقوائم التلاميذ للتشاور لمصلحة أبنائكم
@@ -349,9 +337,6 @@ export default async function Home() {
             <div className="flex-1 min-w-0">
               <div className="flex items-center gap-1.5">
                 <span className="font-black text-xs sm:text-sm text-slate-900 truncate">لوحة الشرف والنجوم</span>
-                <span className="text-[9px] bg-amber-100 text-amber-800 font-black px-1.5 py-0.2 rounded">
-                  تميز 🏆
-                </span>
               </div>
               <p className="text-[11px] text-slate-500 mt-0.5 line-clamp-1 font-medium">
                 أفضل التلاميذ انضباطاً وإتقاناً في الأقسام الأربعة
@@ -379,9 +364,6 @@ export default async function Home() {
             <div className="flex-1 min-w-0">
               <div className="flex items-center gap-1.5">
                 <span className="font-black text-xs sm:text-sm text-slate-900 truncate">صندوق الصراحة والتواصل</span>
-                <span className="text-[9px] bg-purple-100 text-purple-800 font-black px-1.5 py-0.2 rounded border border-purple-200">
-                  سرية 💬
-                </span>
               </div>
               <p className="text-[11px] text-slate-500 mt-0.5 line-clamp-1 font-medium">
                 اطرح استفسارك وتابع رد الأستاذ محمد بسرية وشفافية
@@ -421,7 +403,6 @@ export default async function Home() {
             <div className="flex-1 min-w-0">
               <div className="flex items-center gap-1.5">
                 <span className="font-black text-xs text-slate-900">ميثاق التقويم (20/20)</span>
-                <span className="text-[9px] bg-teal-50 text-teal-800 font-bold px-1.5 py-0.2 rounded">شفافية ⚖️</span>
               </div>
               <p className="text-[11px] text-slate-500 mt-0.5 line-clamp-1">
                 توزيع الـ 20 نقطة: الكراريس 5ن • الواجبات 5ن • السلوك 5ن • النشاط 5ن
@@ -441,7 +422,6 @@ export default async function Home() {
             <div className="flex-1 min-w-0">
               <div className="flex items-center gap-1.5">
                 <span className="font-black text-xs text-slate-900">دليل تنظيم الكراريس</span>
-                <span className="text-[9px] bg-emerald-50 text-emerald-700 font-bold px-1.5 py-0.2 rounded">دليل 📚</span>
               </div>
               <p className="text-[11px] text-slate-500 mt-0.5 line-clamp-1">
                 تنظيم كراس الدروس والأعمال الموجهة • الأدوات المدرسية • ساعة الاستقبال
@@ -461,7 +441,6 @@ export default async function Home() {
             <div className="flex-1 min-w-0">
               <div className="flex items-center gap-1.5">
                 <span className="font-black text-xs text-slate-900">سجل الإعلانات المدرسية</span>
-                <span className="text-[9px] bg-amber-50 text-amber-800 font-bold px-1.5 py-0.2 rounded">أرشيف 📢</span>
               </div>
               <p className="text-[11px] text-slate-500 mt-0.5 line-clamp-1">
                 مواعيد الفروض، تصحيح الكراريس وتنبيهات الغياب والمستجدات
