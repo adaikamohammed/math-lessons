@@ -3,6 +3,7 @@ import fs from "fs/promises";
 import path from "path";
 import { Lesson, LessonsData } from "./types";
 import { mergeStates } from "./merge";
+import { AUDIT_FILE, appendEntry, diffStates, type AuditEntry } from "./audit";
 import seedLessonsData from "../../data/lessons.json";
 
 // نسخة احتياطية مضمّنة في البناء (مستوردة من data/lessons.json)
@@ -279,8 +280,38 @@ function finish(data: LessonsData, saved: LessonsData, updatedAt: string): Lesso
   return data;
 }
 
+// ----------------- سجل التعديلات -----------------
+export async function readAuditLog(): Promise<AuditEntry[]> {
+  const supabase = getSupabaseClient();
+  if (!supabase) return [];
+  try {
+    const { data: blob } = await supabase.storage.from(BUCKET_NAME).download(AUDIT_FILE);
+    if (!blob) return [];
+    const json = JSON.parse(await blob.text());
+    return Array.isArray(json) ? json : [];
+  } catch {
+    return [];
+  }
+}
+
+export async function appendAuditEntry(entry: AuditEntry): Promise<void> {
+  const supabase = getSupabaseClient();
+  if (!supabase) return;
+  try {
+    const log = appendEntry(await readAuditLog(), entry);
+    await supabase.storage
+      .from(BUCKET_NAME)
+      .upload(AUDIT_FILE, Buffer.from(JSON.stringify(log), "utf-8"), { contentType: "application/json", upsert: true });
+  } catch (e) {
+    console.warn("[Audit] could not write audit log:", e);
+  }
+}
+
 // ----------------- حفظ بيانات الدروس -----------------
 async function executeSave(data: LessonsData): Promise<void> {
+  // ما سيتغير بهذا الحفظ (يُحسب قبل الدمج مع تعديلات الآخرين)
+  const beforeSnapshot = baseVersions.get(data)?.snapshot ?? null;
+  const change = beforeSnapshot ? diffStates(beforeSnapshot, data) : null;
   synchronizeStudents(data);
   memoryCache = { data: JSON.parse(JSON.stringify(data)), timestamp: Date.now() };
 
@@ -332,6 +363,9 @@ async function executeSave(data: LessonsData): Promise<void> {
   let finalData = data;
   if (supabase) {
     finalData = await persistState(supabase, data);
+    if (change && (change.details.length > 0 || change.more > 0)) {
+      await appendAuditEntry({ at: new Date().toISOString(), details: change.details, more: change.more });
+    }
     const finalPayload = JSON.stringify(finalData, null, 2);
 
     const { error: storageError } = await supabase.storage

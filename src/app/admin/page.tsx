@@ -11,6 +11,7 @@ import {
 } from "react-dom";
 import Link from "next/link";
 import {
+  History,
   Plus,
   Trash2,
   Upload,
@@ -67,6 +68,7 @@ import AnalyticsDashboard from "@/components/admin/AnalyticsDashboard";
 import FormattedAnnouncementContent from "@/components/FormattedAnnouncementContent";
 import { LessonCard, EditLessonModal, DeleteLessonModal } from "@/components/admin/LessonCard";
 import { inputCss } from "@/components/admin/inputCss";
+import { HistoryPanel } from "@/components/admin/HistoryPanel";
 import { EditSummonsModal, DeleteSummonsModal, EditHonorModal, DeleteHonorModal, EditPenaltyModal, DeletePenaltyModal } from "@/components/admin/RecordModals";
 
 export default function AdminPage() {
@@ -164,6 +166,7 @@ function Login({ onLogin }: { onLogin: () => void }) {
 
 /* ---------------- 2. لوحة التحكم الرئيسية ---------------- */
 function Dashboard({ onLogout }: { onLogout: () => void }) {
+  const [showHistory, setShowHistory] = useState(false);
   const [mainTab, setMainTab] = useState<
     "lessons" | "summons" | "honors" | "evaluations" | "penalties" | "announcements" | "messages"
   >("lessons");
@@ -1263,13 +1266,26 @@ function Dashboard({ onLogout }: { onLogout: () => void }) {
               <p className="text-[11px] text-emerald-700 font-bold">متوسطة المجاهد باهي علي — مادة الرياضيات</p>
             </div>
           </div>
-          <button
-            onClick={handleLogout}
-            className="flex items-center gap-1 text-xs text-slate-500 hover:text-red-600 px-3 py-1.5 rounded-xl border border-slate-200 transition"
-          >
-            <LogOut className="w-3.5 h-3.5" /> خروج
-          </button>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setShowHistory(true)}
+              className="flex items-center gap-1 text-xs text-slate-600 hover:text-emerald-700 px-3 py-1.5 rounded-xl border border-slate-200 transition"
+            >
+              <History className="w-3.5 h-3.5" /> السجل والنسخ
+            </button>
+            <button
+              onClick={handleLogout}
+              className="flex items-center gap-1 text-xs text-slate-500 hover:text-red-600 px-3 py-1.5 rounded-xl border border-slate-200 transition"
+            >
+              <LogOut className="w-3.5 h-3.5" /> خروج
+            </button>
+          </div>
         </div>
+
+        {showHistory && (
+          <HistoryPanel onClose={() => setShowHistory(false)} onRestored={() => window.location.reload()} />
+        )}
 
         {/* أزرار سريعة للمعاينة */}
         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-2 pt-1 border-t border-slate-100 text-xs font-bold">
