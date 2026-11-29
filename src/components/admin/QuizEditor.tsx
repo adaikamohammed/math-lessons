@@ -29,6 +29,14 @@ export function QuizEditor({
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
   const [mounted, setMounted] = useState(false);
+  const [stats, setStats] = useState<Record<string, { attempts: number; correct: number }>>({});
+
+  useEffect(() => {
+    fetch(`/api/quiz/result?lessonId=${encodeURIComponent(lesson.id)}`, { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : { stats: {} }))
+      .then((d) => setStats(d.stats || {}))
+      .catch(() => {});
+  }, [lesson.id]);
 
   useEffect(() => {
     setMounted(true);
@@ -125,7 +133,14 @@ export function QuizEditor({
           {questions.map((q, qi) => (
             <div key={q.id} className="rounded-2xl border border-slate-200 bg-slate-50/60 p-3 space-y-2.5">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-black text-emerald-800">السؤال {qi + 1}</span>
+                <span className="text-xs font-black text-emerald-800 flex items-center gap-2">
+                  <span>السؤال {qi + 1}</span>
+                  {stats[q.id]?.attempts ? (
+                    <span className="text-[10px] font-bold text-indigo-700 bg-indigo-50 border border-indigo-200 rounded-md px-1.5 py-0.5">
+                      {Math.round((stats[q.id].correct / stats[q.id].attempts) * 100)}% أجابوا صحيحاً ({stats[q.id].attempts} محاولة)
+                    </span>
+                  ) : null}
+                </span>
                 <button
                   type="button"
                   onClick={() => setQuestions((qs) => qs.filter((_, i) => i !== qi))}
@@ -185,6 +200,13 @@ export function QuizEditor({
                 )}
               </div>
 
+              <input
+                className="input text-xs"
+                value={q.hint || ""}
+                maxLength={QUIZ_LIMITS.maxHintLength}
+                onChange={(e) => update(qi, { hint: e.target.value })}
+                placeholder="تلميح (اختياري، يظهر عند طلب التلميذ قبل الإجابة)"
+              />
               <input
                 className="input text-xs"
                 value={q.explanation || ""}

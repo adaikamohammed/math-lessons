@@ -44,3 +44,37 @@ describe("scoreQuiz", () => {
     expect(scoreQuiz(r.quiz, [1, 1, 1])).toBe(3);
   });
 });
+
+import { applyQuizResults } from "@/lib/quiz";
+
+describe("applyQuizResults", () => {
+  const quiz = [
+    { id: "q1", question: "a", choices: ["1", "2"], correctIndex: 0 },
+    { id: "q2", question: "b", choices: ["1", "2"], correctIndex: 1 },
+  ];
+  it("counts attempts and correct answers per question", () => {
+    const first = applyQuizResults(undefined, quiz, [
+      { questionId: "q1", correct: true },
+      { questionId: "q2", correct: false },
+    ]);
+    expect(first).toEqual({ q1: { attempts: 1, correct: 1 }, q2: { attempts: 1, correct: 0 } });
+    const second = applyQuizResults(first, quiz, [{ questionId: "q2", correct: true }]);
+    expect(second.q2).toEqual({ attempts: 2, correct: 1 });
+    expect(second.q1).toEqual({ attempts: 1, correct: 1 });
+  });
+  it("ignores unknown questions, duplicates and bad shapes", () => {
+    const r = applyQuizResults({}, quiz, [
+      { questionId: "zzz", correct: true },
+      { questionId: "q1", correct: true },
+      { questionId: "q1", correct: false },
+      { questionId: "q2", correct: "yes" },
+      null,
+    ]);
+    expect(r).toEqual({ q1: { attempts: 1, correct: 1 } });
+    expect(applyQuizResults({}, quiz, "nope")).toEqual({});
+  });
+  it("keeps the hint when sanitizing", () => {
+    const s = sanitizeQuiz([{ question: "q", choices: ["a", "b"], correctIndex: 0, hint: "  فكّر بالجمع  " }]);
+    expect(s.ok && s.quiz[0].hint).toBe("فكّر بالجمع");
+  });
+});

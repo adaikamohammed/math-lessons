@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { CheckCircle2, ListChecks, RotateCcw, XCircle } from "lucide-react";
+import { CheckCircle2, Lightbulb, ListChecks, RotateCcw, XCircle } from "lucide-react";
 import type { QuizQuestion } from "@/lib/types";
 import { scoreQuiz } from "@/lib/quiz";
 import { getQuizBest, saveQuizBest, type QuizBest } from "@/lib/progress";
@@ -14,6 +14,7 @@ export function LessonQuiz({ lessonId, quiz }: { lessonId: string; quiz: QuizQue
   const [answers, setAnswers] = useState<(number | undefined)[]>([]);
   const [best, setBest] = useState<QuizBest | null>(null);
   const [attempt, setAttempt] = useState(0);
+  const [hintsShown, setHintsShown] = useState<Record<string, boolean>>({});
 
   useEffect(() => {
     setBest(getQuizBest(lessonId));
@@ -24,8 +25,19 @@ export function LessonQuiz({ lessonId, quiz }: { lessonId: string; quiz: QuizQue
   const score = useMemo(() => scoreQuiz(quiz, answers), [quiz, answers]);
 
   useEffect(() => {
-    if (finished) setBest(saveQuizBest(lessonId, score, quiz.length));
-  }, [finished, score, lessonId, quiz.length]);
+    if (!finished) return;
+    setBest(saveQuizBest(lessonId, score, quiz.length));
+    // إحصاءات مجهولة للأستاذ: أي الأسئلة يخطئ فيها التلاميذ (بلا أي هوية)
+    fetch("/api/quiz/result", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        lessonId,
+        results: quiz.map((q, i) => ({ questionId: q.id, correct: answers[i] === q.correctIndex })),
+      }),
+    }).catch(() => {});
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [finished]);
 
   if (quiz.length === 0) return null;
 
@@ -39,6 +51,7 @@ export function LessonQuiz({ lessonId, quiz }: { lessonId: string; quiz: QuizQue
 
   const restart = () => {
     setAnswers([]);
+    setHintsShown({});
     setAttempt((n) => n + 1);
   };
 
@@ -64,6 +77,21 @@ export function LessonQuiz({ lessonId, quiz }: { lessonId: string; quiz: QuizQue
             <p className="text-xs font-black text-slate-800 leading-relaxed">
               {qi + 1}. {q.question}
             </p>
+            {!done && q.hint && (
+              hintsShown[q.id] ? (
+                <p className="text-[11px] text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-2.5 py-1.5 leading-relaxed">
+                  💡 {q.hint}
+                </p>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => setHintsShown((h) => ({ ...h, [q.id]: true }))}
+                  className="flex items-center gap-1 text-[11px] font-black text-amber-700 hover:text-amber-900"
+                >
+                  <Lightbulb className="w-3.5 h-3.5" /> أحتاج تلميحاً
+                </button>
+              )
+            )}
             <div className="grid gap-1.5">
               {q.choices.map((c, ci) => {
                 const isCorrect = ci === q.correctIndex;

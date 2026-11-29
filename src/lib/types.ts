@@ -25,6 +25,7 @@ export type QuizQuestion = {
   choices: string[]; // من 2 إلى 5 خيارات
   correctIndex: number; // فهرس الإجابة الصحيحة داخل choices
   explanation?: string; // شرح يظهر بعد الإجابة
+  hint?: string; // تلميح يطلبه التلميذ قبل الإجابة (اختياري)
 };
 
 export type Lesson = {
@@ -303,6 +304,7 @@ export type SiteAnalyticsData = {
   daily?: Record<string, DailyBucket>; // key: "YYYY-MM-DD"
   knownDevices?: Record<string, KnownDeviceSummary>; // key: visitorId
   recentEvents?: AnalyticsEventLog[]; // last ~150-200 events
+  quizStats?: Record<string, Record<string, { attempts: number; correct: number }>>; // إحصاءات مجهولة للاختبارات القصيرة: [lessonId][questionId]
 };
 
 export const DEFAULT_FEATURE_STATS: Record<string, { views: number; uniqueDevicesCount: number }> = {

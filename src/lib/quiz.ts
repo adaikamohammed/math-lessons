@@ -8,6 +8,7 @@ export const QUIZ_LIMITS = {
   maxChoices: 5,
   maxChoiceLength: 200,
   maxExplanationLength: 500,
+  maxHintLength: 300,
 } as const;
 
 type Result = { ok: true; quiz: QuizQuestion[] } | { ok: false; error: string };
@@ -44,8 +45,16 @@ export function sanitizeQuiz(input: unknown): Result {
     }
 
     const explanation = text(raw.explanation, QUIZ_LIMITS.maxExplanationLength);
+    const hint = text(raw.hint, QUIZ_LIMITS.maxHintLength);
     const id = text(raw.id, 60) || `q_${Date.now()}_${i}`;
-    quiz.push({ id, question, choices, correctIndex, ...(explanation ? { explanation } : {}) });
+    quiz.push({
+      id,
+      question,
+      choices,
+      correctIndex,
+      ...(explanation ? { explanation } : {}),
+      ...(hint ? { hint } : {}),
+    });
   }
   return { ok: true, quiz };
 }
@@ -53,4 +62,26 @@ export function sanitizeQuiz(input: unknown): Result {
 /** عدد الإجابات الصحيحة. answers[i] هو فهرس الخيار الذي اختاره التلميذ للسؤال i (أو undefined) */
 export function scoreQuiz(quiz: QuizQuestion[], answers: (number | undefined)[]): number {
   return quiz.reduce((sum, q, i) => sum + (answers[i] === q.correctIndex ? 1 : 0), 0);
+}
+
+export type QuizStats = Record<string, { attempts: number; correct: number }>;
+
+/** يضيف نتائج محاولة واحدة إلى العدّادات المجهولة، ويتجاهل أي سؤال غير موجود في الاختبار */
+export function applyQuizResults(
+  stats: QuizStats | undefined,
+  quiz: QuizQuestion[],
+  results: unknown
+): QuizStats {
+  const next: QuizStats = { ...(stats || {}) };
+  if (!Array.isArray(results)) return next;
+  const known = new Set(quiz.map((q) => q.id));
+  const seen = new Set<string>();
+  for (const r of results.slice(0, QUIZ_LIMITS.maxQuestions)) {
+    const id = r && typeof r.questionId === "string" ? r.questionId : "";
+    if (!known.has(id) || seen.has(id) || typeof r.correct !== "boolean") continue;
+    seen.add(id);
+    const prev = next[id] || { attempts: 0, correct: 0 };
+    next[id] = { attempts: prev.attempts + 1, correct: prev.correct + (r.correct ? 1 : 0) };
+  }
+  return next;
 }
