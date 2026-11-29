@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useState, useCallback, useRef } from "react";
 import {
   Download,
   X,
@@ -91,6 +91,23 @@ export function LessonView({
       setSelectedIndex(selectedIndex - 1);
     }
   }, [selectedIndex]);
+
+  // التمرير بالإصبع بين الصور: لإصبع واحد وبحركة أفقية واضحة (التكبير بإصبعين لا يتأثر)
+  const touchStart = useRef<{ x: number; y: number } | null>(null);
+  const onTouchStart = (e: React.TouchEvent) => {
+    touchStart.current = e.touches.length === 1 ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : null;
+  };
+  const onTouchEnd = (e: React.TouchEvent) => {
+    const start = touchStart.current;
+    touchStart.current = null;
+    if (!start || e.changedTouches.length !== 1) return;
+    const dx = e.changedTouches[0].clientX - start.x;
+    const dy = e.changedTouches[0].clientY - start.y;
+    if (Math.abs(dx) < 50 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+    // الواجهة من اليمين لليسار: السحب لليسار = التالي
+    if (dx < 0) nextImage();
+    else prevImage();
+  };
 
   // دعم أزرار الكيبورد
   useEffect(() => {
@@ -571,7 +588,11 @@ export function LessonView({
           </div>
 
           {/* وسط الشاشة: الصورة أو مستند PDF مع أزرار التنقل */}
-          <div className="flex-1 flex items-center justify-center relative p-2 min-h-0">
+          <div
+            className="flex-1 flex items-center justify-center relative p-2 min-h-0"
+            onTouchStart={onTouchStart}
+            onTouchEnd={onTouchEnd}
+          >
             {images.length > 1 && (
               <>
                 <button
