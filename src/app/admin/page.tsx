@@ -5,6 +5,7 @@ import { createPortal } from "react-dom";
 import imageCompression from "browser-image-compression";
 import Link from "next/link";
 import {
+  ListChecks,
   Plus,
   Trash2,
   Upload,
@@ -75,6 +76,7 @@ import {
   type MessageCategory,
 } from "@/lib/types";
 import AnalyticsDashboard from "@/components/admin/AnalyticsDashboard";
+import { QuizEditor } from "@/components/admin/QuizEditor";
 import FormattedAnnouncementContent from "@/components/FormattedAnnouncementContent";
 
 export default function AdminPage() {
@@ -4911,6 +4913,7 @@ function LessonCard({
   const [deletingHwImageId, setDeletingHwImageId] = useState<string | null>(null);
   const [isDeletingHwImg, setIsDeletingHwImg] = useState(false);
   const [cardTab, setCardTab] = useState<"board">("board");
+  const [showQuiz, setShowQuiz] = useState(false);
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
@@ -5634,6 +5637,13 @@ function LessonCard({
               <ExternalLink className="w-3.5 h-3.5" /> فتح صفحة الدرس للتلميذ
             </a>
             <button
+              type="button"
+              onClick={() => setShowQuiz(true)}
+              className="flex items-center gap-1 text-indigo-700 hover:text-indigo-800 font-bold"
+            >
+              <ListChecks className="w-3.5 h-3.5" /> اختبار قصير ({lesson.quiz?.length || 0})
+            </button>
+            <button
               onClick={onDelete}
               className="flex items-center gap-1 text-red-600 hover:text-red-700 font-bold"
             >
@@ -5641,6 +5651,17 @@ function LessonCard({
             </button>
           </div>
         </div>
+      )}
+
+      {showQuiz && (
+        <QuizEditor
+          lesson={lesson}
+          onClose={() => setShowQuiz(false)}
+          onSaved={(updated) => {
+            onLessonUpdated(updated);
+            showToast("success", "✓ تم حفظ الاختبار القصير");
+          }}
+        />
       )}
 
       {mounted && deletingImageId && createPortal(

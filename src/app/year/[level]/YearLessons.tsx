@@ -5,7 +5,7 @@ import Link from "next/link";
 import { ChevronLeft, Image as ImageIcon, BookOpen, Layers, StickyNote, Sparkles, FileText, Eye, Search, X, CheckCircle2 } from "lucide-react";
 import { LEVELS, NOTEBOOKS, isPdfFile, type Lesson, type NotebookType } from "@/lib/types";
 import { BackHeader, Loading, Empty } from "@/components/ui";
-import { getSeenLessons, normalizeSearchText } from "@/lib/progress";
+import { getAllQuizBest, getSeenLessons, normalizeSearchText, type QuizBest } from "@/lib/progress";
 
 export function YearLessons({ level }: { level: 1 | 2 }) {
   const [activeTab, setActiveTab] = useState<NotebookType>("lessons");
@@ -14,9 +14,11 @@ export function YearLessons({ level }: { level: 1 | 2 }) {
   const [error, setError] = useState("");
   const [query, setQuery] = useState("");
   const [seen, setSeen] = useState<Set<string>>(new Set());
+  const [quizBest, setQuizBest] = useState<Record<string, QuizBest>>({});
 
   useEffect(() => {
     setSeen(getSeenLessons());
+    setQuizBest(getAllQuizBest());
   }, []);
 
   const normalizedQuery = useMemo(() => normalizeSearchText(query), [query]);
@@ -378,6 +380,12 @@ export function YearLessons({ level }: { level: 1 | 2 }) {
                                     📖 تمرين واجب
                                   </span>
                                 ) : null}
+
+                                {l.quiz && l.quiz.length > 0 && (
+                                  <span className="flex items-center gap-1 text-[10px] text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded-md border border-indigo-200/70 font-bold">
+                                    📝 اختبار قصير{quizBest[l.id] ? ` · ${quizBest[l.id].score}/${quizBest[l.id].total}` : ""}
+                                  </span>
+                                )}
 
                                 {l.notes && (
                                   <span className="flex items-center gap-1 text-[10px] text-amber-700 bg-amber-50 px-2 py-0.5 rounded-md border border-amber-200/60 font-bold">

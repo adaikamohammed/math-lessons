@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getLessonsData, saveLessonsData, deleteImageFile } from "@/lib/storage";
 import { verifyAdminSession } from "@/lib/auth";
 import { Lesson, NotebookType } from "@/lib/types";
+import { sanitizeQuiz } from "@/lib/quiz";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -116,7 +117,7 @@ export async function PUT(req: NextRequest) {
 
   try {
     const body = await req.json();
-    const { id, title, number, field, section, notes, homeworkNotes, type } = body;
+    const { id, title, number, field, section, notes, homeworkNotes, type, quiz } = body;
 
     if (!id) {
       return NextResponse.json({ error: "معرّف العنصر مطلوب" }, { status: 400 });
@@ -126,6 +127,15 @@ export async function PUT(req: NextRequest) {
     const lesson = data.lessons.find((l) => l.id === id);
     if (!lesson) {
       return NextResponse.json({ error: "العنصر غير موجود" }, { status: 404 });
+    }
+
+    // الاختبار القصير: يُفحص ويُنظَّف قبل الحفظ؛ مصفوفة فارغة تحذفه
+    if (quiz !== undefined) {
+      const checked = sanitizeQuiz(quiz);
+      if (!checked.ok) {
+        return NextResponse.json({ error: checked.error }, { status: 400 });
+      }
+      lesson.quiz = checked.quiz.length ? checked.quiz : undefined;
     }
 
     if (title !== undefined) lesson.title = String(title).trim();

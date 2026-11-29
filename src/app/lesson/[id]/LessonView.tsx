@@ -22,6 +22,7 @@ import { LEVELS, NOTEBOOKS, isPdfFile, type Lesson, type LessonImage } from "@/l
 import { Loading, Empty } from "@/components/ui";
 import { trackAnalyticsEvent } from "@/lib/analyticsClient";
 import { markLessonSeen } from "@/lib/progress";
+import { LessonQuiz } from "@/components/LessonQuiz";
 
 export function LessonView({ id }: { id: string }) {
   const [lesson, setLesson] = useState<Lesson | null>(null);
@@ -459,6 +460,13 @@ export function LessonView({ id }: { id: string }) {
       )}
 
       {/* نافذة التكبير بملء الشاشة (Fullscreen Viewer Modal) */}
+      {/* اختبار قصير تدريبي للدرس إن أضافه الأستاذ */}
+      {lesson?.quiz && lesson.quiz.length > 0 && (
+        <div className="mt-4">
+          <LessonQuiz lessonId={lesson.id} quiz={lesson.quiz} />
+        </div>
+      )}
+
       {activeImage && selectedIndex !== null && (
         <div
           className="fixed inset-0 z-50 bg-black/95 flex flex-col select-none"

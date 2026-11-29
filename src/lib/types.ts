@@ -18,6 +18,15 @@ export function isPdfFile(item?: { url?: string; name?: string; fileType?: strin
 }
 
 
+// سؤال اختيار من متعدد ضمن الاختبار القصير للدرس
+export type QuizQuestion = {
+  id: string;
+  question: string;
+  choices: string[]; // من 2 إلى 5 خيارات
+  correctIndex: number; // فهرس الإجابة الصحيحة داخل choices
+  explanation?: string; // شرح يظهر بعد الإجابة
+};
+
 export type Lesson = {
   id: string;
   level: 1 | 2; // 1 = أولى متوسط ، 2 = ثانية متوسط
@@ -34,6 +43,7 @@ export type Lesson = {
   views?: number; // عدد مشاهدات الدرس من طرف التلاميذ والأولياء
   uniqueDevicesCount?: number; // عدد الأجهزة والتلاميذ الفريدين الذين فتحوا الدرس
   viewedDevices?: string[]; // مصفوفة معرفات الأجهزة لمنع تكرار الحساب لنفس الجهاز
+  quiz?: QuizQuestion[]; // اختبار قصير تدريبي للدرس (اختياري)
 };
 
 export type ParentSummons = {
