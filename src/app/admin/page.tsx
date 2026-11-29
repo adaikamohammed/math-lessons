@@ -72,6 +72,7 @@ import { LessonCard, EditLessonModal, DeleteLessonModal } from "@/components/adm
 import { inputCss } from "@/components/admin/inputCss";
 import { HistoryPanel } from "@/components/admin/HistoryPanel";
 import { AlertsPanel } from "@/components/admin/AlertsPanel";
+import { BulkUpload } from "@/components/admin/BulkUpload";
 import { EditSummonsModal, DeleteSummonsModal, EditHonorModal, DeleteHonorModal, EditPenaltyModal, DeletePenaltyModal } from "@/components/admin/RecordModals";
 
 export default function AdminPage() {
@@ -2166,6 +2167,14 @@ function Dashboard({ onLogout }: { onLogout: () => void }) {
               )}
             </button>
           </form>
+
+          <BulkUpload
+            level={level}
+            type={notebookTab}
+            startNumber={nextNumber}
+            onCreated={(l) => setAllLessons((prev) => [...prev.filter((x) => x.id !== l.id), l])}
+            onFinished={loadAnalytics}
+          />
 
           {/* قائمة الدروس والأعمال الموجهة */}
           <div className="space-y-3">
