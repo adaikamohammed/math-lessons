@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getLessonsData } from "@/lib/storage";
+import { toPublicLesson } from "@/lib/lessonPublic";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -17,7 +18,7 @@ export async function GET(
   }
 
   return NextResponse.json(
-    { lesson },
+    { lesson: toPublicLesson(lesson) },
     {
       headers: {
         "Cache-Control": "no-store, no-cache, must-revalidate",

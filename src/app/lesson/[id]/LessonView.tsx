@@ -24,15 +24,19 @@ import { trackAnalyticsEvent } from "@/lib/analyticsClient";
 import { markLessonSeen } from "@/lib/progress";
 import { LessonQuiz } from "@/components/LessonQuiz";
 
-export function LessonView({ id }: { id: string }) {
-  const [lesson, setLesson] = useState<Lesson | null>(null);
+export function LessonView({ id, initial }: { id: string; initial?: { lesson: Lesson | null } }) {
+  const [lesson, setLesson] = useState<Lesson | null>(initial?.lesson ?? null);
   const [viewMode, setViewMode] = useState<"lesson" | "homework">("lesson");
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(initial === undefined);
 
   useEffect(() => {
-    fetch(`/api/lessons/${id}?_t=${Date.now()}`, { cache: "no-store" })
-      .then((res) => res.json())
+    // الدرس يأتي جاهزاً من الخادم؛ إن لم يأتِ (تنقّل قديم) نجلبه من الواجهة
+    const source: Promise<{ lesson?: Lesson | null }> =
+      initial !== undefined
+        ? Promise.resolve({ lesson: initial.lesson })
+        : fetch(`/api/lessons/${id}?_t=${Date.now()}`, { cache: "no-store" }).then((res) => res.json());
+    source
       .then((data) => {
         if (data.lesson) {
           setLesson(data.lesson);
@@ -57,6 +61,7 @@ export function LessonView({ id }: { id: string }) {
         }
       })
       .finally(() => setLoading(false));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id]);
 
   const images = viewMode === "homework" ? lesson?.homeworkImages || [] : lesson?.images || [];
@@ -414,8 +419,10 @@ export function LessonView({ id }: { id: string }) {
                             ? `حل الواجب صورة رقم ${i + 1}`
                             : `صورة السبورة رقم ${i + 1}`
                         }
-                        loading="lazy"
-                        className="w-full h-auto max-h-[550px] object-contain mx-auto transition-transform group-hover:scale-[1.01]"
+                        loading={i === 0 ? "eager" : "lazy"}
+                        fetchPriority={i === 0 ? "high" : "auto"}
+                        decoding="async"
+                        className="w-full h-auto min-h-[240px] max-h-[550px] object-contain mx-auto transition-transform group-hover:scale-[1.01]"
                       />
                     </button>
 

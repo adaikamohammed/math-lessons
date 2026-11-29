@@ -3,6 +3,7 @@ import { getLessonsData, saveLessonsData, deleteImageFile } from "@/lib/storage"
 import { verifyAdminSession } from "@/lib/auth";
 import { Lesson, NotebookType } from "@/lib/types";
 import { sanitizeQuiz } from "@/lib/quiz";
+import { toPublicLesson } from "@/lib/lessonPublic";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -37,7 +38,7 @@ export async function GET(req: NextRequest) {
   lessons.sort((a, b) => a.number - b.number);
 
   return NextResponse.json(
-    { lessons },
+    { lessons: lessons.map(toPublicLesson) },
     {
       headers: {
         "Cache-Control": "no-store, no-cache, must-revalidate, proxy-revalidate",
