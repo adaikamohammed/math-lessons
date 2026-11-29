@@ -12,6 +12,7 @@ import {
 import Link from "next/link";
 import {
   BellRing,
+  FileBarChart,
   History,
   Plus,
   Trash2,
@@ -1270,6 +1271,12 @@ function Dashboard({ onLogout }: { onLogout: () => void }) {
             </div>
           </div>
           <div className="flex items-center gap-2">
+            <Link
+              href="/admin/report"
+              className="flex items-center gap-1 text-xs text-slate-600 hover:text-emerald-700 px-3 py-1.5 rounded-xl border border-slate-200 transition"
+            >
+              <FileBarChart className="w-3.5 h-3.5" /> تقرير شهري
+            </Link>
             <button
               type="button"
               onClick={() => setShowAlerts(true)}
