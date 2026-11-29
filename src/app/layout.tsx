@@ -4,11 +4,20 @@ import { ServiceWorkerRegister } from "@/components/ServiceWorkerRegister";
 import { TeacherAccess } from "@/components/TeacherAccess";
 import PWAInstallBanner from "@/components/PWAInstallBanner";
 import VisitorTracker from "@/components/VisitorTracker";
+import { RouteScope } from "@/components/RouteScope";
+import { SITE_NAME, SITE_URL } from "@/lib/seo";
 
 export const metadata: Metadata = {
-  title: "دروس الرياضيات | الأستاذ محمد عدايكة",
+  metadataBase: new URL(SITE_URL),
+  title: { default: "دروس الرياضيات | الأستاذ محمد عدايكة", template: `%s | ${SITE_NAME}` },
   description: "دروس الرياضيات للسنة الأولى والثانية متوسط ودفتر التقييم الميداني السريع - متوسطة باهي علي",
   manifest: "/manifest.json",
+  openGraph: {
+    siteName: SITE_NAME,
+    locale: "ar_DZ",
+    type: "website",
+    images: [{ url: "/icons/icon-512.png", width: 512, height: 512, alt: SITE_NAME }],
+  },
   icons: {
     icon: [
       { url: "/icon.svg", type: "image/svg+xml" },
@@ -29,8 +38,6 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  maximumScale: 1,
-  userScalable: false,
   viewportFit: "cover",
   themeColor: "#059669",
 };
@@ -45,12 +52,13 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body>
         <VisitorTracker />
         <ServiceWorkerRegister />
-        <TeacherAccess />
+        <RouteScope />
         <PWAInstallBanner />
         <div className="mx-auto w-full max-w-6xl xl:max-w-7xl min-h-screen flex flex-col px-3 sm:px-6 lg:px-8">
           <main className="flex-1 pb-10">{children}</main>
-          <footer className="text-center text-xs text-slate-400 py-6 border-t border-slate-200/60 mt-auto">
-            الأستاذ محمد عدايكة — متوسطة باهي علي
+          <footer className="flex items-center justify-center gap-2 text-center text-xs text-slate-400 py-6 border-t border-slate-200/60 mt-auto">
+            <span>الأستاذ محمد عدايكة — متوسطة باهي علي</span>
+            <TeacherAccess />
           </footer>
         </div>
       </body>

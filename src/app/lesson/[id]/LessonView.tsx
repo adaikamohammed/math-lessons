@@ -181,7 +181,7 @@ export function LessonView({ id }: { id: string }) {
       ) : (
         <div className="space-y-4">
           {/* شريط التبديل الواضح بين صور الدرس والحل النموذجي للواجب المنزلي */}
-          {hasHomeworkTab ? (
+          {hasHomeworkTab && (lesson.homeworkImages?.length || 0) > 0 ? (
             <div className="grid grid-cols-2 gap-2 bg-slate-100 p-1.5 rounded-2xl border border-slate-200">
               <button
                 type="button"
@@ -239,12 +239,12 @@ export function LessonView({ id }: { id: string }) {
                 )}
               </button>
             </div>
-          ) : (
+          ) : isSummary ? (
             <div className="bg-amber-50 p-2.5 rounded-xl border border-amber-200 text-xs text-amber-900 font-bold flex items-center gap-2">
               <span>📌</span>
               <span>صور الملخص والمطوية ({lesson.images?.length || 0} صور):</span>
             </div>
-          )}
+          ) : null}
 
           {/* صندوق ملاحظات وتوجيهات الأستاذ للدرس */}
           {viewMode === "lesson" && lesson.notes && (

@@ -45,7 +45,7 @@ export function TeacherAccess() {
       {/* زر سري أنيق وغير مزعج في أسفل الصفحة */}
       <button
         onClick={() => setIsOpen(true)}
-        className="fixed bottom-3 left-3 z-40 p-2.5 rounded-full bg-white/90 hover:bg-emerald-50 text-slate-400 hover:text-emerald-700 border border-slate-200/80 shadow-xs backdrop-blur-xs transition group"
+        className="p-1.5 rounded-full text-slate-400 hover:text-emerald-700 hover:bg-emerald-50 transition group"
         title="دخول خاص بالأستاذ"
         aria-label="دخول الأستاذ"
       >

@@ -37,7 +37,7 @@ export default function PublicStatsToggle({
         title={isOpen ? "طي بطاقات الإحصائيات" : "عرض الإحصائيات بالتفصيل"}
       >
         {/* الجانب الأيمن: نقطة البث المباشر والأرقام في سطر أفقي واحد */}
-        <div className="flex items-center gap-1.5 sm:gap-2 min-w-0 flex-nowrap overflow-hidden text-[11px] sm:text-xs font-bold text-slate-700">
+        <div className="flex items-center gap-1.5 sm:gap-2 min-w-0 flex-wrap text-[11px] sm:text-xs font-bold text-slate-700">
           <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse shrink-0"></span>
 
           {/* عدد مشاهدات الدروس */}

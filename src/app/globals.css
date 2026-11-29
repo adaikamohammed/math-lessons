@@ -18,3 +18,21 @@ body {
   to   { opacity: 1; transform: translateY(0); }
 }
 .fade-up { animation: fadeUp 0.35s ease both; }
+
+/* ===== قابلية القراءة في صفحات التلاميذ والأولياء =====
+   الحد الأدنى للخط 12px، والرمادي الفاتح جداً يُغمَّق ليبلغ تبايناً مقبولاً (WCAG AA ≈ 4.5:1).
+   صفحات الأستاذ (data-area="staff") تبقى بأحجامها الكثيفة. */
+html:not([data-area="staff"]) .text-\[8px\],
+html:not([data-area="staff"]) .text-\[9px\],
+html:not([data-area="staff"]) .text-\[10px\],
+html:not([data-area="staff"]) .text-\[11px\] {
+  font-size: 12px;
+  line-height: 1.5;
+}
+html:not([data-area="staff"]) .text-slate-400 {
+  color: #64748b;
+}
+@media (prefers-reduced-motion: reduce) {
+  .fade-up { animation: none; }
+  * { scroll-behavior: auto !important; }
+}
