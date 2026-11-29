@@ -54,3 +54,26 @@ describe("buildMonthlyReport", () => {
     expect(buildMonthlyReport({}, "2026-11").visits).toBe(0);
   });
 });
+
+describe("report insights", () => {
+  it("يرتب الدروس الأصعب والأقل مشاهدة", () => {
+    const d = {
+      lessons: [
+        { id: "a", title: "A", views: 5 },
+        { id: "b", title: "B", views: 1 },
+        { id: "c", title: "C", views: 9 },
+      ],
+      siteAnalytics: {
+        quizStats: {
+          a: { q1: { attempts: 10, correct: 3 } },
+          b: { q1: { attempts: 10, correct: 9 } },
+          c: { q1: { attempts: 4, correct: 0 } },
+        },
+      },
+    };
+    const r = buildMonthlyReport(d, "2026-11");
+    expect(r.hardestQuizLessons.map((x) => x.title)).toEqual(["A", "B"]); // C أقل من 10 محاولات
+    expect(r.hardestQuizLessons[0].correctRate).toBe(30);
+    expect(r.leastViewedLessons[0].title).toBe("B");
+  });
+});

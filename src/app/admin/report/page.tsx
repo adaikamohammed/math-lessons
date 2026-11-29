@@ -149,6 +149,33 @@ export default function MonthlyReportPage() {
             </div>
           </section>
 
+          <section className="grid sm:grid-cols-2 gap-4">
+            <div className="space-y-1.5">
+              <h2 className="text-xs font-black text-slate-800">دروس يخطئ فيها التلاميذ أكثر (الاختبار القصير)</h2>
+              {report.hardestQuizLessons.length === 0 ? (
+                <p className="text-xs text-slate-500">لا تكفي المحاولات بعد (10 محاولات على الأقل لكل درس).</p>
+              ) : (
+                <ol className="space-y-1 text-xs list-decimal pr-5">
+                  {report.hardestQuizLessons.map((l) => (
+                    <li key={l.title}>
+                      <span className="font-bold">{l.title}</span> — {l.correctRate}% صحيحة من {l.attempts} إجابة
+                    </li>
+                  ))}
+                </ol>
+              )}
+            </div>
+            <div className="space-y-1.5">
+              <h2 className="text-xs font-black text-slate-800">الدروس الأقل مشاهدة</h2>
+              <ol className="space-y-1 text-xs list-decimal pr-5">
+                {report.leastViewedLessons.map((l) => (
+                  <li key={l.title}>
+                    <span className="font-bold">{l.title}</span> — {l.views} مشاهدة
+                  </li>
+                ))}
+              </ol>
+            </div>
+          </section>
+
           <section className="space-y-1.5">
             <h2 className="text-xs font-black text-slate-800">لوحة الشرف هذا الشهر</h2>
             {report.honors.length === 0 ? (

@@ -14,6 +14,10 @@ export type MonthlyReport = {
   announcementsCount: number;
   quizAttempts: number;
   alertsCount: number;
+  /** دروس نسبة الإجابة الصحيحة فيها الأدنى (تتطلب 10 محاولات على الأقل) */
+  hardestQuizLessons: { title: string; attempts: number; correctRate: number }[];
+  /** دروس أقل مشاهدة (قد تحتاج تذكيراً بها أو إعادة عرض) */
+  leastViewedLessons: { title: string; views: number }[];
   totals: { lessons: number; students: number };
 };
 
@@ -68,11 +72,31 @@ export function buildMonthlyReport(data: object, month: string): MonthlyReport {
     .map(([className, { sum, n }]) => ({ className, students: n, average: Math.round((sum / n) * 100) / 100 }))
     .sort((a, b) => a.className.localeCompare(b.className, "ar"));
 
-  const quizStats = (analytics.quizStats || {}) as Record<string, Record<string, { attempts?: number }>>;
+  const quizStats = (analytics.quizStats || {}) as Record<string, Record<string, { attempts?: number; correct?: number }>>;
   let quizAttempts = 0;
   for (const perLesson of Object.values(quizStats)) {
     for (const q of Object.values(perLesson)) quizAttempts += num(q?.attempts);
   }
+
+  const hardestQuizLessons = lessons
+    .map((l) => {
+      const per = quizStats[str(l.id)] || {};
+      let attempts = 0;
+      let correct = 0;
+      for (const q of Object.values(per)) {
+        attempts += num(q?.attempts);
+        correct += num((q as { correct?: number })?.correct);
+      }
+      return { title: str(l.title), attempts, correctRate: attempts ? Math.round((correct / attempts) * 100) : 0 };
+    })
+    .filter((l) => l.attempts >= 10)
+    .sort((a, b) => a.correctRate - b.correctRate)
+    .slice(0, 5);
+
+  const leastViewedLessons = lessons
+    .map((l) => ({ title: str(l.title), views: num(l.views) }))
+    .sort((a, b) => a.views - b.views)
+    .slice(0, 5);
 
   return {
     month,
@@ -89,6 +113,8 @@ export function buildMonthlyReport(data: object, month: string): MonthlyReport {
     announcementsCount: arr(d.announcements).filter((a) => inMonth(str(a.createdAt), month)).length,
     quizAttempts,
     alertsCount: computeAlerts(data).length,
+    hardestQuizLessons,
+    leastViewedLessons,
     totals: { lessons: lessons.length, students: arr(d.studentRoster).length },
   };
 }
