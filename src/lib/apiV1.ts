@@ -60,5 +60,17 @@ export function buildAppConfig(env: Record<string, string | undefined> = process
 export const V1_HEADERS = {
   "Cache-Control": "no-store",
   "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Methods": "GET, OPTIONS",
+  "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+  "Access-Control-Allow-Headers": "Content-Type",
 } as const;
+
+/** يلفّ استجابة مسار قديم برؤوس الإصدار 1 (عقد مُثبَّت لتطبيق الهاتف) */
+export async function withV1(res: Response): Promise<Response> {
+  const headers = new Headers(res.headers);
+  for (const [k, v] of Object.entries(V1_HEADERS)) headers.set(k, v);
+  return new Response(await res.text(), { status: res.status, headers });
+}
+
+export function v1Options(): Response {
+  return new Response(null, { status: 204, headers: V1_HEADERS });
+}

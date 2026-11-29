@@ -27,7 +27,8 @@ export async function GET(req: NextRequest) {
   });
 
   return NextResponse.json(
-    { announcements: list },
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    { announcements: list.map(({ viewedDevices, ...a }) => a) },
     {
       headers: {
         "Cache-Control": "no-store, no-cache, must-revalidate, proxy-revalidate",

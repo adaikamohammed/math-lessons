@@ -25,3 +25,14 @@ describe("apiV1", () => {
     expect(buildAppConfig({ APP_MIN_VERSION: "bad" }).minVersion).toBe("1.0.0");
   });
 });
+
+describe("withV1", () => {
+  it("يضيف رؤوس الإصدار ويحفظ الحالة والجسم", async () => {
+    const { withV1 } = await import("../src/lib/apiV1");
+    const res = await withV1(new Response('{"a":1}', { status: 429, headers: { "Retry-After": "5" } }));
+    expect(res.status).toBe(429);
+    expect(res.headers.get("Retry-After")).toBe("5");
+    expect(res.headers.get("Access-Control-Allow-Origin")).toBe("*");
+    expect(await res.text()).toBe('{"a":1}');
+  });
+});
