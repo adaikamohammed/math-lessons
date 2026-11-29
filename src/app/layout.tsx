@@ -5,6 +5,7 @@ import { ServiceWorkerRegister } from "@/components/ServiceWorkerRegister";
 import { TeacherAccess } from "@/components/TeacherAccess";
 import PWAInstallBanner from "@/components/PWAInstallBanner";
 import VisitorTracker from "@/components/VisitorTracker";
+import { ThemeToggle } from "@/components/ThemeToggle";
 import { RouteScope } from "@/components/RouteScope";
 import { SITE_NAME, SITE_URL } from "@/lib/seo";
 
@@ -52,8 +53,14 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="ar" dir="rtl" className={cairo.variable}>
+    <html lang="ar" dir="rtl" className={cairo.variable} suppressHydrationWarning>
       <head>
+        {/* يضبط الوضع قبل الرسم لتفادي الوميض */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `try{var t=localStorage.getItem("jusoor_theme_v1");if(!t&&window.matchMedia("(prefers-color-scheme: dark)").matches)t="dark";document.documentElement.dataset.theme=t==="dark"?"dark":"light"}catch(e){}`,
+          }}
+        />
         <link rel="manifest" href="/manifest.json" />
         <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
       </head>
@@ -66,6 +73,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <main className="flex-1 pb-10">{children}</main>
           <footer className="flex items-center justify-center gap-2 text-center text-xs text-slate-400 py-6 border-t border-slate-200/60 mt-auto">
             <span>الأستاذ محمد عدايكة — متوسطة باهي علي</span>
+            <ThemeToggle />
             <TeacherAccess />
           </footer>
         </div>
