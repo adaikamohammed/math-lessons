@@ -857,6 +857,14 @@ export default function GradesLookupPage() {
             )}
           </button>
         </form>
+
+        <div className="flex items-start gap-2 rounded-2xl bg-slate-50 border border-slate-200 p-3 text-xs text-slate-700 font-bold leading-relaxed">
+          <ShieldCheck className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
+          <p>
+            خصوصية بيانات التلميذ: لا تُعرض النقاط إلا لمن يعرف اسم التلميذ وتاريخ ميلاده معاً، ولا نحفظ على جهازك شيئاً مما تكتبه هنا،
+            وعدد المحاولات محدود للحماية. يُشرف على هذه المنصة الأستاذ محمد عدايكة — متوسطة المجاهد باهي علي بالوادي.
+          </p>
+        </div>
       </div>
 
       {/* ─── رسالة توضيحية وطمأنة لأولياء الأمور الكرام ─── */}
