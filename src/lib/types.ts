@@ -352,6 +352,7 @@ export type LessonsData = {
   gradebookRecords?: StudentGradeRecord[];
   parentGradebookLookup?: any[];
   announcements?: Announcement[];
+  pushLog?: import("./fcm").PushLogEntry[]; // آخر إشعارات أُرسلت لتطبيق الهاتف (للسقف اليومي)
   anonymousMessages?: AnonymousMessage[];
   siteAnalytics?: SiteAnalyticsData;
   rewardSubmissions?: RewardProofSubmission[];

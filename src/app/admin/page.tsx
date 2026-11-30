@@ -72,6 +72,7 @@ import { LessonCard, EditLessonModal, DeleteLessonModal } from "@/components/adm
 import { inputCss } from "@/components/admin/inputCss";
 import { HistoryPanel } from "@/components/admin/HistoryPanel";
 import { AlertsPanel } from "@/components/admin/AlertsPanel";
+import { PushPanel } from "@/components/admin/PushPanel";
 import { BulkUpload } from "@/components/admin/BulkUpload";
 import { EditSummonsModal, DeleteSummonsModal, EditHonorModal, DeleteHonorModal, EditPenaltyModal, DeletePenaltyModal } from "@/components/admin/RecordModals";
 
@@ -172,6 +173,7 @@ function Login({ onLogin }: { onLogin: () => void }) {
 function Dashboard({ onLogout }: { onLogout: () => void }) {
   const [showHistory, setShowHistory] = useState(false);
   const [showAlerts, setShowAlerts] = useState(false);
+  const [showPush, setShowPush] = useState(false);
   const [mainTab, setMainTab] = useState<
     "lessons" | "summons" | "honors" | "evaluations" | "penalties" | "announcements" | "messages"
   >("lessons");
@@ -1287,6 +1289,13 @@ function Dashboard({ onLogout }: { onLogout: () => void }) {
             </button>
             <button
               type="button"
+              onClick={() => setShowPush(true)}
+              className="flex items-center gap-1 text-xs text-slate-600 hover:text-emerald-700 px-3 py-1.5 rounded-xl border border-slate-200 transition"
+            >
+              <Smartphone className="w-3.5 h-3.5" /> إشعار للتطبيق
+            </button>
+            <button
+              type="button"
               onClick={() => setShowHistory(true)}
               className="flex items-center gap-1 text-xs text-slate-600 hover:text-emerald-700 px-3 py-1.5 rounded-xl border border-slate-200 transition"
             >
@@ -1302,6 +1311,7 @@ function Dashboard({ onLogout }: { onLogout: () => void }) {
         </div>
 
         {showAlerts && <AlertsPanel onClose={() => setShowAlerts(false)} />}
+        {showPush && <PushPanel onClose={() => setShowPush(false)} />}
 
         {showHistory && (
           <HistoryPanel onClose={() => setShowHistory(false)} onRestored={() => window.location.reload()} />
