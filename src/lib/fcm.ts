@@ -55,7 +55,7 @@ export function buildMessage(p: PushInput) {
       topic: p.audience,
       notification: { title: p.title, body: p.body },
       data: { route: p.route },
-      android: { priority: "HIGH", notification: { channel_id: "announcements" } },
+      android: { priority: "HIGH" },
     },
   };
 }
