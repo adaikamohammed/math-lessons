@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, ChevronLeft, ListChecks } from "lucide-react";
+import { ArrowRight, ChevronDown, ChevronLeft, ListChecks } from "lucide-react";
 import { getLessonsData } from "@/lib/storage";
 import { pageMetadata } from "@/lib/seo";
 import { NOTEBOOKS } from "@/lib/types";
@@ -26,15 +26,19 @@ export default async function ReviewPage() {
       {reviews.length === 0 && <p className="text-center text-xs text-slate-500 py-12">لم ينشر الأستاذ قائمة مراجعة بعد.</p>}
 
       {reviews.map((r) => (
-        <section key={r.id} className="bg-white rounded-2xl border border-slate-200 shadow-2xs overflow-hidden">
-          <div className="p-3.5 border-b border-slate-100 bg-emerald-50/50 space-y-1">
-            <h2 className="font-black text-sm text-emerald-900">{r.title}</h2>
+        <details key={r.id} className="group bg-white rounded-2xl border border-slate-200 shadow-2xs overflow-hidden">
+          <summary className="list-none cursor-pointer select-none p-3.5 bg-emerald-50/50 space-y-1 [&::-webkit-details-marker]:hidden">
+            <div className="flex items-center gap-2">
+              <h2 className="font-black text-sm text-emerald-900 flex-1">{r.title}</h2>
+              <span className="text-[10px] font-black text-emerald-800 bg-white border border-emerald-200 rounded-md px-2 py-0.5">{r.items.length} عنصر</span>
+              <ChevronDown className="w-4 h-4 text-emerald-700 transition-transform group-open:rotate-180 shrink-0" />
+            </div>
             <div className="flex flex-wrap gap-1.5 text-[10px] font-extrabold">
               {r.level && <span className="bg-white border border-emerald-200 text-emerald-800 px-2 py-0.5 rounded-md">{r.level === 1 ? "1 متوسط" : "2 متوسط"}</span>}
               {r.examDate && <span className="bg-white border border-amber-200 text-amber-800 px-2 py-0.5 rounded-md">🗓️ {r.examDate}</span>}
             </div>
             {r.message && <p className="text-xs text-slate-700 font-bold leading-relaxed whitespace-pre-line pt-1">{r.message}</p>}
-          </div>
+          </summary>
           <ul className="divide-y divide-slate-100">
             {r.items.map((it) => {
               const l = lessons.get(it.lessonId);
@@ -56,7 +60,7 @@ export default async function ReviewPage() {
               );
             })}
           </ul>
-        </section>
+        </details>
       ))}
     </div>
   );

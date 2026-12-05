@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, CheckCircle2, Eye, EyeOff, Loader2, Pencil, Plus, Search, Trash2, X } from "lucide-react";
+import { DIRECTED_QUIZZES } from "@/lib/seed/directedQuizzes";
 import { NOTEBOOKS, type ExamReview, type Lesson } from "@/lib/types";
 
 type Draft = { id?: string; title: string; message: string; level: 1 | 2 | null; examDate: string; active: boolean; items: { lessonId: string; note?: string }[] };
@@ -54,6 +55,21 @@ export default function AdminReviewPage() {
       await load();
     } catch (e) { setMsg(e instanceof Error ? e.message : "تعذر الحفظ"); } finally { setBusy(false); }
   };
+  // رفع الأسئلة الجاهزة للأعمال الموجهة بنقرة واحدة (للملفات التي لا اختبار لها فقط)
+  const seedQuizzes = async () => {
+    const todo = Object.keys(DIRECTED_QUIZZES).filter((id) => byId.has(id) && !byId.get(id)?.quiz?.length);
+    if (todo.length === 0) { setMsg("كل ملفات الأعمال الموجهة لها اختبار بالفعل ✓"); return; }
+    if (!window.confirm(`سيتم رفع أسئلة الاختبار القصير لـ ${todo.length} ملفات من الأعمال الموجهة. متابعة؟`)) return;
+    setBusy(true); setMsg("");
+    let ok = 0;
+    for (const id of todo) {
+      const res = await fetch("/api/lessons", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id, quiz: DIRECTED_QUIZZES[id] }) });
+      if (res.ok) ok++;
+    }
+    setMsg(`تم رفع أسئلة ${ok} من ${todo.length} ملفات ✓`);
+    setBusy(false);
+    load();
+  };
   const remove = async (id: string) => {
     if (!window.confirm("حذف هذه القائمة نهائياً؟")) return;
     await fetch(`/api/review?id=${encodeURIComponent(id)}`, { method: "DELETE" });
@@ -90,6 +106,10 @@ export default function AdminReviewPage() {
                 </div>
               </div>
             ))}
+            <button disabled={busy} onClick={seedQuizzes} className="w-full py-2.5 rounded-xl bg-indigo-50 border border-indigo-200 text-indigo-800 text-xs font-black hover:bg-indigo-100">
+              ✨ رفع أسئلة الاختبار القصير لملفات الأعمال الموجهة (نقرة واحدة)
+            </button>
+            {msg && <p className="text-xs text-center font-bold text-emerald-700">{msg}</p>}
             <Link href="/review" className="block text-center text-[11px] font-bold text-emerald-700 underline pt-2">معاينة صفحة التلاميذ /review</Link>
           </div>
         )}

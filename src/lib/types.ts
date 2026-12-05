@@ -29,6 +29,8 @@ export type QuizQuestion = {
 };
 
 export type Lesson = {
+  ratingAvg?: number; // متوسط تقييم النجوم (يُحسب عند الجلب العام فقط)
+  ratingCount?: number;
   id: string;
   level: 1 | 2; // 1 = أولى متوسط ، 2 = ثانية متوسط
   type?: NotebookType; // "lessons" (كراس الدروس) | "directed_work" (كراس الأعمال الموجهة) | "worksheets" (سلاسل التمارين) | "summaries" (الملخصات والمطويات)

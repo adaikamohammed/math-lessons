@@ -1,5 +1,6 @@
 "use client";
 
+import { RatingBadge } from "@/components/RatingBadge";
 import { useEffect, useState, useMemo } from "react";
 import Link from "next/link";
 import { ChevronLeft, Image as ImageIcon, BookOpen, Layers, StickyNote, Sparkles, FileText, Eye, Search, X, CheckCircle2 } from "lucide-react";
@@ -356,6 +357,7 @@ export function YearLessons({ level }: { level: 1 | 2 }) {
                                   <Eye className="w-3 h-3 text-purple-600" />
                                   <span>{l.views || 0} مشاهدة</span>
                                 </span>
+<RatingBadge lesson={l} />
 
 
 
@@ -453,6 +455,7 @@ export function YearLessons({ level }: { level: 1 | 2 }) {
                           <Eye className="w-3 h-3 text-purple-600" />
                           <span>{l.views || 0} مشاهدة</span>
                         </span>
+<RatingBadge lesson={l} />
 
 
 
@@ -526,6 +529,7 @@ export function YearLessons({ level }: { level: 1 | 2 }) {
                           <Eye className="w-3 h-3 text-purple-600" />
                           <span>{l.views || 0} مشاهدة</span>
                         </span>
+<RatingBadge lesson={l} />
 
 
 
@@ -605,6 +609,7 @@ export function YearLessons({ level }: { level: 1 | 2 }) {
                           <Eye className="w-3 h-3 text-purple-600" />
                           <span>{l.views || 0} مشاهدة</span>
                         </span>
+<RatingBadge lesson={l} />
 
 
 

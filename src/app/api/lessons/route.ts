@@ -4,6 +4,7 @@ import { verifyAdminSession } from "@/lib/auth";
 import { Lesson, NotebookType } from "@/lib/types";
 import { sanitizeQuiz } from "@/lib/quiz";
 import { toPublicLesson } from "@/lib/lessonPublic";
+import { summarizeRatings } from "@/lib/rating";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -38,7 +39,12 @@ export async function GET(req: NextRequest) {
   lessons.sort((a, b) => a.number - b.number);
 
   return NextResponse.json(
-    { lessons: lessons.map(toPublicLesson) },
+    {
+      lessons: lessons.map((l) => {
+        const sm = summarizeRatings(data.siteAnalytics?.ratings?.[l.id]);
+        return sm.count ? { ...toPublicLesson(l), ratingAvg: sm.average, ratingCount: sm.count } : toPublicLesson(l);
+      }),
+    },
     {
       headers: {
         "Cache-Control": "no-store, no-cache, must-revalidate, proxy-revalidate",
