@@ -176,7 +176,7 @@ function Dashboard({ onLogout }: { onLogout: () => void }) {
   const [showAlerts, setShowAlerts] = useState(false);
   const [showPush, setShowPush] = useState(false);
   const [mainTab, setMainTab] = useState<
-    "lessons" | "summons" | "honors" | "evaluations" | "penalties" | "announcements" | "messages"
+    "lessons" | "summons" | "honors" | "evaluations" | "penalties" | "announcements" | "messages" | "stats"
   >("lessons");
   const [level, setLevel] = useState<1 | 2>(1);
   const [notebookTab, setNotebookTab] = useState<NotebookType>("lessons");
@@ -1318,65 +1318,70 @@ function Dashboard({ onLogout }: { onLogout: () => void }) {
           <HistoryPanel onClose={() => setShowHistory(false)} onRestored={() => window.location.reload()} />
         )}
 
-        {/* أزرار سريعة للمعاينة */}
+        {/* روابط معاينة صفحات الموقع (مطويّة حتى لا تزاحم الأدوات) */}
+        <details className="pt-1 border-t border-slate-100 group">
+          <summary className="cursor-pointer text-xs font-black text-slate-600 py-1.5 select-none">🌐 معاينة صفحات الموقع (للتلاميذ والأولياء)</summary>
+          <div className="pt-2">
         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-2 pt-1 border-t border-slate-100 text-xs font-bold">
-          <Link
-            href="/"
-            target="_blank"
-            className="flex items-center justify-center gap-1.5 py-2 px-2 rounded-xl bg-slate-50 text-slate-700 border border-slate-200 hover:bg-slate-100 transition text-[11px]"
-          >
-            <Globe className="w-3.5 h-3.5 text-emerald-600" />
-            <span>الموقع الرئيسي</span>
-          </Link>
-          <Link
-            href="/assessment"
-            target="_blank"
-            className="flex items-center justify-center gap-1.5 py-2 px-2 rounded-xl bg-emerald-50 text-emerald-800 border border-emerald-200/70 hover:bg-emerald-100 transition text-[11px]"
-          >
-            <Scale className="w-3.5 h-3.5 text-emerald-600" />
-            <span>ميثاق التقويم ⚖️</span>
-          </Link>
-          <Link
-            href="/honor"
-            target="_blank"
-            className="flex items-center justify-center gap-1.5 py-2 px-2 rounded-xl bg-amber-50 text-amber-900 border border-amber-200/70 hover:bg-amber-100 transition text-[11px]"
-          >
-            <Trophy className="w-3.5 h-3.5 text-amber-600" />
-            <span>لوحة الشرف</span>
-          </Link>
-          <Link
-            href="/parents"
-            target="_blank"
-            className="flex items-center justify-center gap-1.5 py-2 px-2 rounded-xl bg-sky-50 text-sky-800 border border-sky-200/70 hover:bg-sky-100 transition text-[11px]"
-          >
-            <Users className="w-3.5 h-3.5 text-sky-600" />
-            <span>أولياء أود استقبالهم</span>
-          </Link>
-          <Link
-            href="/penalties"
-            target="_blank"
-            className="flex items-center justify-center gap-1.5 py-2 px-2 rounded-xl bg-slate-50 text-slate-700 border border-slate-200 hover:bg-slate-100 transition text-[11px]"
-          >
-            <Lock className="w-3.5 h-3.5 text-slate-500" />
-            <span>الخصومات (خاص 🔒)</span>
-          </Link>
-          <Link
-            href="/announcement"
-            target="_blank"
-            className="flex items-center justify-center gap-1.5 py-2 px-2 rounded-xl bg-slate-50 text-slate-700 border border-slate-200 hover:bg-slate-100 transition text-[11px]"
-          >
-            <Megaphone className="w-3.5 h-3.5 text-emerald-600" />
-            <span>الإعلان والتوجيهات</span>
-          </Link>
-          <Link
-            href="/rewards"
-            target="_blank"
-            className="flex items-center justify-center gap-1.5 py-2 px-2 rounded-xl bg-amber-50 text-amber-900 border border-amber-300 hover:bg-amber-100 transition text-[11px]"
-          >
-            <Gift className="w-3.5 h-3.5 text-amber-600" />
-            <span>صفحة الجوائز 🎁</span>
-          </Link>
-        </div>
+            <Link
+              href="/"
+              target="_blank"
+              className="flex items-center justify-center gap-1.5 py-2 px-2 rounded-xl bg-slate-50 text-slate-700 border border-slate-200 hover:bg-slate-100 transition text-[11px]"
+            >
+              <Globe className="w-3.5 h-3.5 text-emerald-600" />
+              <span>الموقع الرئيسي</span>
+            </Link>
+            <Link
+              href="/assessment"
+              target="_blank"
+              className="flex items-center justify-center gap-1.5 py-2 px-2 rounded-xl bg-emerald-50 text-emerald-800 border border-emerald-200/70 hover:bg-emerald-100 transition text-[11px]"
+            >
+              <Scale className="w-3.5 h-3.5 text-emerald-600" />
+              <span>ميثاق التقويم ⚖️</span>
+            </Link>
+            <Link
+              href="/honor"
+              target="_blank"
+              className="flex items-center justify-center gap-1.5 py-2 px-2 rounded-xl bg-amber-50 text-amber-900 border border-amber-200/70 hover:bg-amber-100 transition text-[11px]"
+            >
+              <Trophy className="w-3.5 h-3.5 text-amber-600" />
+              <span>لوحة الشرف</span>
+            </Link>
+            <Link
+              href="/parents"
+              target="_blank"
+              className="flex items-center justify-center gap-1.5 py-2 px-2 rounded-xl bg-sky-50 text-sky-800 border border-sky-200/70 hover:bg-sky-100 transition text-[11px]"
+            >
+              <Users className="w-3.5 h-3.5 text-sky-600" />
+              <span>أولياء أود استقبالهم</span>
+            </Link>
+            <Link
+              href="/penalties"
+              target="_blank"
+              className="flex items-center justify-center gap-1.5 py-2 px-2 rounded-xl bg-slate-50 text-slate-700 border border-slate-200 hover:bg-slate-100 transition text-[11px]"
+            >
+              <Lock className="w-3.5 h-3.5 text-slate-500" />
+              <span>الخصومات (خاص 🔒)</span>
+            </Link>
+            <Link
+              href="/announcement"
+              target="_blank"
+              className="flex items-center justify-center gap-1.5 py-2 px-2 rounded-xl bg-slate-50 text-slate-700 border border-slate-200 hover:bg-slate-100 transition text-[11px]"
+            >
+              <Megaphone className="w-3.5 h-3.5 text-emerald-600" />
+              <span>الإعلان والتوجيهات</span>
+            </Link>
+            <Link
+              href="/rewards"
+              target="_blank"
+              className="flex items-center justify-center gap-1.5 py-2 px-2 rounded-xl bg-amber-50 text-amber-900 border border-amber-300 hover:bg-amber-100 transition text-[11px]"
+            >
+              <Gift className="w-3.5 h-3.5 text-amber-600" />
+              <span>صفحة الجوائز 🎁</span>
+            </Link>
+          </div>
+          </div>
+        </details>
 
         {/* بطاقة التقييم الميداني السريع المستقل (مخصصة للهاتف أثناء الحصة) */}
         <div className="pt-2 border-t border-slate-100">
@@ -1409,7 +1414,27 @@ function Dashboard({ onLogout }: { onLogout: () => void }) {
         </div>
 
         {/* شريط الإدارة المتطورة: إدارة الأفواج ورصد النقاط كإكسل وفضاء استعلام الأولياء */}
-        <div className="pt-2 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2">
+        <div className="pt-2 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
+          <Link
+            href="/admin/review"
+            className="p-3 rounded-2xl bg-gradient-to-r from-rose-50 to-pink-50 border border-rose-200 hover:border-rose-300 text-rose-950 flex items-center justify-between gap-2 transition group shadow-2xs active:scale-[0.99]"
+          >
+            <div className="flex items-center gap-2.5 min-w-0">
+              <span className="w-8 h-8 rounded-xl bg-rose-600 text-white flex items-center justify-center text-sm font-black shrink-0 shadow-xs">
+                📝
+              </span>
+              <div className="min-w-0">
+                <div className="text-xs font-black text-slate-900 group-hover:text-rose-700 transition truncate">
+                  ماذا تراجع للاختبار
+                </div>
+                <div className="text-[10px] text-slate-500 font-medium truncate">
+                  اختر دروساً وملفات وأرسل رسالة للتلاميذ
+                </div>
+              </div>
+            </div>
+            <ExternalLink className="w-4 h-4 text-rose-600 shrink-0" />
+          </Link>
+
           <Link
             href="/admin/rewards"
             className="p-3 rounded-2xl bg-gradient-to-r from-amber-50 via-yellow-50 to-orange-50 border-2 border-amber-300 hover:border-amber-400 text-amber-950 flex items-center justify-between gap-2 transition group shadow-2xs active:scale-[0.99]"
@@ -1537,7 +1562,7 @@ function Dashboard({ onLogout }: { onLogout: () => void }) {
       </div>
 
       {/* التبويب الرئيسي: إدارة الدروس أو تقييم الحصة أو الإعلانات أو الرسائل أو الاستدعاءات أو لوحة الشرف أو الخصومات */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-7 gap-1.5 bg-white p-1.5 rounded-2xl border border-slate-100 shadow-2xs">
+      <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-8 gap-1.5 bg-white p-1.5 rounded-2xl border border-slate-100 shadow-2xs">
         <button
           onClick={() => setMainTab("lessons")}
           className={`py-2 px-2 rounded-xl text-xs font-black transition flex items-center justify-center gap-1.5 ${
@@ -1548,6 +1573,18 @@ function Dashboard({ onLogout }: { onLogout: () => void }) {
         >
           <BookOpen className="w-3.5 h-3.5" />
           <span>الدروس</span>
+        </button>
+
+        <button
+          onClick={() => setMainTab("stats")}
+          className={`py-2 px-2 rounded-xl text-xs font-black transition flex items-center justify-center gap-1.5 ${
+            mainTab === "stats"
+              ? "bg-indigo-600 text-white shadow-sm"
+              : "text-slate-600 hover:bg-slate-50"
+          }`}
+        >
+          <FileBarChart className="w-3.5 h-3.5" />
+          <span>📊 الإحصائيات</span>
         </button>
 
         <button
@@ -1626,8 +1663,8 @@ function Dashboard({ onLogout }: { onLogout: () => void }) {
         </button>
       </div>
 
-      {/* ==================== 1. تبويب الدروس والكراريس ==================== */}
-      {mainTab === "lessons" ? (
+      {/* ==================== 0. تبويب الإحصائيات (منفصل عن إدارة الدروس) ==================== */}
+      {mainTab === "stats" && (
         <div className="space-y-4">
           {/* لوحة إحصائيات تفاعل التلاميذ والزوار مع الموقع (أعمدة بيانية متطورة ومراقبة دقيقة للأجهزة) */}
           <DailyStats />
@@ -1643,6 +1680,12 @@ function Dashboard({ onLogout }: { onLogout: () => void }) {
               />
             </div>
           </details>
+        </div>
+      )}
+
+      {/* ==================== 1. تبويب الدروس والكراريس ==================== */}
+      {mainTab === "lessons" ? (
+        <div className="space-y-4">
 
           {/* إرشاد وتوضيح حول رفع حلول الواجبات وصور السبورة */}
           <div className="bg-gradient-to-r from-blue-50 via-indigo-50 to-blue-50 border border-blue-200/90 rounded-2xl p-3.5 flex items-start gap-3 shadow-2xs">
