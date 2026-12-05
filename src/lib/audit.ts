@@ -16,6 +16,7 @@ const COLLECTIONS: Record<string, { label: string; name: (x: Record<string, unkn
   announcements: { label: "إعلان", name: (x) => str(x.title) },
   anonymousMessages: { label: "رسالة", name: (x) => str(x.subject || x.category) },
   rewardSubmissions: { label: "طلب جائزة", name: (x) => str(x.studentName) },
+  examReviews: { label: "قائمة مراجعة", name: (x) => str(x.title) },
   inspectionSessions: { label: "زيارة تفتيش", name: (x) => str(x.title || x.date) },
 };
 

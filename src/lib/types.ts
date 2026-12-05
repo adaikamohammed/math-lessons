@@ -378,6 +378,7 @@ export type LessonsData = {
   anonymousMessages?: AnonymousMessage[];
   siteAnalytics?: SiteAnalyticsData;
   rewardSubmissions?: RewardProofSubmission[];
+  examReviews?: ExamReview[];
 };
 
 export type RewardChallengeTierId =
@@ -513,3 +514,17 @@ export const RECEPTION_INFO = {
   location: "متوسطة المجاهد باهي علي",
   motto: "أود استقبالكم الآن لمتابعة مستوى أبنائكم ومعالجة النقائص، وليس بعد الإعلان عن نتائج الفصل الأول!",
 } as const;
+
+/** «ماذا تراجع للاختبار»: قائمة دروس/ملفات يختارها الأستاذ مع رسالة، تظهر للتلاميذ في صفحة /review */
+export type ExamReviewItem = { lessonId: string; note?: string };
+export type ExamReview = {
+  id: string;
+  title: string;
+  message?: string;
+  level?: 1 | 2 | null; // المستوى المعني (اختياري: فارغ = الجميع)
+  examDate?: string; // نص حر أو تاريخ ISO (اختياري)
+  items: ExamReviewItem[];
+  active: boolean;
+  createdAt: string;
+  updatedAt: string;
+};
