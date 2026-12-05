@@ -35,6 +35,7 @@ import {
 import * as XLSX from "xlsx";
 import GradesStatsDashboard from "@/components/grades/GradesStatsDashboard";
 import OfficialMinistryPdfModal from "@/components/grades/OfficialMinistryPdfModal";
+import { suggestContinuous } from "@/lib/gradeInsights";
 
 const CLASSES = ["1م1", "1م2", "1م3", "2م3"] as const;
 
@@ -546,6 +547,35 @@ export default function AdminGradesExcelPage() {
   const [search, setSearch] = useState("");
   const [viewMode, setViewMode] = useState<"cards" | "table">("cards");
   const [isSearchDropdownOpen, setIsSearchDropdownOpen] = useState(false);
+
+  // اعتماد اقتراح التقويم مباشرة من الجدول (القرار للأستاذ دائماً)
+  const approveContinuous = async (row: StudentGradeRow, suggested: number, belowTen: boolean) => {
+    if (isDirty) {
+      window.alert("انتظر اكتمال حفظ تعديلاتك الحالية ثم أعد المحاولة.");
+      return;
+    }
+    const input = window.prompt(
+      `${row.studentName}
+التقويم الحالي: ${row.continuousScore}
+المقترح: ${suggested}${belowTen ? " (تحت 10: يمكنك رفعه إلى 10 أو أي قيمة)" : ""}
+
+اكتب القيمة المعتمدة:`,
+      String(suggested),
+    );
+    if (input === null) return;
+    const value = Number(input.replace(/[,،]/g, "."));
+    if (!Number.isFinite(value) || value < 0 || value > 20) {
+      window.alert("قيمة غير صالحة (0 إلى 20).");
+      return;
+    }
+    const res = await fetch("/api/admin/grades/adjust", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ trimester, items: [{ studentId: row.studentId, studentName: row.studentName, className: row.className, value, suggested }] }),
+    });
+    if (!res.ok) window.alert("تعذّر اعتماد التقويم");
+    fetchGrades();
+  };
 
   // مراجع عناصر الإدخال لدعم التنقل بالكيبورد مثل إكسل
   const inputRefs = useRef<Record<string, HTMLInputElement | null>>({});
@@ -1946,6 +1976,20 @@ export default function AdminGradesExcelPage() {
                           return (
                             <td key={colKey} className="py-1.5 px-2 border-l border-emerald-300 bg-emerald-100/70 text-emerald-950 font-black text-xs font-mono">
                               {s.continuousScore !== "" ? s.continuousScore : <span className="text-slate-300">-</span>}
+                              {(() => {
+                                const sg = suggestContinuous(s as any);
+                                if (sg.suggested === null || (s.continuousAdjusted !== undefined && s.continuousAdjusted !== "")) return null;
+                                return (
+                                  <button
+                                    type="button"
+                                    onClick={() => approveContinuous(s, sg.suggested as number, sg.belowTen)}
+                                    title={`${sg.reasonText} — اضغط للاعتماد أو التعديل`}
+                                    className={`block mx-auto mt-0.5 px-1.5 py-0.5 rounded-md border text-[10px] font-black leading-none ${sg.belowTen ? "bg-red-50 border-red-300 text-red-700" : "bg-amber-50 border-amber-300 text-amber-800"}`}
+                                  >
+                                    ↑ {sg.suggested}
+                                  </button>
+                                );
+                              })()}
                               {s.continuousAdjusted !== undefined && s.continuousAdjusted !== "" && <span className="mr-1 text-[9px] text-emerald-700" title="تقويم معتمد بقرار الأستاذ">✎</span>}
                             </td>
                           );
