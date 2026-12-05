@@ -1383,36 +1383,6 @@ function Dashboard({ onLogout }: { onLogout: () => void }) {
           </div>
         </details>
 
-        {/* بطاقة التقييم الميداني السريع المستقل (مخصصة للهاتف أثناء الحصة) */}
-        <div className="pt-2 border-t border-slate-100">
-          <div className="bg-gradient-to-r from-emerald-600 via-teal-600 to-emerald-700 p-3 rounded-2xl text-white shadow-sm flex items-center justify-between gap-3 flex-wrap">
-            <div className="flex items-center gap-2.5">
-              <span className="w-9 h-9 rounded-xl bg-white/20 flex items-center justify-center text-lg font-black shrink-0">
-                ⚡
-              </span>
-              <div>
-                <div className="text-xs font-black flex items-center gap-1.5">
-                  <span>دفتر التقييم الميداني السريع (صفحة مستقلة للهاتف)</span>
-                  <span className="bg-amber-400 text-slate-900 px-1.5 py-0.2 rounded text-[10px] font-black">
-                    جديد 🚀
-                  </span>
-                </div>
-                <p className="text-[11px] text-emerald-100 font-medium">
-                  تفقد الكراريس والواجبات الدورية (8 دروس + 8 واجبات + سلوك + نشاط) مع حساب المعدل التلقائي
-                </p>
-              </div>
-            </div>
-
-            <Link
-              href="/eval"
-              className="py-1.5 px-3.5 rounded-xl bg-white text-emerald-800 hover:bg-emerald-50 text-xs font-black shrink-0 flex items-center gap-1.5 shadow-sm transition active:scale-95"
-            >
-              <span>فتح دفتر التقييم السريع</span>
-              <ExternalLink className="w-3.5 h-3.5" />
-            </Link>
-          </div>
-        </div>
-
         {/* شريط الإدارة المتطورة: إدارة الأفواج ورصد النقاط كإكسل وفضاء استعلام الأولياء */}
         <div className="pt-2 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
           <Link
@@ -3303,13 +3273,6 @@ function Dashboard({ onLogout }: { onLogout: () => void }) {
               </div>
             </div>
 
-            <Link
-              href="/eval"
-              className="py-2 px-4 rounded-xl bg-white text-emerald-800 hover:bg-emerald-50 text-xs font-black shrink-0 flex items-center gap-1.5 shadow-sm transition active:scale-95"
-            >
-              <span>فتح الدفتر المستقل (/eval)</span>
-              <ExternalLink className="w-4 h-4" />
-            </Link>
           </div>
 
           {/* مقدمة وأدوات التحكم بالحصة */}

@@ -2,9 +2,11 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { Lock, Sparkles, ExternalLink, X, ClipboardCheck, Settings, CheckCircle2 } from "lucide-react";
 
 export function TeacherAccess() {
+  const router = useRouter();
   const [isOpen, setIsOpen] = useState(false);
   const [inputCode, setInputCode] = useState("");
   const [isAuthenticated, setIsAuthenticated] = useState(false);
@@ -22,8 +24,10 @@ export function TeacherAccess() {
       });
       const data = await res.json();
       if (res.ok && data.success) {
-        setIsAuthenticated(true);
-        setIsOpen(true);
+        // بعد إدخال الرمز الصحيح: مباشرة إلى لوحة التحكم
+        setIsOpen(false);
+        setInputCode("");
+        router.push("/admin");
       } else {
         setErrorMsg(data.error || "الرمز غير صحيح");
       }
@@ -103,29 +107,6 @@ export function TeacherAccess() {
                   <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
                   <span>تم تسجيل الدخول بنجاح! اختر وجهتك:</span>
                 </div>
-
-                {/* خيار 1: دفتر التقييم الميداني السريع للهاتف */}
-                <Link
-                  href="/eval"
-                  onClick={() => setIsOpen(false)}
-                  className="flex items-center gap-3 p-3 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-700 text-white hover:opacity-95 transition shadow-sm group"
-                >
-                  <div className="w-10 h-10 rounded-xl bg-white/20 flex items-center justify-center text-lg font-black shrink-0">
-                    ⚡
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <div className="text-xs font-black flex items-center gap-1.5">
-                      <span>دفتر التقييم الميداني السريع</span>
-                      <span className="bg-amber-400 text-slate-900 px-1.5 py-0.2 rounded text-[9px] font-black">
-                        للهاتف 📱
-                      </span>
-                    </div>
-                    <p className="text-[10px] text-emerald-100 mt-0.5 line-clamp-1">
-                      تفقد الكراريس والواجبات والمعدلات التلقائية
-                    </p>
-                  </div>
-                  <ExternalLink className="w-4 h-4 text-emerald-200 group-hover:text-white transition" />
-                </Link>
 
                 {/* خيار 2: لوحة التحكم الكاملة */}
                 <Link

@@ -23,6 +23,8 @@ import { Loading, Empty } from "@/components/ui";
 import { trackAnalyticsEvent } from "@/lib/analyticsClient";
 import { markLessonSeen } from "@/lib/progress";
 import { LessonQuiz } from "@/components/LessonQuiz";
+import { PdfThumb } from "@/components/PdfThumb";
+import { directDownloadUrl } from "@/lib/pdfLinks";
 import { LessonShareRate } from "@/components/LessonShareRate";
 
 type Neighbor = { id: string; title: string; number: number };
@@ -379,24 +381,29 @@ export function LessonView({
                         </div>
                       </div>
 
-                      {/* أزرار الفتح والتحميل المباشرة */}
+                      {/* معاينة الصفحة الأولى على الهاتف قبل أي ضغط */}
+                      <div className="sm:hidden">
+                        <PdfThumb url={img.url} title={img.name} />
+                      </div>
+
+                      {/* التحميل المباشر أولاً، والفتح في صفحة كاملة خياراً ثانياً */}
                       <div className="flex flex-col sm:flex-row gap-2 pt-1">
+                        <a
+                          href={directDownloadUrl(img.downloadUrl || img.url, img.name)}
+                          download={img.name || `مستند-${lesson?.number ?? ""}.pdf`}
+                          className="flex-1 py-3 px-4 rounded-xl bg-red-600 hover:bg-red-700 active:scale-95 text-white text-xs font-black transition flex items-center justify-center gap-2 shadow-sm"
+                        >
+                          <Download className="w-4 h-4" />
+                          <span>تحميل الملف على جهازك</span>
+                        </a>
                         <a
                           href={img.url}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="flex-1 py-3 px-4 rounded-xl bg-red-600 hover:bg-red-700 active:scale-95 text-white text-xs font-black transition flex items-center justify-center gap-2 shadow-sm"
-                        >
-                          <FileText className="w-4 h-4" />
-                          <span>فتح وقراءة مستند PDF في صفحة كاملة</span>
-                        </a>
-                        <a
-                          href={img.downloadUrl || img.url}
-                          download={img.name || `مستند-${lesson?.number ?? ""}.pdf`}
                           className="py-3 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 active:scale-95 text-slate-800 text-xs font-bold transition flex items-center justify-center gap-1.5"
                         >
-                          <Download className="w-4 h-4 text-slate-600" />
-                          <span>تحميل الملف</span>
+                          <FileText className="w-4 h-4 text-slate-600" />
+                          <span>فتح في صفحة كاملة</span>
                         </a>
                       </div>
 
