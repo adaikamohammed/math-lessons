@@ -1,0 +1,65 @@
+import { describe, expect, it } from "vitest";
+import { dayKey, algiersHour, normalizePath, recordDayEvent, summarizeDay } from "../src/lib/dayStats";
+import type { SiteAnalyticsData } from "../src/lib/types";
+
+const mk = (): SiteAnalyticsData => ({ totalVisits: 0 });
+const at = (iso: string) => new Date(iso);
+
+describe("dayStats", () => {
+  it("اليوم بتوقيت الجزائر (UTC+1) لا UTC", () => {
+    expect(dayKey(at("2026-12-05T23:30:00Z"))).toBe("2026-12-06");
+    expect(algiersHour(at("2026-12-05T23:30:00Z"))).toBe(0);
+    expect(dayKey(at("2026-12-05T10:00:00Z"))).toBe("2026-12-05");
+  });
+
+  it("تطبيع المسارات", () => {
+    expect(normalizePath("/year/1/?x=1#a")).toBe("/year/1");
+    expect(normalizePath("/admin/stats")).toBeNull();
+    expect(normalizePath("https://evil")).toBeNull();
+    expect(normalizePath("/a b<script>")).toBe("/other");
+    expect(normalizePath("/")).toBe("/");
+  });
+
+  it("الأجهزة الفريدة منفصلة لكل يوم (لا تراكم)", () => {
+    const a = mk();
+    const base = { deviceType: "mobile" as const, type: "visit" as const };
+    recordDayEvent(a, { ...base, visitorId: "d1", now: at("2026-12-05T10:00:00Z") });
+    recordDayEvent(a, { ...base, visitorId: "d2", now: at("2026-12-05T11:00:00Z") });
+    recordDayEvent(a, { ...base, visitorId: "d1", now: at("2026-12-06T10:00:00Z") });
+    expect(summarizeDay(a.daysV2!["2026-12-05"]).uniqueDevices).toBe(2);
+    expect(summarizeDay(a.daysV2!["2026-12-06"]).uniqueDevices).toBe(1);
+    expect(a.daysV2Since).toBe("2026-12-05");
+  });
+
+  it("الصفحات والتنقل وأجهزة فريدة لكل صفحة", () => {
+    const a = mk();
+    const e = { deviceType: "mobile" as const, type: "page_view" as const, now: at("2026-12-05T10:00:00Z") };
+    recordDayEvent(a, { ...e, visitorId: "d1", path: "/year/1", from: "/" });
+    recordDayEvent(a, { ...e, visitorId: "d1", path: "/year/1", from: "/lesson/x" });
+    recordDayEvent(a, { ...e, visitorId: "d2", path: "/year/1", from: "/" });
+    const d = a.daysV2!["2026-12-05"];
+    expect(d.pages["/year/1"]).toEqual({ views: 3, devices: 2 });
+    expect(d.flow["/→/year/1"]).toBe(2);
+    expect(d.pageViews).toBe(3);
+  });
+
+  it("لا تُسجَّل صفحات الإدارة، وجديد/عائد", () => {
+    const a = mk();
+    const e = { deviceType: "desktop" as const, type: "page_view" as const, now: at("2026-12-05T10:00:00Z") };
+    recordDayEvent(a, { ...e, visitorId: "d1", path: "/admin", isNewVisitor: true });
+    recordDayEvent(a, { ...e, visitorId: "d2", path: "/" });
+    const d = a.daysV2!["2026-12-05"];
+    expect(d.pageViews).toBe(1);
+    const s = summarizeDay(d);
+    expect(s.newDevices).toBe(1);
+    expect(s.returningDevices).toBe(1);
+  });
+
+  it("يُقصّ ما هو أقدم من سنة", () => {
+    const a = mk();
+    const e = { deviceType: "mobile" as const, type: "visit" as const, visitorId: "d" };
+    recordDayEvent(a, { ...e, now: at("2025-01-01T10:00:00Z") });
+    recordDayEvent(a, { ...e, now: at("2026-12-05T10:00:00Z") });
+    expect(Object.keys(a.daysV2!)).toEqual(["2026-12-05"]);
+  });
+});

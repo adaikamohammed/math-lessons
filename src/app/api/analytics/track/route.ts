@@ -6,6 +6,7 @@ import type {
   VisitorDeviceType,
 } from "@/lib/types";
 import { LEGACY_FEATURE_BASELINE, realFeatureMetric } from "@/lib/types";
+import { recordDayEvent } from "@/lib/dayStats";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -32,7 +33,8 @@ export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
     const {
-      type, // "visit" | "lesson_view" | "feature_view"
+      type, // "visit" | "lesson_view" | "feature_view" | "page_view"
+      from,
       path = "/",
       featureKey,
       visitorId,
@@ -50,12 +52,33 @@ export async function POST(req: NextRequest) {
       level,
     } = body;
 
-    if (!type || (type !== "visit" && type !== "lesson_view" && type !== "feature_view")) {
+    if (!type || (type !== "visit" && type !== "lesson_view" && type !== "feature_view" && type !== "page_view")) {
       return NextResponse.json({ error: "نوع الطلب غير صالح" }, { status: 400 });
     }
 
     const data = await getLessonsData();
     data.siteAnalytics = data.siteAnalytics || { totalVisits: 0 };
+
+    // تنقّل الصفحات: يُسجَّل في السجل اليومي الدقيق فقط دون مساس بالعدادات القديمة
+    if (type === "page_view") {
+      if (typeof visitorId !== "string" || !visitorId || visitorId.length > 64) {
+        return NextResponse.json({ error: "معرّف الجهاز مطلوب" }, { status: 400 });
+      }
+      recordDayEvent(data.siteAnalytics, {
+        type,
+        visitorId,
+        path,
+        from,
+        isNewVisitor: Boolean(isNewVisitor),
+        deviceType: deviceType === "mobile" || deviceType === "tablet" ? deviceType : "desktop",
+        os: typeof os === "string" ? os.slice(0, 30) : undefined,
+        browser: typeof browser === "string" ? browser.slice(0, 30) : undefined,
+        now: new Date(),
+      });
+      await saveLessonsData(data);
+      return NextResponse.json({ success: true });
+    }
+
     data.siteAnalytics.hourly = data.siteAnalytics.hourly || {};
     data.siteAnalytics.daily = data.siteAnalytics.daily || {};
     data.siteAnalytics.knownDevices = data.siteAnalytics.knownDevices || {};
@@ -284,6 +307,16 @@ export async function POST(req: NextRequest) {
     for (const k of Object.keys(data.siteAnalytics.hourly)) {
       if (k < cutoffStr) delete data.siteAnalytics.hourly[k];
     }
+
+    recordDayEvent(data.siteAnalytics, {
+      type,
+      visitorId: effectiveVisitorId,
+      isNewVisitor: Boolean(isNewVisitor),
+      deviceType: safeDeviceType,
+      os,
+      browser,
+      now,
+    });
 
     await saveLessonsData(data);
 

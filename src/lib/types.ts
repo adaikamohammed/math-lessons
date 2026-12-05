@@ -291,7 +291,22 @@ export type FeatureMetric = {
   viewedDevices?: string[]; // معرفات الأجهزة لمنع التكرار
 };
 
+// سجل يوم مستقل (بتوقيت الجزائر) — لا تراكم بين الأيام
+export type DayStatsV2 = {
+  date: string;
+  sessions: number; // عدد الجلسات (زيارات)
+  pageViews: number;
+  devices: Record<string, { v: number; t: VisitorDeviceType; n: 0 | 1; p: Record<string, 1> }>; // v زيارات، n جديد؟، p صفحات زارها
+  pages: Record<string, { views: number; devices: number }>;
+  hours: Record<string, number>; // ساعة → أجهزة فريدة ظهرت أول مرة فيها
+  flow: Record<string, number>; // "من→إلى"
+  os: Record<string, number>;
+  browsers: Record<string, number>;
+};
+
 export type SiteAnalyticsData = {
+  daysV2?: Record<string, DayStatsV2>; // key: YYYY-MM-DD (توقيت الجزائر)
+  daysV2Since?: string; // بداية القياس الدقيق
   totalVisits: number;
   lastVisit?: string;
   todayVisits?: number;

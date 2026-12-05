@@ -5,6 +5,7 @@ import { ServiceWorkerRegister } from "@/components/ServiceWorkerRegister";
 import { TeacherAccess } from "@/components/TeacherAccess";
 import PWAInstallBanner from "@/components/PWAInstallBanner";
 import VisitorTracker from "@/components/VisitorTracker";
+import RouteTracker from "@/components/RouteTracker";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { RouteScope } from "@/components/RouteScope";
 import { SITE_NAME, SITE_URL } from "@/lib/seo";
@@ -66,6 +67,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       </head>
       <body>
         <VisitorTracker />
+        <RouteTracker />
         <ServiceWorkerRegister />
         <RouteScope />
         <PWAInstallBanner />
