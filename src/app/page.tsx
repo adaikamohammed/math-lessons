@@ -21,7 +21,6 @@ import {
 import { getLessonsData } from "@/lib/storage";
 import { getFeatureMetrics } from "@/lib/types";
 import HomeAnnouncements from "@/components/HomeAnnouncements";
-import PublicStatsToggle from "@/components/PublicStatsToggle";
 import FeatureViewBadge from "@/components/FeatureViewBadge";
 import { HomeLessonShortcuts } from "@/components/HomeLessonShortcuts";
 
@@ -98,17 +97,8 @@ export default async function Home() {
         </p>
       </div>
 
-      {/* 2. شريط الإحصائيات المدمج القابل للتوسيع (يأخذ مساحة صغيرة افتراضياً ويفتح عند الضغط) */}
-      <PublicStatsToggle
-        totalViews={totalLessonViews}
-        uniqueDevices={uniqueDevices}
-        totalVisits={totalVisits}
-        totalLessons={totalLessons}
-        todayVisits={todayVisits}
-      />
-
       {/* 3. شريط الإعلانات والتنبيهات المباشرة (إن وُجدت) */}
-      <HomeAnnouncements announcements={announcements} />
+      {announcements.length > 0 && <HomeAnnouncements announcements={announcements} />}
 
       <HomeLessonShortcuts lessons={shortcutLessons} />
 
@@ -177,7 +167,7 @@ export default async function Home() {
         <div className="flex items-center justify-between px-1">
           <span className="text-xs font-black text-slate-800 flex items-center gap-1.5">
             <GraduationCap className="w-4 h-4 text-emerald-600" />
-            <span>خدمات المتابعة والنتائج والجوائز (للتلاميذ والأولياء):</span>
+            <span>المراجعة والنقاط:</span>
           </span>
           <span className="text-[10px] text-slate-400 font-bold hidden sm:inline">
             استعلام • محاكاة • تحفيز
@@ -216,6 +206,19 @@ export default async function Home() {
                 <ChevronLeft className="w-4 h-4" />
               </span>
             </div>
+          </Link>
+
+          {/* ماذا تراجع للاختبار */}
+          <Link
+            href="/review"
+            className="flex items-center gap-3 bg-white rounded-2xl p-3.5 border border-slate-200 shadow-2xs hover:border-emerald-300 active:scale-[0.98] transition group"
+          >
+            <div className="w-10 h-10 rounded-xl bg-rose-50 text-rose-700 flex items-center justify-center shrink-0 text-lg">📝</div>
+            <div className="flex-1 min-w-0">
+              <span className="font-black text-xs text-slate-900">ماذا تراجع للاختبار؟</span>
+              <p className="text-[11px] text-slate-500 mt-0.5 line-clamp-1">الدروس والملفات التي حدّدها الأستاذ قبل كل اختبار</p>
+            </div>
+            <ChevronLeft className="w-4 h-4 text-slate-300 group-hover:text-slate-600 transition shrink-0" />
           </Link>
 
           {/* محاكي معدل مادة الرياضيات (مبسط بدون قوانين) */}
@@ -286,12 +289,12 @@ export default async function Home() {
         </div>
       </div>
 
-      {/* 6. [فضاءات التميز والتواصل المدرسي]: أولياء أود استقبالهم + لوحة الشرف + صندوق الصراحة */}
+      {/* 6. [للأولياء والتواصل]: أولياء أود استقبالهم + لوحة الشرف + صندوق الصراحة */}
       <div className="space-y-2 pt-2">
         <div className="flex items-center justify-between px-1">
           <span className="text-xs font-black text-slate-800 flex items-center gap-1.5">
             <Users className="w-4 h-4 text-sky-600" />
-            <span>فضاءات التواصل والتميز المدرسي:</span>
+            <span>الأولياء والتواصل والتميّز:</span>
           </span>
           <span className="text-[10px] text-slate-400 font-bold hidden sm:inline">
             تشاور • تكريم • سرية تامة
@@ -387,24 +390,11 @@ export default async function Home() {
         <div className="flex items-center justify-between px-1">
           <span className="text-xs font-black text-slate-700 flex items-center gap-1.5">
             <Scale className="w-3.5 h-3.5 text-teal-600" />
-            <span>التوجيهات التربوية وتنظيم العمل:</span>
+            <span>الدليل والإعلانات وشبكة تعلّم:</span>
           </span>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-          {/* ماذا تراجع للاختبار */}
-          <Link
-            href="/review"
-            className="flex items-center gap-3 bg-white rounded-2xl p-3.5 border border-slate-200 shadow-2xs hover:border-emerald-300 active:scale-[0.98] transition group"
-          >
-            <div className="w-10 h-10 rounded-xl bg-rose-50 text-rose-700 flex items-center justify-center shrink-0 text-lg">📝</div>
-            <div className="flex-1 min-w-0">
-              <span className="font-black text-xs text-slate-900">ماذا تراجع للاختبار؟</span>
-              <p className="text-[11px] text-slate-500 mt-0.5 line-clamp-1">الدروس والملفات التي حدّدها الأستاذ قبل كل اختبار</p>
-            </div>
-            <ChevronLeft className="w-4 h-4 text-slate-300 group-hover:text-slate-600 transition shrink-0" />
-          </Link>
-
           {/* شبكة تعلّم بلس */}
           <Link
             href="/platforms"
