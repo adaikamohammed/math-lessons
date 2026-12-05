@@ -67,6 +67,7 @@ import {
   type AnonymousMessage,
 } from "@/lib/types";
 import AnalyticsDashboard from "@/components/admin/AnalyticsDashboard";
+import DailyStats from "@/components/admin/DailyStats";
 import FormattedAnnouncementContent from "@/components/FormattedAnnouncementContent";
 import { LessonCard, EditLessonModal, DeleteLessonModal } from "@/components/admin/LessonCard";
 import { inputCss } from "@/components/admin/inputCss";
@@ -1609,11 +1610,19 @@ function Dashboard({ onLogout }: { onLogout: () => void }) {
       {mainTab === "lessons" ? (
         <div className="space-y-4">
           {/* لوحة إحصائيات تفاعل التلاميذ والزوار مع الموقع (أعمدة بيانية متطورة ومراقبة دقيقة للأجهزة) */}
-          <AnalyticsDashboard
-            data={analyticsData}
-            loading={loadingAnalytics}
-            onRefresh={loadAnalytics}
-          />
+          <DailyStats />
+          <details className="group">
+            <summary className="cursor-pointer text-xs font-black text-slate-600 bg-white border border-slate-200 rounded-2xl px-4 py-3 shadow-sm">
+              السجل القديم (إحصائيات تراكمية)
+            </summary>
+            <div className="mt-3">
+              <AnalyticsDashboard
+                data={analyticsData}
+                loading={loadingAnalytics}
+                onRefresh={loadAnalytics}
+              />
+            </div>
+          </details>
 
           {/* إرشاد وتوضيح حول رفع حلول الواجبات وصور السبورة */}
           <div className="bg-gradient-to-r from-blue-50 via-indigo-50 to-blue-50 border border-blue-200/90 rounded-2xl p-3.5 flex items-start gap-3 shadow-2xs">

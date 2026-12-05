@@ -63,3 +63,23 @@ describe("dayStats", () => {
     expect(Object.keys(a.daysV2!)).toEqual(["2026-12-05"]);
   });
 });
+
+import { buildDaysReport } from "../src/lib/dayStats";
+
+describe("buildDaysReport", () => {
+  it("يبني أياماً متتالية وتفصيل اليوم المختار بلا تراكم", () => {
+    const a = mk();
+    const e = { deviceType: "mobile" as const, type: "page_view" as const };
+    recordDayEvent(a, { ...e, visitorId: "d1", path: "/year/1", from: "/", now: at("2026-12-04T10:00:00Z") });
+    recordDayEvent(a, { ...e, visitorId: "d1", path: "/", now: at("2026-12-05T10:00:00Z") });
+    recordDayEvent(a, { ...e, visitorId: "d2", path: "/", now: at("2026-12-05T11:00:00Z") });
+    const r = buildDaysReport(a, at("2026-12-05T12:00:00Z"), 3);
+    expect(r.days.map((d) => d.date)).toEqual(["2026-12-03", "2026-12-04", "2026-12-05"]);
+    expect(r.days.map((d) => d.uniqueDevices)).toEqual([0, 1, 2]);
+    expect(r.selected.date).toBe("2026-12-05");
+    expect(r.selected.pages[0]).toEqual({ path: "/", views: 2, devices: 2 });
+    expect(r.selected.hours).toHaveLength(24);
+    const r2 = buildDaysReport(a, at("2026-12-05T12:00:00Z"), 3, "2026-12-04");
+    expect(r2.selected.flows[0]).toEqual({ from: "/", to: "/year/1", count: 1 });
+  });
+});

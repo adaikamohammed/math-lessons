@@ -105,3 +105,47 @@ export function summarizeDay(day: DayStatsV2 | undefined) {
   for (const [h, c] of Object.entries(day.hours)) if (c > max) { max = c; peakHour = Number(h); }
   return { uniqueDevices: devs.length, newDevices, returningDevices: devs.length - newDevices, sessions: day.sessions, pageViews: day.pageViews, peakHour };
 }
+
+export type DaysReport = {
+  since: string | null;
+  days: { date: string; uniqueDevices: number; newDevices: number; returningDevices: number; sessions: number; pageViews: number }[];
+  selected: {
+    date: string;
+    summary: ReturnType<typeof summarizeDay>;
+    hours: number[]; // 24 قيمة
+    pages: { path: string; views: number; devices: number }[];
+    flows: { from: string; to: string; count: number }[];
+    deviceTypes: { mobile: number; desktop: number; tablet: number };
+    os: Record<string, number>;
+    browsers: Record<string, number>;
+  };
+};
+
+/** يبني تقرير آخر n يوماً (الأقدم أولاً) مع تفصيل اليوم المختار. */
+export function buildDaysReport(analytics: SiteAnalyticsData | null | undefined, now: Date, n: number, selectedDate?: string): DaysReport {
+  const days = analytics?.daysV2 || {};
+  const count = Math.max(1, Math.min(n, DAYS_KEPT));
+  const list: DaysReport["days"] = [];
+  for (let i = count - 1; i >= 0; i--) {
+    const date = dayKey(new Date(now.getTime() - i * 86400000));
+    const s = summarizeDay(days[date]);
+    list.push({ date, uniqueDevices: s.uniqueDevices, newDevices: s.newDevices, returningDevices: s.returningDevices, sessions: s.sessions, pageViews: s.pageViews });
+  }
+  const sel = selectedDate && /^\d{4}-\d{2}-\d{2}$/.test(selectedDate) ? selectedDate : list[list.length - 1].date;
+  const day = days[sel];
+  const hours = Array.from({ length: 24 }, (_, h) => day?.hours[String(h)] || 0);
+  const pages = Object.entries(day?.pages || {})
+    .map(([path, p]) => ({ path, views: p.views, devices: p.devices }))
+    .sort((a, b) => b.devices - a.devices || b.views - a.views);
+  const flows = Object.entries(day?.flow || {})
+    .map(([k, c]) => { const [from, to] = k.split("→"); return { from, to, count: c }; })
+    .sort((a, b) => b.count - a.count)
+    .slice(0, 12);
+  const deviceTypes = { mobile: 0, desktop: 0, tablet: 0 };
+  for (const d of Object.values(day?.devices || {})) deviceTypes[d.t] = (deviceTypes[d.t] || 0) + 1;
+  return {
+    since: analytics?.daysV2Since || null,
+    days: list,
+    selected: { date: sel, summary: summarizeDay(day), hours, pages, flows, deviceTypes, os: day?.os || {}, browsers: day?.browsers || {} },
+  };
+}
