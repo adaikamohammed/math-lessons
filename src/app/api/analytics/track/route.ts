@@ -93,6 +93,10 @@ export async function POST(req: NextRequest) {
       }
       data.siteAnalytics.featureBaselineRemoved = true;
     }
+    // إصلاح عدّادات سالبة نتجت عن دمج حفظين متزامنين مع التنظيف أعلاه
+    for (const stat of Object.values(data.siteAnalytics.featureStats)) {
+      if ((stat.views || 0) < 0) stat.views = 0;
+    }
 
     const now = new Date();
     const isoTime = now.toISOString();
