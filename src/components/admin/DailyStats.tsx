@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { BarChart3, RefreshCw, Smartphone, Laptop, Tablet, ArrowLeft } from "lucide-react";
 import type { DaysReport } from "@/lib/dayStats";
+import { CalendarHeatmap, WeekHourHeatmap } from "./Heatmaps";
 
 type Resp = DaysReport & { labels: Record<string, string> };
 
@@ -31,7 +32,7 @@ export default function DailyStats() {
     setLoading(true);
     setError("");
     try {
-      const q = new URLSearchParams({ days: String(range) });
+      const q = new URLSearchParams({ days: "365" });
       if (date) q.set("date", date);
       const r = await fetch(`/api/admin/stats/days?${q}`, { cache: "no-store" });
       if (!r.ok) throw new Error("تعذّر تحميل الإحصائيات");
@@ -41,13 +42,14 @@ export default function DailyStats() {
     } finally {
       setLoading(false);
     }
-  }, [range, date]);
+  }, [date]);
 
   useEffect(() => {
     load();
   }, [load]);
 
-  const maxDay = useMemo(() => Math.max(1, ...(data?.days.map((d) => d.uniqueDevices) || [1])), [data]);
+  const bars = useMemo(() => (data ? data.days.slice(-range) : []), [data, range]);
+  const maxDay = useMemo(() => Math.max(1, ...bars.map((d) => d.uniqueDevices)), [bars]);
   const sel = data?.selected;
   const idx = data ? data.days.findIndex((d) => d.date === sel?.date) : -1;
   const prev = idx > 0 && data ? data.days[idx - 1] : null;
@@ -111,7 +113,7 @@ export default function DailyStats() {
               </div>
             </div>
             <div className="flex items-end gap-1 h-44 border-b border-slate-200 pt-4" dir="ltr">
-              {data.days.map((d) => {
+              {bars.map((d) => {
                 const p = dayParts(d.date);
                 const active = d.date === sel?.date;
                 const h = (d.uniqueDevices / maxDay) * 100;
@@ -134,9 +136,9 @@ export default function DailyStats() {
               })}
             </div>
             <div className="flex gap-1 mt-1" dir="ltr">
-              {data.days.map((d, i) => {
+              {bars.map((d, i) => {
                 const p = dayParts(d.date);
-                const show = data.days.length <= 14 || i % Math.ceil(data.days.length / 14) === 0;
+                const show = bars.length <= 14 || i % Math.ceil(bars.length / 14) === 0;
                 return (
                   <div key={d.date} className="flex-1 min-w-0 text-center text-[9px] font-bold text-slate-500 leading-tight">
                     {show ? p.short : ""}
@@ -144,6 +146,11 @@ export default function DailyStats() {
                 );
               })}
             </div>
+          </div>
+
+          <div className="grid gap-4">
+            <CalendarHeatmap days={data.days} selected={sel?.date} onSelect={setDate} />
+            <WeekHourHeatmap days={bars} />
           </div>
 
           {/* اليوم المختار */}

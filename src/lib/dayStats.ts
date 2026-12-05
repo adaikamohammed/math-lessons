@@ -108,7 +108,7 @@ export function summarizeDay(day: DayStatsV2 | undefined) {
 
 export type DaysReport = {
   since: string | null;
-  days: { date: string; uniqueDevices: number; newDevices: number; returningDevices: number; sessions: number; pageViews: number }[];
+  days: { date: string; uniqueDevices: number; newDevices: number; returningDevices: number; sessions: number; pageViews: number; hours: number[] }[];
   selected: {
     date: string;
     summary: ReturnType<typeof summarizeDay>;
@@ -129,7 +129,7 @@ export function buildDaysReport(analytics: SiteAnalyticsData | null | undefined,
   for (let i = count - 1; i >= 0; i--) {
     const date = dayKey(new Date(now.getTime() - i * 86400000));
     const s = summarizeDay(days[date]);
-    list.push({ date, uniqueDevices: s.uniqueDevices, newDevices: s.newDevices, returningDevices: s.returningDevices, sessions: s.sessions, pageViews: s.pageViews });
+    list.push({ date, uniqueDevices: s.uniqueDevices, newDevices: s.newDevices, returningDevices: s.returningDevices, sessions: s.sessions, pageViews: s.pageViews, hours: Array.from({ length: 24 }, (_, h) => days[date]?.hours[String(h)] || 0) });
   }
   const sel = selectedDate && /^\d{4}-\d{2}-\d{2}$/.test(selectedDate) ? selectedDate : list[list.length - 1].date;
   const day = days[sel];
