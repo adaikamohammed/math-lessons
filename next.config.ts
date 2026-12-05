@@ -11,7 +11,16 @@ const securityHeaders = [
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   async redirects() {
-    return [{ source: "/eval", destination: "/admin", permanent: true }];
+    return [
+      { source: "/eval", destination: "/admin", permanent: true },
+      { source: "/assessment", destination: "/guide?tab=assessment", permanent: true },
+      { source: "/announcement", destination: "/guide?tab=announcement", permanent: true },
+      { source: "/announcements", destination: "/guide?tab=announcements", permanent: true },
+      { source: "/parents", destination: "/contact?tab=parents", permanent: true },
+      { source: "/messages", destination: "/contact?tab=messages", permanent: true },
+      { source: "/honor", destination: "/excellence?tab=honor", permanent: true },
+      { source: "/rewards", destination: "/excellence?tab=rewards", permanent: true },
+    ];
   },
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];

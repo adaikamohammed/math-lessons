@@ -162,306 +162,73 @@ export default async function Home() {
         </div>
       </div>
 
-      {/* 5. [خدمات المتابعة والنتائج والجوائز]: كشف النقاط + محاكي المعدل + تحدي الجوائز */}
+      {/* مجموعات الخدمات */}
       <div className="space-y-2 pt-2">
-        <div className="flex items-center justify-between px-1">
-          <span className="text-xs font-black text-slate-800 flex items-center gap-1.5">
-            <GraduationCap className="w-4 h-4 text-emerald-600" />
-            <span>المراجعة والنقاط:</span>
-          </span>
-          <span className="text-[10px] text-slate-400 font-bold hidden sm:inline">
-            استعلام • محاكاة • تحفيز
-          </span>
-        </div>
-
+        <span className="px-1 text-xs font-black text-slate-700">المراجعة والنقاط</span>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-          {/* كشف النقاط بالاستعلام بتاريخ الميلاد */}
-          <Link
-            href="/grades"
-            className="flex flex-col justify-between bg-gradient-to-br from-emerald-500/10 via-teal-500/5 to-white rounded-2xl p-4 border border-emerald-300/80 shadow-2xs hover:border-emerald-400 hover:shadow-xs active:scale-[0.98] transition group"
-          >
-            <div className="flex items-start gap-3">
-              <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-emerald-600 to-teal-700 text-white flex items-center justify-center shrink-0 shadow-sm shadow-emerald-600/20 group-hover:scale-105 transition-transform">
-                <Calculator className="w-5 h-5 text-emerald-100" />
-              </div>
-              <div className="flex-1 min-w-0">
-                <div className="flex items-center gap-1.5">
-                  <span className="font-black text-sm text-slate-900 truncate">كشف نقاط التلميذ</span>
-                </div>
-                <p className="text-[11px] text-slate-600 mt-1 line-clamp-2 font-medium">
-                  استعلام عن علامات التقويم، الفروض والمعدل الفصلي لمادة الرياضيات
-                </p>
-              </div>
+          <Link href="/grades" className="flex items-center gap-3 bg-white rounded-2xl p-3.5 border border-slate-200 shadow-2xs hover:border-emerald-300 active:scale-[0.98] transition group">
+            <div className="w-10 h-10 rounded-xl bg-emerald-50 flex items-center justify-center shrink-0 text-lg">🎓</div>
+            <div className="flex-1 min-w-0">
+              <span className="font-black text-xs text-slate-900">كشف نقاط التلميذ</span>
+              <p className="text-[11px] text-slate-500 mt-0.5 line-clamp-1">استعلام بتاريخ الميلاد</p>
             </div>
-            <div className="flex items-center justify-between pt-3 mt-1 border-t border-emerald-100/60 text-xs font-bold text-emerald-700 group-hover:text-emerald-900">
-              <FeatureViewBadge
-                views={gradesStats.views}
-                uniqueDevices={gradesStats.uniqueDevicesCount}
-                size="xs"
-                variant="emerald"
-                compactDevices
-              />
-              <span className="flex items-center gap-1">
-                <span>عرض كشف النقاط</span>
-                <ChevronLeft className="w-4 h-4" />
-              </span>
-            </div>
+            <ChevronLeft className="w-4 h-4 text-slate-300 group-hover:text-slate-600 transition shrink-0" />
           </Link>
-
-          {/* ماذا تراجع للاختبار */}
-          <Link
-            href="/review"
-            className="flex items-center gap-3 bg-white rounded-2xl p-3.5 border border-slate-200 shadow-2xs hover:border-emerald-300 active:scale-[0.98] transition group"
-          >
-            <div className="w-10 h-10 rounded-xl bg-rose-50 text-rose-700 flex items-center justify-center shrink-0 text-lg">📝</div>
+          <Link href="/review" className="flex items-center gap-3 bg-white rounded-2xl p-3.5 border border-slate-200 shadow-2xs hover:border-emerald-300 active:scale-[0.98] transition group">
+            <div className="w-10 h-10 rounded-xl bg-emerald-50 flex items-center justify-center shrink-0 text-lg">📝</div>
             <div className="flex-1 min-w-0">
               <span className="font-black text-xs text-slate-900">ماذا تراجع للاختبار؟</span>
-              <p className="text-[11px] text-slate-500 mt-0.5 line-clamp-1">الدروس والملفات التي حدّدها الأستاذ قبل كل اختبار</p>
+              <p className="text-[11px] text-slate-500 mt-0.5 line-clamp-1">الدروس التي حدّدها الأستاذ</p>
             </div>
             <ChevronLeft className="w-4 h-4 text-slate-300 group-hover:text-slate-600 transition shrink-0" />
           </Link>
-
-          {/* محاكي معدل مادة الرياضيات (مبسط بدون قوانين) */}
-          <Link
-            href="/calculator"
-            className="flex flex-col justify-between bg-gradient-to-br from-teal-500/10 via-cyan-500/5 to-white rounded-2xl p-4 border border-teal-300/80 shadow-2xs hover:border-teal-400 hover:shadow-xs active:scale-[0.98] transition group"
-          >
-            <div className="flex items-start gap-3">
-              <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-teal-600 via-emerald-600 to-cyan-700 text-white flex items-center justify-center shrink-0 shadow-sm shadow-teal-600/20 group-hover:scale-105 transition-transform">
-                <Sparkles className="w-5 h-5 text-teal-100" />
-              </div>
-              <div className="flex-1 min-w-0">
-                <div className="flex items-center gap-1.5">
-                  <span className="font-black text-sm text-slate-900 truncate">محاكي معدل الرياضيات</span>
-                </div>
-                <p className="text-[11px] text-slate-600 mt-1 line-clamp-2 font-medium">
-                  جرّب علامة الاختبار وتعرف على معدلك ومجموع نقاطك بلمسة واحدة
-                </p>
-              </div>
+          <Link href="/calculator" className="flex items-center gap-3 bg-white rounded-2xl p-3.5 border border-slate-200 shadow-2xs hover:border-emerald-300 active:scale-[0.98] transition group">
+            <div className="w-10 h-10 rounded-xl bg-emerald-50 flex items-center justify-center shrink-0 text-lg">🧮</div>
+            <div className="flex-1 min-w-0">
+              <span className="font-black text-xs text-slate-900">محاكي المعدل</span>
+              <p className="text-[11px] text-slate-500 mt-0.5 line-clamp-1">احسب معدّلك في الرياضيات</p>
             </div>
-            <div className="flex items-center justify-between pt-3 mt-1 border-t border-teal-100/60 text-xs font-bold text-teal-700 group-hover:text-teal-900">
-              <FeatureViewBadge
-                views={calcStats.views}
-                uniqueDevices={calcStats.uniqueDevicesCount}
-                size="xs"
-                variant="teal"
-                compactDevices
-              />
-              <span className="flex items-center gap-1">
-                <span>بدء المحاكاة</span>
-                <ChevronLeft className="w-4 h-4" />
-              </span>
-            </div>
-          </Link>
-
-          {/* هدايا وجوائز الرياضيات (تحدي الاختبار) */}
-          <Link
-            href="/rewards"
-            className="flex flex-col justify-between bg-gradient-to-br from-amber-500/10 via-yellow-500/5 to-white rounded-2xl p-4 border border-amber-300/80 shadow-2xs hover:border-amber-400 hover:shadow-xs active:scale-[0.98] transition group"
-          >
-            <div className="flex items-start gap-3">
-              <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-amber-500 via-orange-500 to-amber-700 text-white flex items-center justify-center shrink-0 shadow-sm shadow-amber-500/20 group-hover:scale-105 transition-transform">
-                <Gift className="w-5 h-5 text-amber-100" />
-              </div>
-              <div className="flex-1 min-w-0">
-                <div className="flex items-center gap-1.5">
-                  <span className="font-black text-sm text-slate-900 truncate">هدايا وجوائز التفوق</span>
-                </div>
-                <p className="text-[11px] text-slate-600 mt-1 line-clamp-2 font-medium">
-                  جوائز تحفيزية قيّمة • شروط استحقاق الهدية وقوائم التحدي للأقسام
-                </p>
-              </div>
-            </div>
-            <div className="flex items-center justify-between pt-3 mt-1 border-t border-amber-100/60 text-xs font-bold text-amber-800 group-hover:text-amber-950">
-              <FeatureViewBadge
-                views={rewardsStats.views}
-                uniqueDevices={rewardsStats.uniqueDevicesCount}
-                size="xs"
-                variant="amber"
-                compactDevices
-              />
-              <span className="flex items-center gap-1">
-                <span>شروط وقوائم التحدي</span>
-                <ChevronLeft className="w-4 h-4" />
-              </span>
-            </div>
+            <ChevronLeft className="w-4 h-4 text-slate-300 group-hover:text-slate-600 transition shrink-0" />
           </Link>
         </div>
       </div>
-
-      {/* 6. [للأولياء والتواصل]: أولياء أود استقبالهم + لوحة الشرف + صندوق الصراحة */}
       <div className="space-y-2 pt-2">
-        <div className="flex items-center justify-between px-1">
-          <span className="text-xs font-black text-slate-800 flex items-center gap-1.5">
-            <Users className="w-4 h-4 text-sky-600" />
-            <span>الأولياء والتواصل والتميّز:</span>
-          </span>
-          <span className="text-[10px] text-slate-400 font-bold hidden sm:inline">
-            تشاور • تكريم • سرية تامة
-          </span>
-        </div>
-
+        <span className="px-1 text-xs font-black text-slate-700">الأولياء والتميّز</span>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-          {/* أولياء أود استقبالهم */}
-          <Link
-            href="/parents"
-            className="flex items-center gap-3 bg-gradient-to-r from-sky-500/10 via-blue-500/5 to-white rounded-2xl p-3.5 border border-sky-200/90 shadow-2xs hover:border-sky-300 hover:shadow-xs active:scale-[0.98] transition group"
-          >
-            <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-sky-600 to-blue-700 text-white flex items-center justify-center shrink-0 shadow-sm shadow-sky-600/20 group-hover:scale-105 transition-transform">
-              <Users className="w-5 h-5 text-sky-100" />
-            </div>
+          <Link href="/guide" className="flex items-center gap-3 bg-white rounded-2xl p-3.5 border border-slate-200 shadow-2xs hover:border-emerald-300 active:scale-[0.98] transition group">
+            <div className="w-10 h-10 rounded-xl bg-emerald-50 flex items-center justify-center shrink-0 text-lg">📘</div>
             <div className="flex-1 min-w-0">
-              <div className="flex items-center gap-1.5">
-                <span className="font-black text-xs sm:text-sm text-slate-900 truncate">أولياء أود استقبالهم</span>
-              </div>
-              <p className="text-[11px] text-slate-500 mt-0.5 line-clamp-1 font-medium">
-                مواعيد المقابلة وقوائم التلاميذ للتشاور لمصلحة أبنائكم
-              </p>
-              <FeatureViewBadge
-                views={parentsStats.views}
-                uniqueDevices={parentsStats.uniqueDevicesCount}
-                size="xs"
-                variant="sky"
-                compactDevices
-                className="mt-1.5"
-              />
+              <span className="font-black text-xs text-slate-900">دليل الولي</span>
+              <p className="text-[11px] text-slate-500 mt-0.5 line-clamp-1">الميثاق، الكراريس والإعلانات</p>
             </div>
-            <ChevronLeft className="w-4 h-4 text-sky-600 group-hover:text-sky-800 transition shrink-0" />
+            <ChevronLeft className="w-4 h-4 text-slate-300 group-hover:text-slate-600 transition shrink-0" />
           </Link>
-
-          {/* لوحة الشرف */}
-          <Link
-            href="/honor"
-            className="flex items-center gap-3 bg-gradient-to-r from-amber-500/10 via-amber-500/5 to-white rounded-2xl p-3.5 border border-amber-200/90 shadow-2xs hover:border-amber-300 hover:shadow-xs active:scale-[0.98] transition group"
-          >
-            <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-amber-500 to-amber-600 text-white flex items-center justify-center shrink-0 shadow-sm shadow-amber-500/20 group-hover:scale-105 transition-transform">
-              <Trophy className="w-5 h-5 text-amber-100" />
-            </div>
+          <Link href="/contact" className="flex items-center gap-3 bg-white rounded-2xl p-3.5 border border-slate-200 shadow-2xs hover:border-emerald-300 active:scale-[0.98] transition group">
+            <div className="w-10 h-10 rounded-xl bg-emerald-50 flex items-center justify-center shrink-0 text-lg">💬</div>
             <div className="flex-1 min-w-0">
-              <div className="flex items-center gap-1.5">
-                <span className="font-black text-xs sm:text-sm text-slate-900 truncate">لوحة الشرف والنجوم</span>
-              </div>
-              <p className="text-[11px] text-slate-500 mt-0.5 line-clamp-1 font-medium">
-                أفضل التلاميذ انضباطاً وإتقاناً في الأقسام الأربعة
-              </p>
-              <FeatureViewBadge
-                views={honorStats.views}
-                uniqueDevices={honorStats.uniqueDevicesCount}
-                size="xs"
-                variant="amber"
-                compactDevices
-                className="mt-1.5"
-              />
+              <span className="font-black text-xs text-slate-900">التواصل</span>
+              <p className="text-[11px] text-slate-500 mt-0.5 line-clamp-1">استقبال الأولياء وصندوق الصراحة</p>
             </div>
-            <ChevronLeft className="w-4 h-4 text-amber-600 group-hover:text-amber-800 transition shrink-0" />
+            <ChevronLeft className="w-4 h-4 text-slate-300 group-hover:text-slate-600 transition shrink-0" />
           </Link>
-
-          {/* صندوق الصراحة والتواصل */}
-          <Link
-            href="/messages"
-            className="flex items-center gap-3 bg-gradient-to-r from-purple-500/10 via-indigo-500/5 to-white rounded-2xl p-3.5 border border-purple-200/90 shadow-2xs hover:border-purple-300 hover:shadow-xs active:scale-[0.98] transition group"
-          >
-            <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-purple-600 to-indigo-700 text-white flex items-center justify-center shrink-0 shadow-sm shadow-purple-600/20 group-hover:scale-105 transition-transform">
-              <MessageSquare className="w-5 h-5 text-purple-100" />
-            </div>
+          <Link href="/excellence" className="flex items-center gap-3 bg-white rounded-2xl p-3.5 border border-slate-200 shadow-2xs hover:border-emerald-300 active:scale-[0.98] transition group">
+            <div className="w-10 h-10 rounded-xl bg-emerald-50 flex items-center justify-center shrink-0 text-lg">🏆</div>
             <div className="flex-1 min-w-0">
-              <div className="flex items-center gap-1.5">
-                <span className="font-black text-xs sm:text-sm text-slate-900 truncate">صندوق الصراحة والتواصل</span>
-              </div>
-              <p className="text-[11px] text-slate-500 mt-0.5 line-clamp-1 font-medium">
-                اطرح استفسارك وتابع رد الأستاذ محمد بسرية وشفافية
-              </p>
-              <FeatureViewBadge
-                views={messagesStats.views}
-                uniqueDevices={messagesStats.uniqueDevicesCount}
-                size="xs"
-                variant="purple"
-                compactDevices
-                className="mt-1.5"
-              />
+              <span className="font-black text-xs text-slate-900">التميّز</span>
+              <p className="text-[11px] text-slate-500 mt-0.5 line-clamp-1">لوحة الشرف والجوائز</p>
             </div>
-            <ChevronLeft className="w-4 h-4 text-purple-600 group-hover:text-purple-800 transition shrink-0" />
+            <ChevronLeft className="w-4 h-4 text-slate-300 group-hover:text-slate-600 transition shrink-0" />
           </Link>
         </div>
       </div>
-
-      {/* 7. [التوجيهات التربوية والدليل المدرسي]: ميثاق التقويم + دليل تنظيم الكراريس + سجل الإعلانات */}
       <div className="space-y-2 pt-2">
-        <div className="flex items-center justify-between px-1">
-          <span className="text-xs font-black text-slate-700 flex items-center gap-1.5">
-            <Scale className="w-3.5 h-3.5 text-teal-600" />
-            <span>الدليل والإعلانات وشبكة تعلّم:</span>
-          </span>
-        </div>
-
+        <span className="px-1 text-xs font-black text-slate-700">الشبكة</span>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-          {/* شبكة تعلّم بلس */}
-          <Link
-            href="/platforms"
-            className="flex items-center gap-3 bg-white rounded-2xl p-3.5 border border-slate-200 shadow-2xs hover:border-emerald-300 active:scale-[0.98] transition group"
-          >
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/platforms/learnplus.webp" alt="تعلّم بلس" width={40} height={40} className="w-10 h-10 rounded-xl shrink-0 border border-slate-100" />
+          <Link href="/platforms" className="flex items-center gap-3 bg-white rounded-2xl p-3.5 border border-slate-200 shadow-2xs hover:border-emerald-300 active:scale-[0.98] transition group">
+            <div className="w-10 h-10 rounded-xl bg-emerald-50 flex items-center justify-center shrink-0 text-lg">🌐</div>
             <div className="flex-1 min-w-0">
               <span className="font-black text-xs text-slate-900">شبكة تعلّم</span>
-              <p className="text-[11px] text-slate-500 mt-0.5 line-clamp-1">تعلّم بلس • LearnQuiz • معدّل+ • Learn PDF وغيرها</p>
-            </div>
-            <ChevronLeft className="w-4 h-4 text-slate-300 group-hover:text-slate-600 transition shrink-0" />
-          </Link>
-
-          {/* ميثاق ومعايير التقويم المستمر (20/20) */}
-          <Link
-            href="/assessment"
-            className="flex items-center gap-3 bg-white rounded-2xl p-3.5 border border-slate-200 shadow-2xs hover:border-emerald-200 active:scale-[0.98] transition group"
-          >
-            <div className="w-10 h-10 rounded-xl bg-teal-50 text-teal-700 flex items-center justify-center shrink-0">
-              <Scale className="w-5 h-5" />
-            </div>
-            <div className="flex-1 min-w-0">
-              <div className="flex items-center gap-1.5">
-                <span className="font-black text-xs text-slate-900">ميثاق التقويم (20/20)</span>
-              </div>
-              <p className="text-[11px] text-slate-500 mt-0.5 line-clamp-1">
-                توزيع الـ 20 نقطة: الكراريس 5ن • الواجبات 5ن • السلوك 5ن • النشاط 5ن
-              </p>
-            </div>
-            <ChevronLeft className="w-4 h-4 text-slate-300 group-hover:text-slate-600 transition shrink-0" />
-          </Link>
-
-          {/* دليل تنظيم الكراريس والتوجيهات */}
-          <Link
-            href="/announcement"
-            className="flex items-center gap-3 bg-white rounded-2xl p-3.5 border border-slate-200 shadow-2xs hover:border-slate-300 active:scale-[0.98] transition group"
-          >
-            <div className="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center shrink-0">
-              <BookOpen className="w-5 h-5" />
-            </div>
-            <div className="flex-1 min-w-0">
-              <div className="flex items-center gap-1.5">
-                <span className="font-black text-xs text-slate-900">دليل تنظيم الكراريس</span>
-              </div>
-              <p className="text-[11px] text-slate-500 mt-0.5 line-clamp-1">
-                تنظيم كراس الدروس والأعمال الموجهة • الأدوات المدرسية • ساعة الاستقبال
-              </p>
-            </div>
-            <ChevronLeft className="w-4 h-4 text-slate-300 group-hover:text-slate-600 transition shrink-0" />
-          </Link>
-
-          {/* سجل وأرشيف الإعلانات المدرسية */}
-          <Link
-            href="/announcements"
-            className="flex items-center gap-3 bg-white rounded-2xl p-3.5 border border-slate-200 shadow-2xs hover:border-amber-300 active:scale-[0.98] transition group"
-          >
-            <div className="w-10 h-10 rounded-xl bg-amber-50 text-amber-700 flex items-center justify-center shrink-0">
-              <Megaphone className="w-5 h-5" />
-            </div>
-            <div className="flex-1 min-w-0">
-              <div className="flex items-center gap-1.5">
-                <span className="font-black text-xs text-slate-900">سجل الإعلانات المدرسية</span>
-              </div>
-              <p className="text-[11px] text-slate-500 mt-0.5 line-clamp-1">
-                مواعيد الفروض، تصحيح الكراريس وتنبيهات الغياب والمستجدات
-              </p>
+              <p className="text-[11px] text-slate-500 mt-0.5 line-clamp-1">تعلّم بلس • LearnQuiz • معدّل+ • Learn PDF</p>
             </div>
             <ChevronLeft className="w-4 h-4 text-slate-300 group-hover:text-slate-600 transition shrink-0" />
           </Link>
