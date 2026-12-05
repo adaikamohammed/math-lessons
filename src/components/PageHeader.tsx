@@ -21,7 +21,7 @@ export function PageHeader({
   back?: string;
 }) {
   return (
-    <div className="flex items-center gap-3 bg-white p-3.5 rounded-2xl border border-slate-200 shadow-2xs">
+    <div data-page-header className="flex items-center gap-3 bg-white p-3.5 rounded-2xl border border-slate-200 shadow-2xs">
       <Link
         href={back}
         aria-label="الرجوع"

@@ -4,7 +4,7 @@ import B from "@/components/hubs/rewards";
 
 export default async function Page({ searchParams }: { searchParams: Promise<{ tab?: string }> }) {
   const { tab } = await searchParams;
-  return <TabHub initial={tab} tabs={[
+  return <TabHub title="التميّز" subtitle="لوحة الشرف والجوائز" icon="🏆" initial={tab} tabs={[
     { key: "honor", label: "لوحة الشرف", Component: A },
     { key: "rewards", label: "الجوائز", Component: B },
   ]} />;

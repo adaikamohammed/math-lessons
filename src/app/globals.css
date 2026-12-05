@@ -241,3 +241,7 @@ html[data-theme="dark"]:not([data-area="staff"]) .text-slate-400 { color: #8193a
 html[data-theme="dark"]:not([data-area="staff"]) .text-slate-500 { color: #94a3b8; }
 
 html[data-area="staff"] .theme-bar { display: none; }
+
+/* داخل صفحات التبويبات: الترويسة تظهر مرة واحدة فقط (ترويسة الصفحة الأم) */
+.hub-inner [data-page-header] { display: none; }
+.hub-inner > div { padding-top: 0; max-width: none; }

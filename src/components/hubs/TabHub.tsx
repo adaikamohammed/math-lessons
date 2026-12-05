@@ -1,16 +1,18 @@
 "use client";
 
 import { useState, type ComponentType } from "react";
+import { PageHeader, PAGE_SHELL } from "@/components/PageHeader";
 
 export type HubTab = { key: string; label: string; Component: ComponentType };
 
 // صفحة بتبويبات: تعرض محتوى التبويب النشط فقط، وتحدّث الرابط دون إعادة تحميل
-export default function TabHub({ tabs, initial }: { tabs: HubTab[]; initial?: string }) {
+export default function TabHub({ tabs, initial, title, subtitle, icon }: { tabs: HubTab[]; initial?: string; title: string; subtitle?: string; icon?: string }) {
   const [active, setActive] = useState(tabs.some((t) => t.key === initial) ? initial! : tabs[0].key);
   const Current = tabs.find((t) => t.key === active)!.Component;
   return (
-    <div className="space-y-3">
-      <div role="tablist" className="sticky top-0 z-20 flex gap-1.5 overflow-x-auto bg-white/95 backdrop-blur border-b border-slate-200 px-2 py-2">
+    <div className={PAGE_SHELL}>
+      <PageHeader title={title} subtitle={subtitle} icon={icon} />
+      <div role="tablist" className="flex gap-1.5 overflow-x-auto no-scrollbar bg-white rounded-2xl border border-slate-200 shadow-2xs px-2 py-2">
         {tabs.map((t) => (
           <button
             key={t.key}
@@ -29,7 +31,7 @@ export default function TabHub({ tabs, initial }: { tabs: HubTab[]; initial?: st
           </button>
         ))}
       </div>
-      <Current />
+      <div className="hub-inner"><Current /></div>
     </div>
   );
 }

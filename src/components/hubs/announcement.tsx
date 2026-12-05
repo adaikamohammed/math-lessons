@@ -27,34 +27,6 @@ export default function AnnouncementPage() {
     <div className={PAGE_SHELL}>
       <PageHeader title="دليل التوجيهات وتنظيم الكراريس" subtitle="الأستاذ محمد عدايكة — متوسطة المجاهد باهي علي" icon="📘" />
 
-      {/* شريط التبويبات السريعة للتنقل */}
-      <div className="flex gap-1.5 overflow-x-auto pb-1 no-scrollbar text-xs font-bold items-center">
-        {[
-          { id: "all", label: "📋 الدليل كاملاً" },
-          { id: "supplies", label: "📚 الكراريس والأدوات" },
-          { id: "reception", label: "🤝 ساعة الاستقبال" },
-        ].map((tab) => (
-          <button
-            key={tab.id}
-            onClick={() => setActiveTab(tab.id as any)}
-            className={`px-3.5 py-2 rounded-xl whitespace-nowrap transition shrink-0 ${
-              activeTab === tab.id
-                ? "bg-emerald-600 text-white shadow-sm"
-                : "bg-white text-slate-600 border border-slate-100 hover:bg-slate-50"
-            }`}
-          >
-            {tab.label}
-          </button>
-        ))}
-        <Link
-          href="/assessment"
-          className="px-3.5 py-2 rounded-xl whitespace-nowrap bg-teal-50 text-teal-800 border border-teal-200 hover:bg-teal-100 transition shrink-0 flex items-center gap-1.5 font-bold"
-        >
-          <span>⚖️ ميثاق التقويم (20/20)</span>
-          <ArrowRight className="w-3.5 h-3.5 rotate-180" />
-        </Link>
-      </div>
-
       {/* ==================== 2. قسم الأدوات وتنظيم الكراريس ==================== */}
       {(activeTab === "all" || activeTab === "supplies") && (
         <section className="bg-white rounded-3xl p-5 border border-slate-100 shadow-xs space-y-4">
