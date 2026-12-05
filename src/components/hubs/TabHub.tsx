@@ -23,7 +23,7 @@ export default function TabHub({ tabs, initial, title, subtitle, icon }: { tabs:
               window.history.replaceState(null, "", `?tab=${t.key}`);
               window.scrollTo({ top: 0 });
             }}
-            className={`shrink-0 rounded-full px-4 py-1.5 text-xs font-black transition ${
+            className={`flex-1 whitespace-nowrap rounded-full px-3 py-1.5 text-center text-xs font-black transition ${
               active === t.key ? "bg-emerald-600 text-white shadow-sm" : "bg-slate-100 text-slate-600 hover:bg-slate-200"
             }`}
           >
