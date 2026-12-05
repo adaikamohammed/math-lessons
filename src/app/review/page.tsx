@@ -4,6 +4,8 @@ import { ArrowRight, ChevronDown, ChevronLeft, ListChecks } from "lucide-react";
 import { getLessonsData } from "@/lib/storage";
 import { pageMetadata } from "@/lib/seo";
 import { NOTEBOOKS } from "@/lib/types";
+import { RatingBadge } from "@/components/RatingBadge";
+import { summarizeRatings } from "@/lib/rating";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = pageMetadata("ماذا تراجع للاختبار", "قوائم المراجعة التي حدّدها الأستاذ: الدروس والملفات المطلوبة قبل الاختبار.");
@@ -50,6 +52,7 @@ export default async function ReviewPage() {
                       <div className="text-xs font-black text-slate-900">{l.title}</div>
                       <div className="text-[10px] text-slate-500 font-bold mt-0.5 flex items-center gap-1.5">
                         <span>{NOTEBOOKS[(l.type || "lessons") as keyof typeof NOTEBOOKS]?.short} • {l.level === 1 ? "1 متوسط" : "2 متوسط"}</span>
+                        <RatingBadge lesson={(() => { const sm = summarizeRatings(data.siteAnalytics?.ratings?.[l.id]); return { ratingAvg: sm.average, ratingCount: sm.count }; })()} />
                         {l.quiz?.length ? <span className="inline-flex items-center gap-0.5 text-indigo-700"><ListChecks className="w-3 h-3" /> اختبار قصير</span> : null}
                       </div>
                       {it.note && <div className="text-[11px] text-emerald-800 font-bold mt-1">📌 {it.note}</div>}
