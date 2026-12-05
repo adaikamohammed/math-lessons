@@ -405,6 +405,20 @@ export default async function Home() {
             <ChevronLeft className="w-4 h-4 text-slate-300 group-hover:text-slate-600 transition shrink-0" />
           </Link>
 
+          {/* شبكة تعلّم بلس */}
+          <Link
+            href="/platforms"
+            className="flex items-center gap-3 bg-white rounded-2xl p-3.5 border border-slate-200 shadow-2xs hover:border-emerald-300 active:scale-[0.98] transition group"
+          >
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/platforms/learnplus.webp" alt="تعلّم بلس" width={40} height={40} className="w-10 h-10 rounded-xl shrink-0 border border-slate-100" />
+            <div className="flex-1 min-w-0">
+              <span className="font-black text-xs text-slate-900">شبكة تعلّم بلس</span>
+              <p className="text-[11px] text-slate-500 mt-0.5 line-clamp-1">تطبيقات LearnQuiz للتدرّب والتحدي • المنصة الأم تعلّم بلس</p>
+            </div>
+            <ChevronLeft className="w-4 h-4 text-slate-300 group-hover:text-slate-600 transition shrink-0" />
+          </Link>
+
           {/* ميثاق ومعايير التقويم المستمر (20/20) */}
           <Link
             href="/assessment"

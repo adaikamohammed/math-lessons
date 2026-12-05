@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { CheckCircle2, Lightbulb, ListChecks, RotateCcw, XCircle } from "lucide-react";
 import type { QuizQuestion } from "@/lib/types";
 import { scoreQuiz } from "@/lib/quiz";
+import Link from "next/link";
 import { getQuizBest, saveQuizBest, type QuizBest } from "@/lib/progress";
 
 const countLabel = (n: number) =>
@@ -137,6 +138,9 @@ export function LessonQuiz({ lessonId, quiz }: { lessonId: string; quiz: QuizQue
           >
             <RotateCcw className="w-3.5 h-3.5" /> أعد المحاولة
           </button>
+          <Link href="/platforms" className="w-full text-[11px] font-bold text-indigo-700 underline underline-offset-2">
+            تريد المزيد من التحديات؟ جرّب تطبيقات LearnQuiz من شبكة تعلّم بلس ←
+          </Link>
         </div>
       )}
     </section>
