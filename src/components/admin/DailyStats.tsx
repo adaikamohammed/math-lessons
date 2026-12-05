@@ -1,8 +1,9 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { BarChart3, RefreshCw, Smartphone, Laptop, Tablet, ArrowLeft } from "lucide-react";
+import { BarChart3, Download, Printer, Share2, RefreshCw, Smartphone, Laptop, Tablet, ArrowLeft } from "lucide-react";
 import type { DaysReport } from "@/lib/dayStats";
+import { renderReportPng } from "@/lib/statsImage";
 import { CalendarHeatmap, WeekHourHeatmap } from "./Heatmaps";
 
 type Resp = DaysReport & { labels: Record<string, string> };
@@ -27,6 +28,8 @@ export default function DailyStats() {
   const [data, setData] = useState<Resp | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [detailed, setDetailed] = useState(false);
+  const [exporting, setExporting] = useState(false);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -58,6 +61,40 @@ export default function DailyStats() {
   const maxPage = Math.max(1, ...(sel?.pages.map((p) => p.devices) || [1]));
   const label = (p: string) => data?.labels[p] || p;
   const sp = sel ? dayParts(sel.date) : null;
+
+  const makeImage = async () => {
+    if (!data || !sel) throw new Error("لا بيانات");
+    return renderReportPng({ days: bars, selected: sel, labels: data.labels, detailed });
+  };
+  const fileName = () => `تقرير-الموقع-${bars[0]?.date ?? ""}_${bars[bars.length - 1]?.date ?? ""}.png`;
+  const runExport = async (kind: "save" | "share" | "print") => {
+    setExporting(true);
+    setError("");
+    try {
+      const blob = await makeImage();
+      const file = new File([blob], fileName(), { type: "image/png" });
+      if (kind === "share" && navigator.canShare?.({ files: [file] })) {
+        await navigator.share({ files: [file], title: "تقرير نشاط الموقع" });
+      } else if (kind === "print") {
+        const url = URL.createObjectURL(blob);
+        const w = window.open("", "_blank");
+        if (!w) throw new Error("اسمح بالنوافذ المنبثقة لطباعة التقرير");
+        w.document.write(`<title>تقرير نشاط الموقع</title><style>@page{margin:8mm}body{margin:0}img{width:100%}</style><img src="${url}" onload="setTimeout(function(){print()},200)">`);
+        w.document.close();
+      } else {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = fileName();
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 5000);
+      }
+    } catch (e) {
+      if (!(e instanceof DOMException && e.name === "AbortError")) setError(e instanceof Error ? e.message : "تعذّر التصدير");
+    } finally {
+      setExporting(false);
+    }
+  };
 
   const cards = cur && sel
     ? [
@@ -98,6 +135,21 @@ export default function DailyStats() {
           </button>
         </div>
       </header>
+
+      {data && (
+        <div className="flex flex-wrap items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50/60 p-2.5">
+          <span className="text-xs font-black text-emerald-900">تقرير للأولياء ({bars.length} يوماً):</span>
+          <label className="flex items-center gap-1.5 text-[11px] font-bold text-slate-700 cursor-pointer">
+            <input type="checkbox" checked={detailed} onChange={(e) => setDetailed(e.target.checked)} />
+            مع «أين ذهبوا» (الأصل: مختصر بلا أسماء صفحات)
+          </label>
+          <div className="flex gap-1.5 mr-auto">
+            <button disabled={exporting} onClick={() => runExport("save")} className="flex items-center gap-1 px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-black disabled:opacity-60"><Download className="w-3.5 h-3.5" />حفظ كصورة</button>
+            <button disabled={exporting} onClick={() => runExport("share")} className="flex items-center gap-1 px-3 py-1.5 rounded-lg border border-emerald-300 bg-white text-emerald-800 text-xs font-black disabled:opacity-60"><Share2 className="w-3.5 h-3.5" />مشاركة</button>
+            <button disabled={exporting} onClick={() => runExport("print")} className="flex items-center gap-1 px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-slate-700 text-xs font-black disabled:opacity-60"><Printer className="w-3.5 h-3.5" />PDF / طباعة</button>
+          </div>
+        </div>
+      )}
 
       {error && <div className="text-xs font-bold text-red-700 bg-red-50 border border-red-200 rounded-xl p-3">{error}</div>}
 
