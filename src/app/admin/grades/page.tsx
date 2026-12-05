@@ -35,6 +35,7 @@ import {
 import * as XLSX from "xlsx";
 import GradesStatsDashboard from "@/components/grades/GradesStatsDashboard";
 import OfficialMinistryPdfModal from "@/components/grades/OfficialMinistryPdfModal";
+import ExcelFillPanel from "@/components/grades/ExcelFillPanel";
 import { suggestContinuous } from "@/lib/gradeInsights";
 
 const CLASSES = ["1م1", "1م2", "1م3", "2م3"] as const;
@@ -1151,6 +1152,8 @@ export default function AdminGradesExcelPage() {
               <Printer className="w-3.5 h-3.5 text-emerald-700" />
               <span>كشف الوزارة الرسمي (PDF)</span>
             </button>
+
+            <ExcelFillPanel trimester={trimester} unsaved={isDirty} />
           </div>
         </div>
 

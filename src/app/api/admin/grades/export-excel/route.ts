@@ -1,0 +1,106 @@
+import { NextRequest, NextResponse } from "next/server";
+import ExcelJS from "exceljs";
+import { getLessonsData } from "@/lib/storage";
+import { verifyAdminSession } from "@/lib/auth";
+import { matchStudents, officialValues, parseSheetTitle, type FillRecord } from "@/lib/excelFill";
+
+export const dynamic = "force-dynamic";
+export const runtime = "nodejs";
+export const maxDuration = 30;
+
+const cellText = (v: ExcelJS.CellValue): string => {
+  if (v == null) return "";
+  if (typeof v === "object") {
+    if ("richText" in v) return v.richText.map((r) => r.text).join("");
+    if (v instanceof Date) return v.toISOString().slice(0, 10);
+    if ("result" in v) return String(v.result ?? "");
+    if ("text" in v) return String(v.text ?? "");
+  }
+  return String(v);
+};
+
+type SheetReport = { sheet: string; className: string; filled: number; total: number; missing: string[]; empty: string[] };
+
+// يستقبل وثيقة حجز النقاط الإدارية (xlsx) ويعيدها معبّأة بالتقويم المعتمد والفرض والاختبار من الموقع
+export async function POST(req: NextRequest) {
+  if (!(await verifyAdminSession())) return NextResponse.json({ error: "غير مصرح" }, { status: 401 });
+  try {
+    const form = await req.formData();
+    const file = form.get("file");
+    if (!(file instanceof File) || file.size === 0 || file.size > 5 * 1024 * 1024) {
+      return NextResponse.json({ error: "ارفع ملف Excel (xlsx) صالحاً بحجم أقل من 5 ميغابايت" }, { status: 400 });
+    }
+    const forcedTri = Number(form.get("trimester"));
+
+    const wb = new ExcelJS.Workbook();
+    await wb.xlsx.load(Buffer.from(await file.arrayBuffer()) as unknown as ExcelJS.Buffer);
+
+    const data = await getLessonsData();
+    const roster = new Map((data.studentRoster || []).map((s) => [s.id, s]));
+    const all = (data.gradebookRecords || []) as unknown as (FillRecord & { trimester?: number; className?: string })[];
+
+    const reports: SheetReport[] = [];
+    for (const ws of wb.worksheets) {
+      // الفوج والفصل من السطر الخامس (أو أي سطر من الأعلى يحوي «الفوج التربوي»)
+      let title = "";
+      for (let r = 1; r <= 8 && !title; r++) { const t = cellText(ws.getRow(r).getCell(1).value); if (t.includes("الفوج")) title = t; }
+      const { className, trimester: triFromSheet } = parseSheetTitle(title);
+      if (!className) continue;
+      const trimester = forcedTri === 1 || forcedTri === 2 || forcedTri === 3 ? forcedTri : triFromSheet || 1;
+
+      // أعمدة الوثيقة من سطر العناوين العربية
+      let headerRow = 0, colCont = 5, colTest = 6, colExam = 7;
+      for (let r = 1; r <= 12; r++) {
+        const texts = ws.getRow(r).values as ExcelJS.CellValue[];
+        const idx = (re: RegExp) => texts.findIndex((v) => re.test(cellText(v)));
+        const t = idx(/الفرض/), e = idx(/[اإ]ل?[اإ]?ختبار|الإختبار/), c = idx(/تقويم/);
+        if (t > 0 && e > 0) { headerRow = r; colTest = t; colExam = e; if (c > 0) colCont = c; break; }
+      }
+      if (!headerRow) continue;
+
+      const students: { rowNo: number; name: string; birthDate: string }[] = [];
+      for (let r = headerRow + 1; r <= ws.rowCount; r++) {
+        const row = ws.getRow(r);
+        if (!/^\d{8,}/.test(cellText(row.getCell(1).value).trim())) continue;
+        const name = `${cellText(row.getCell(2).value)} ${cellText(row.getCell(3).value)}`.trim();
+        students.push({ rowNo: r, name, birthDate: cellText(row.getCell(4).value).trim() });
+      }
+
+      const records: FillRecord[] = all
+        .filter((g) => g.className === className && Number(g.trimester) === trimester)
+        .map((g) => ({ ...g, birthDate: roster.get(g.studentId || "")?.birthDate }));
+      const match = matchStudents(students.map((s) => ({ name: s.name, birthDate: s.birthDate })), records);
+
+      const rep: SheetReport = { sheet: ws.name, className, filled: 0, total: students.length, missing: [], empty: [] };
+      students.forEach((s, i) => {
+        const j = match[i];
+        if (j === null) { rep.missing.push(s.name); return; }
+        const v = officialValues(records[j]);
+        if (v.continuous === null && v.test === null && v.exam === null) { rep.empty.push(s.name); return; }
+        const row = ws.getRow(s.rowNo);
+        if (v.continuous !== null) row.getCell(colCont).value = v.continuous;
+        if (v.test !== null) row.getCell(colTest).value = v.test;
+        if (v.exam !== null) row.getCell(colExam).value = v.exam;
+        row.commit();
+        rep.filled++;
+      });
+      reports.push(rep);
+    }
+
+    if (reports.length === 0) {
+      return NextResponse.json({ error: "لم أجد في الملف أوراق وثيقة حجز النقاط (سطر «الفوج التربوي» وعمودَي الفرض والاختبار)" }, { status: 422 });
+    }
+    const out = await wb.xlsx.writeBuffer();
+    return new NextResponse(out as ArrayBuffer, {
+      headers: {
+        "Content-Type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        "Content-Disposition": "attachment; filename=\"filled.xlsx\"",
+        "X-Fill-Report": encodeURIComponent(JSON.stringify(reports)),
+        "Cache-Control": "no-store",
+      },
+    });
+  } catch (e) {
+    console.error("export-excel error:", e);
+    return NextResponse.json({ error: "تعذر قراءة الملف أو تعبئته" }, { status: 500 });
+  }
+}
