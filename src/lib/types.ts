@@ -296,12 +296,12 @@ export type DayStatsV2 = {
   date: string;
   sessions: number; // عدد الجلسات (زيارات)
   pageViews: number;
-  devices: Record<string, { v: number; t: VisitorDeviceType; n: 0 | 1; p: Record<string, 1> }>; // v زيارات، n جديد؟، p صفحات زارها
-  pages: Record<string, { views: number; devices: number }>;
-  hours: Record<string, number>; // ساعة → أجهزة فريدة ظهرت أول مرة فيها
+  devices: Record<string, { v: number; t: VisitorDeviceType; n: 0 | 1; p: Record<string, 1>; o?: string; b?: string; h?: number }>; // v زيارات، n جديد؟، p صفحات زارها، o نظام، b متصفح، h ساعة أول ظهور
+  pages: Record<string, { views: number; devices?: number }>; // devices قديم: يُشتق الآن من الأجهزة
+  hours?: Record<string, number>; // قديم: يُشتق الآن من الأجهزة
   flow: Record<string, number>; // "من→إلى"
-  os: Record<string, number>;
-  browsers: Record<string, number>;
+  os?: Record<string, number>; // قديم: يُشتق الآن من الأجهزة
+  browsers?: Record<string, number>; // قديم
 };
 
 export type SiteAnalyticsData = {

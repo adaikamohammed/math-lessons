@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { BarChart3, Download, Printer, Share2, RefreshCw, Smartphone, Laptop, Tablet, ArrowLeft } from "lucide-react";
 import type { DaysReport } from "@/lib/dayStats";
 import { renderReportPng } from "@/lib/statsImage";
+import { NO_TRACK_KEY } from "@/lib/analyticsClient";
 import { CalendarHeatmap, WeekHourHeatmap } from "./Heatmaps";
 
 type Resp = DaysReport & { labels: Record<string, string> };
@@ -30,6 +31,19 @@ export default function DailyStats() {
   const [error, setError] = useState("");
   const [detailed, setDetailed] = useState(false);
   const [exporting, setExporting] = useState(false);
+  const [excluded, setExcluded] = useState(true);
+
+  // جهاز الأستاذ لا يُحسب زائراً (يُفعَّل تلقائياً عند أول فتح للوحة)
+  useEffect(() => {
+    try {
+      if (localStorage.getItem(NO_TRACK_KEY) === null) localStorage.setItem(NO_TRACK_KEY, "1");
+      setExcluded(localStorage.getItem(NO_TRACK_KEY) === "1");
+    } catch { /* ignore */ }
+  }, []);
+  const toggleExcluded = (on: boolean) => {
+    setExcluded(on);
+    try { localStorage.setItem(NO_TRACK_KEY, on ? "1" : "0"); } catch { /* ignore */ }
+  };
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -135,6 +149,11 @@ export default function DailyStats() {
           </button>
         </div>
       </header>
+
+      <label className="flex items-center gap-1.5 text-[11px] font-bold text-slate-600 cursor-pointer">
+        <input type="checkbox" checked={excluded} onChange={(e) => toggleExcluded(e.target.checked)} />
+        استثناء هذا الجهاز من الإحصائيات (لا أُحسب زائراً عند تصفح موقعي)
+      </label>
 
       {data && (
         <div className="flex flex-wrap items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50/60 p-2.5">

@@ -34,7 +34,7 @@ export function normalizePath(raw: unknown): string | null {
 }
 
 export function emptyDay(date: string): DayStatsV2 {
-  return { date, sessions: 0, pageViews: 0, devices: {}, pages: {}, hours: {}, flow: {}, os: {}, browsers: {} };
+  return { date, sessions: 0, pageViews: 0, devices: {}, pages: {}, flow: {} };
 }
 
 export type DayEvent = {
@@ -65,11 +65,9 @@ export function recordDayEvent(analytics: SiteAnalyticsData, ev: DayEvent): void
   let dev = day.devices[ev.visitorId];
   if (!dev) {
     if (Object.keys(day.devices).length >= MAX_DEVICES_PER_DAY) return; // حماية الحجم
-    dev = day.devices[ev.visitorId] = { v: 0, t: ev.deviceType, n: 0, p: {} };
-    if (ev.os) day.os[ev.os] = (day.os[ev.os] || 0) + 1;
-    if (ev.browser) day.browsers[ev.browser] = (day.browsers[ev.browser] || 0) + 1;
-    const hk = String(algiersHour(ev.now));
-    day.hours[hk] = (day.hours[hk] || 0) + 1; // أجهزة فريدة لأول ظهور في هذه الساعة
+    // التفصيل (النظام/المتصفح/الساعة) يُخزَّن داخل الجهاز نفسه ثم يُشتق عند القراءة،
+    // فلا يتضخم العدّ عند تزامن حدثين لنفس الجهاز (دمج العدّادات كان يجمعهما مرتين)
+    dev = day.devices[ev.visitorId] = { v: 0, t: ev.deviceType, n: 0, p: {}, o: ev.os, b: ev.browser, h: algiersHour(ev.now) };
   }
   if (ev.isNewVisitor) dev.n = 1;
   if (ev.type === "visit") {
@@ -81,18 +79,38 @@ export function recordDayEvent(analytics: SiteAnalyticsData, ev: DayEvent): void
   const path = normalizePath(ev.path);
   if (!path) return;
   day.pageViews += 1;
-  const page = day.pages[path] || (Object.keys(day.pages).length < MAX_PAGES_PER_DAY ? (day.pages[path] = { views: 0, devices: 0 }) : null);
+  const page = day.pages[path] || (Object.keys(day.pages).length < MAX_PAGES_PER_DAY ? (day.pages[path] = { views: 0 }) : null);
   if (!page) return;
   page.views += 1;
-  if (!dev.p[path] && Object.keys(dev.p).length < MAX_PAGES_PER_DEVICE) {
-    dev.p[path] = 1;
-    page.devices += 1; // أجهزة فريدة زارت هذه الصفحة اليوم
-  }
+  if (!dev.p[path] && Object.keys(dev.p).length < MAX_PAGES_PER_DEVICE) dev.p[path] = 1; // الأجهزة الفريدة تُشتق من p
   const from = normalizePath(ev.from);
   if (from && from !== path) {
     const fk = `${from}→${path}`;
     if (day.flow[fk] || Object.keys(day.flow).length < MAX_FLOWS_PER_DAY) day.flow[fk] = (day.flow[fk] || 0) + 1;
   }
+}
+
+/** أجهزة فريدة لأول ظهور في كل ساعة (مشتقة من الأجهزة؛ وللسجلات الأولى القديمة من العدّاد). */
+export function deriveHours(day: DayStatsV2 | undefined): number[] {
+  const out = Array(24).fill(0) as number[];
+  if (!day) return out;
+  const devs = Object.values(day.devices);
+  if (devs.some((d) => typeof d.h === "number")) {
+    for (const d of devs) if (typeof d.h === "number") out[d.h] += 1;
+  } else {
+    for (const [h, c] of Object.entries(day.hours || {})) out[Number(h)] = c;
+  }
+  return out;
+}
+
+function countBy(day: DayStatsV2 | undefined, pick: (d: DayStatsV2["devices"][string]) => string | undefined, legacy?: Record<string, number>) {
+  const out: Record<string, number> = {};
+  const devs = Object.values(day?.devices || {});
+  if (devs.some((d) => pick(d))) {
+    for (const d of devs) { const k = pick(d); if (k) out[k] = (out[k] || 0) + 1; }
+    return out;
+  }
+  return { ...(legacy || {}) };
 }
 
 /** ملخص يوم: يُستخدم في الواجهة والتصدير. */
@@ -102,7 +120,7 @@ export function summarizeDay(day: DayStatsV2 | undefined) {
   const newDevices = devs.filter((d) => d.n).length;
   let peakHour: number | null = null;
   let max = 0;
-  for (const [h, c] of Object.entries(day.hours)) if (c > max) { max = c; peakHour = Number(h); }
+  deriveHours(day).forEach((c, h) => { if (c > max) { max = c; peakHour = h; } });
   return { uniqueDevices: devs.length, newDevices, returningDevices: devs.length - newDevices, sessions: day.sessions, pageViews: day.pageViews, peakHour };
 }
 
@@ -129,13 +147,15 @@ export function buildDaysReport(analytics: SiteAnalyticsData | null | undefined,
   for (let i = count - 1; i >= 0; i--) {
     const date = dayKey(new Date(now.getTime() - i * 86400000));
     const s = summarizeDay(days[date]);
-    list.push({ date, uniqueDevices: s.uniqueDevices, newDevices: s.newDevices, returningDevices: s.returningDevices, sessions: s.sessions, pageViews: s.pageViews, hours: Array.from({ length: 24 }, (_, h) => days[date]?.hours[String(h)] || 0) });
+    list.push({ date, uniqueDevices: s.uniqueDevices, newDevices: s.newDevices, returningDevices: s.returningDevices, sessions: s.sessions, pageViews: s.pageViews, hours: deriveHours(days[date]) });
   }
   const sel = selectedDate && /^\d{4}-\d{2}-\d{2}$/.test(selectedDate) ? selectedDate : list[list.length - 1].date;
   const day = days[sel];
-  const hours = Array.from({ length: 24 }, (_, h) => day?.hours[String(h)] || 0);
+  const hours = deriveHours(day);
+  const pageDevices: Record<string, number> = {};
+  for (const d of Object.values(day?.devices || {})) for (const p of Object.keys(d.p)) pageDevices[p] = (pageDevices[p] || 0) + 1;
   const pages = Object.entries(day?.pages || {})
-    .map(([path, p]) => ({ path, views: p.views, devices: p.devices }))
+    .map(([path, p]) => ({ path, views: p.views, devices: pageDevices[path] || 0 }))
     .sort((a, b) => b.devices - a.devices || b.views - a.views);
   const flows = Object.entries(day?.flow || {})
     .map(([k, c]) => { const [from, to] = k.split("→"); return { from, to, count: c }; })
@@ -146,6 +166,6 @@ export function buildDaysReport(analytics: SiteAnalyticsData | null | undefined,
   return {
     since: analytics?.daysV2Since || null,
     days: list,
-    selected: { date: sel, summary: summarizeDay(day), hours, pages, flows, deviceTypes, os: day?.os || {}, browsers: day?.browsers || {} },
+    selected: { date: sel, summary: summarizeDay(day), hours, pages, flows, deviceTypes, os: countBy(day, (d) => d.o, day?.os), browsers: countBy(day, (d) => d.b, day?.browsers) },
   };
 }

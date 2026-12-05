@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { dayKey, algiersHour, normalizePath, recordDayEvent, summarizeDay } from "../src/lib/dayStats";
+import { buildDaysReport, dayKey, algiersHour, normalizePath, recordDayEvent, summarizeDay } from "../src/lib/dayStats";
 import type { SiteAnalyticsData } from "../src/lib/types";
 
 const mk = (): SiteAnalyticsData => ({ totalVisits: 0 });
@@ -38,7 +38,8 @@ describe("dayStats", () => {
     recordDayEvent(a, { ...e, visitorId: "d1", path: "/year/1", from: "/lesson/x" });
     recordDayEvent(a, { ...e, visitorId: "d2", path: "/year/1", from: "/" });
     const d = a.daysV2!["2026-12-05"];
-    expect(d.pages["/year/1"]).toEqual({ views: 3, devices: 2 });
+    expect(d.pages["/year/1"].views).toBe(3);
+    expect(buildDaysReport(a, at("2026-12-05T12:00:00Z"), 1).selected.pages[0]).toEqual({ path: "/year/1", views: 3, devices: 2 });
     expect(d.flow["/→/year/1"]).toBe(2);
     expect(d.pageViews).toBe(3);
   });
@@ -64,7 +65,6 @@ describe("dayStats", () => {
   });
 });
 
-import { buildDaysReport } from "../src/lib/dayStats";
 
 describe("buildDaysReport", () => {
   it("يبني أياماً متتالية وتفصيل اليوم المختار بلا تراكم", () => {
@@ -81,5 +81,18 @@ describe("buildDaysReport", () => {
     expect(r.selected.hours).toHaveLength(24);
     const r2 = buildDaysReport(a, at("2026-12-05T12:00:00Z"), 3, "2026-12-04");
     expect(r2.selected.flows[0]).toEqual({ from: "/", to: "/year/1", count: 1 });
+  });
+});
+
+describe("اشتقاق التفصيل (لا تضخم عند التزامن)", () => {
+  it("النظام والساعة تُحسب من الأجهزة لا من عدّادات قابلة للتضخم", () => {
+    const a = mk();
+    const e = { deviceType: "desktop" as const, type: "visit" as const, os: "Linux", browser: "Chrome", now: at("2026-12-05T08:10:00Z") };
+    recordDayEvent(a, { ...e, visitorId: "x" });
+    recordDayEvent(a, { ...e, visitorId: "x", type: "page_view", path: "/" });
+    const r = buildDaysReport(a, at("2026-12-05T12:00:00Z"), 1);
+    expect(r.selected.os).toEqual({ Linux: 1 });
+    expect(r.selected.hours[9]).toBe(1);
+    expect(r.days[0].uniqueDevices).toBe(1);
   });
 });

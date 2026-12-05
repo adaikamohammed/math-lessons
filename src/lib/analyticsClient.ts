@@ -178,11 +178,28 @@ export type TrackEventOptions = {
   level?: 1 | 2;
 };
 
+export const NO_TRACK_KEY = "dz_math_no_track";
+
+/** لا نتتبع: لوحة الإدارة، جهاز الأستاذ المستثنى، الروبوتات والمتصفحات الآلية (لقطات النشر وغيرها). */
+export function shouldSkipTracking(path: string): boolean {
+  try {
+    if (path === "/admin" || path.startsWith("/admin/")) return true;
+    if (localStorage.getItem(NO_TRACK_KEY) === "1") return true;
+    const ua = navigator.userAgent || "";
+    if (navigator.webdriver) return true;
+    if (/bot|crawl|spider|headless|lighthouse|vercel|preview|screenshot|pingdom|uptime/i.test(ua)) return true;
+  } catch {
+    // التخزين غير متاح: نتابع التتبع
+  }
+  return false;
+}
+
 /**
  * إرسال حدث التتبع إلى خادم الإحصائيات بأمان تام وبدون أي تأثير على تجربة المستخدم
  */
 export async function trackAnalyticsEvent(options: TrackEventOptions): Promise<void> {
   if (typeof window === "undefined") return;
+  if (shouldSkipTracking(options.path || window.location.pathname)) return;
 
   try {
     const identity = getOrCreateClientIdentity();
