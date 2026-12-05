@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import ExcelJS from "exceljs";
+import JSZip from "jszip";
 import { getLessonsData } from "@/lib/storage";
 import { verifyAdminSession } from "@/lib/auth";
 import { matchStudents, officialValues, parseSheetTitle, type FillRecord } from "@/lib/excelFill";
@@ -7,6 +8,19 @@ import { matchStudents, officialValues, parseSheetTitle, type FillRecord } from 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 export const maxDuration = 30;
+
+// exceljs يقرأ <strike val="0"/> و<i val="0"/> و<b val="0"/> كأنها مفعّلة فتظهر خطوطاً وميلاً في الخلايا؛
+// نحوّل هذه الوسوم إلى الصيغة المختصرة (مفعّل) أو نحذفها (معطّل) قبل التحميل.
+async function normalizeFontFlags(buf: Buffer): Promise<Buffer> {
+  const zip = await JSZip.loadAsync(buf);
+  const styles = zip.file("xl/styles.xml");
+  if (!styles) return buf;
+  let xml = await styles.async("string");
+  xml = xml.replace(/<(b|i|strike|u)\s+val="(0|false|none)"\s*\/>/g, "");
+  xml = xml.replace(/<(b|i|strike)\s+val="(1|true)"\s*\/>/g, "<$1/>");
+  zip.file("xl/styles.xml", xml);
+  return Buffer.from(await zip.generateAsync({ type: "nodebuffer", compression: "DEFLATE" }));
+}
 
 const cellText = (v: ExcelJS.CellValue): string => {
   if (v == null) return "";
@@ -33,7 +47,7 @@ export async function POST(req: NextRequest) {
     const forcedTri = Number(form.get("trimester"));
 
     const wb = new ExcelJS.Workbook();
-    await wb.xlsx.load(Buffer.from(await file.arrayBuffer()) as unknown as ExcelJS.Buffer);
+    await wb.xlsx.load((await normalizeFontFlags(Buffer.from(await file.arrayBuffer()))) as unknown as ExcelJS.Buffer);
 
     const data = await getLessonsData();
     const roster = new Map((data.studentRoster || []).map((s) => [s.id, s]));
