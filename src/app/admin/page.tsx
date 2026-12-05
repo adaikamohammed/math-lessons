@@ -1454,6 +1454,26 @@ function Dashboard({ onLogout }: { onLogout: () => void }) {
           </Link>
 
           <Link
+            href="/admin/grades/follow-up"
+            className="p-3 rounded-2xl bg-gradient-to-r from-amber-50 to-orange-50 border border-amber-200 hover:border-amber-300 text-amber-950 flex items-center justify-between gap-2 transition group shadow-2xs active:scale-[0.99]"
+          >
+            <div className="flex items-center gap-2.5 min-w-0">
+              <span className="w-8 h-8 rounded-xl bg-amber-500 text-white flex items-center justify-center text-sm font-black shrink-0 shadow-xs">
+                📋
+              </span>
+              <div className="min-w-0">
+                <div className="text-xs font-black text-slate-900 group-hover:text-amber-700 transition truncate">
+                  متابعة الرصد (غ) واقتراح التقويم
+                </div>
+                <div className="text-[10px] text-slate-500 font-medium truncate">
+                  قوائم الغائبين للواتساب • إحصاءات الفرض والاختبار • التقويم المعتمد
+                </div>
+              </div>
+            </div>
+            <ExternalLink className="w-4 h-4 text-amber-600 shrink-0" />
+          </Link>
+
+          <Link
             href="/admin/grades?tab=stats"
             className="p-3 rounded-2xl bg-gradient-to-r from-emerald-50 to-teal-50 border border-emerald-200 hover:border-emerald-300 text-emerald-950 flex items-center justify-between gap-2 transition group shadow-2xs active:scale-[0.99]"
           >

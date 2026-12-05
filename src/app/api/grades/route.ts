@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getLessonsData, saveLessonsData } from "@/lib/storage";
 import { verifyAdminSession } from "@/lib/auth";
 import { StudentGradeRecord } from "@/lib/types";
+import { calculateTermAverage, adjustedContinuous, rerank } from "@/lib/gradeCalc";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -9,44 +10,6 @@ export const revalidate = 0;
 function normalizeClass(cls?: string): string {
   if (!cls) return "";
   return cls.replace(/\s+/g, "").trim();
-}
-
-function calculateTermAverage(continuous?: number, test1?: number, test2?: number, exam?: number): { termAvg?: number; isPendingExam: boolean } {
-  const hasContinuous = typeof continuous === "number" && !isNaN(continuous);
-  const hasTest1 = typeof test1 === "number" && !isNaN(test1);
-  const hasTest2 = typeof test2 === "number" && !isNaN(test2);
-  const hasExam = typeof exam === "number" && !isNaN(exam);
-
-  // حساب معدل الفروض
-  let testAvg: number | null = null;
-  if (hasTest1 && hasTest2) {
-    testAvg = (test1 + test2) / 2;
-  } else if (hasTest1) {
-    testAvg = test1;
-  }
-
-  // حساب معدل المراقبة المستمرة والفروض: (تقويم + فرض) / 2
-  let continuousAndTest: number | null = null;
-  if (hasContinuous && testAvg !== null) {
-    continuousAndTest = (continuous + testAvg) / 2;
-  } else if (hasContinuous) {
-    continuousAndTest = continuous;
-  } else if (testAvg !== null) {
-    continuousAndTest = testAvg;
-  }
-
-  if (continuousAndTest === null) {
-    return { isPendingExam: !hasExam };
-  }
-
-  // إذا تم رصد الاختبار: (المراقبة المستمرة + الفرض + الاختبار * 2) / 3 (أو المنشور 272: (تقويم_وفرض + اختبار*2) / 3)
-  if (hasExam) {
-    const finalAvg = (continuousAndTest + exam * 2) / 3;
-    return { termAvg: Number(finalAvg.toFixed(2)), isPendingExam: false };
-  }
-
-  // في حال عدم رصد الاختبار بعد: يكون المعدل الحالي هو معدل المراقبة المستمرة والفرض
-  return { termAvg: Number(continuousAndTest.toFixed(2)), isPendingExam: true };
 }
 
 // جلب قائمة التلاميذ ونقاطهم لقسم معين (للأستاذ فقط)
@@ -103,6 +66,7 @@ export async function GET(req: NextRequest) {
         notebook2Score: g?.notebook2Score ?? "",
         bonusScore: g?.bonusScore ?? "",
         continuousScore: g?.continuousScore ?? "",
+        continuousAdjusted: g?.continuousAdjusted,
         test1Score: g?.test1Score ?? "",
         test2Score: g?.test2Score ?? "",
         continuousMonitoring: g?.continuousMonitoring ?? "",
@@ -199,14 +163,16 @@ export async function POST(req: NextRequest) {
       const examRaw = clamp(item.examScore, 20);
       const exam = examRaw === "" || examRaw === undefined ? undefined : examRaw;
 
-      const numCont = typeof cont === "number" ? cont : undefined;
+      // التقويم المعتمد (قرار الأستاذ) يتقدم على المحسوب ولا يضيع عند حفظ الخانات
+      const adj = existingIdx >= 0 ? adjustedContinuous(allGrades[existingIdx]) : undefined;
+      const numCont = adj ?? (typeof cont === "number" ? cont : undefined);
       const numT1 = typeof t1 === "number" ? t1 : undefined;
       const numT2 = typeof t2 === "number" ? t2 : undefined;
       const numExam = typeof exam === "number" ? exam : undefined;
 
       const { termAvg, isPendingExam } = calculateTermAverage(numCont, numT1, numT2, numExam);
 
-      let continuousMonitoringVal = clamp(item.continuousMonitoring, 20);
+      let continuousMonitoringVal = adj !== undefined ? (t1 === "غ" ? "غ" : undefined) : clamp(item.continuousMonitoring, 20);
       if (continuousMonitoringVal === undefined || continuousMonitoringVal === "" || continuousMonitoringVal === null) {
         if (typeof numCont === "number" && typeof numT1 === "number") {
           continuousMonitoringVal = Number(((numCont + numT1) / 2).toFixed(2));
@@ -245,12 +211,12 @@ export async function POST(req: NextRequest) {
         notebook1Score: nb1,
         notebook2Score: nb2,
         bonusScore: bon,
-        continuousScore: cont,
+        continuousScore: adj ?? cont,
         test1Score: t1,
         test2Score: t2,
         continuousMonitoring: continuousMonitoringVal,
         examScore: exam,
-        termAverage: item.termAverage ? Number(clamp(item.termAverage, 20)) : termAvg,
+        termAverage: adj === undefined && item.termAverage ? Number(clamp(item.termAverage, 20)) : termAvg,
         appreciation: apprec,
         updatedAt: new Date().toISOString(),
       };

@@ -178,6 +178,12 @@ export type StudentGradeRecord = {
   totalStudents?: number;
   classAvg?: number;
   appreciation?: string;
+  // التقويم المعتمد بقرار الأستاذ (يتقدم على المحسوب في المراقبة والمعدل والكشوف)
+  continuousAdjusted?: number;
+  continuousBase?: number | string; // التقويم قبل الاعتماد (للتراجع)
+  continuousSuggested?: number; // ما اقترحه النظام وقت الاعتماد
+  continuousAdjustReason?: string;
+  continuousAdjustedAt?: string;
   customScores?: Record<string, any>;
   evaluatedColumns?: Record<string, boolean>;
   updatedAt?: string;

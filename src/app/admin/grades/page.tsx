@@ -227,6 +227,7 @@ export type StudentGradeRow = {
   notebook2Score: string | number; // 2
   bonusScore: string | number; // نقاط إضافية
   continuousScore: string | number; // مجموع التقويم (20)
+  continuousAdjusted?: number | string; // التقويم المعتمد بقرار الأستاذ (يتقدم على المحسوب)
 
   // الفرض، المراقبة، الاختبار والمعدل
   test1Score: string | number; // الفرض (20)
@@ -298,6 +299,10 @@ export function calculateRowScores(row: Partial<StudentGradeRow>): {
     const c = parseVal(row.continuousScore);
     continuousScore = c !== null ? Math.min(20, Math.max(0, c)) : row.continuousScore;
   }
+
+  // التقويم المعتمد (قرار الأستاذ) يتقدم على المحسوب
+  const adjusted = parseVal(row.continuousAdjusted);
+  if (adjusted !== null) continuousScore = Math.min(20, Math.max(0, adjusted));
 
   // حساب المراقبة المستمرة = (الفرض + التقويم) / 2
   const isTestAbsent = row.test1Score === "غ" || row.test1Score === "غياب";
@@ -565,6 +570,7 @@ export default function AdminGradesExcelPage() {
             notebook2Score: s.notebook2Score ?? "",
             bonusScore: s.bonusScore ?? "",
             continuousScore: s.continuousScore ?? "",
+            continuousAdjusted: s.continuousAdjusted,
             test1Score: s.test1Score ?? "",
             examScore: s.examScore ?? "",
           });
@@ -584,6 +590,7 @@ export default function AdminGradesExcelPage() {
             notebook2Score: s.notebook2Score ?? "",
             bonusScore: s.bonusScore ?? "",
             continuousScore: calculated.continuousScore,
+            continuousAdjusted: s.continuousAdjusted,
             test1Score: s.test1Score ?? "",
             continuousMonitoring: calculated.continuousMonitoring,
             examScore: s.examScore ?? "",
@@ -1939,6 +1946,7 @@ export default function AdminGradesExcelPage() {
                           return (
                             <td key={colKey} className="py-1.5 px-2 border-l border-emerald-300 bg-emerald-100/70 text-emerald-950 font-black text-xs font-mono">
                               {s.continuousScore !== "" ? s.continuousScore : <span className="text-slate-300">-</span>}
+                              {s.continuousAdjusted !== undefined && s.continuousAdjusted !== "" && <span className="mr-1 text-[9px] text-emerald-700" title="تقويم معتمد بقرار الأستاذ">✎</span>}
                             </td>
                           );
                         }
