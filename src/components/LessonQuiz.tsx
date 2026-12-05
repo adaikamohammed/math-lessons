@@ -139,7 +139,7 @@ export function LessonQuiz({ lessonId, quiz }: { lessonId: string; quiz: QuizQue
             <RotateCcw className="w-3.5 h-3.5" /> أعد المحاولة
           </button>
           <Link href="/platforms" className="w-full text-[11px] font-bold text-indigo-700 underline underline-offset-2">
-            تريد المزيد من التحديات؟ جرّب تطبيقات LearnQuiz من شبكة تعلّم بلس ←
+            تريد المزيد من التحديات؟ جرّب تطبيقات LearnQuiz من شبكة تعلّم ←
           </Link>
         </div>
       )}
