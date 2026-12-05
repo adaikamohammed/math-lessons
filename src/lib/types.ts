@@ -351,7 +351,7 @@ export function realFeatureMetric(
   if (!stat) return { views: 0, uniqueDevicesCount: 0 };
   const deviceCount = stat.viewedDevices?.length || 0;
   if (siteAnalytics?.featureBaselineRemoved) {
-    return { views: Math.max(0, stat.views || 0), uniqueDevicesCount: Math.max(stat.uniqueDevicesCount || 0, deviceCount) };
+    return { views: Math.max(0, stat.views || 0, deviceCount), uniqueDevicesCount: Math.max(stat.uniqueDevicesCount || 0, deviceCount) };
   }
   const base = LEGACY_FEATURE_BASELINE[featureKey] || { views: 0, uniqueDevicesCount: 0 };
   return { views: Math.max(0, (stat.views || 0) - base.views), uniqueDevicesCount: deviceCount };

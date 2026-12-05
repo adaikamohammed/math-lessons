@@ -95,7 +95,9 @@ export async function POST(req: NextRequest) {
     }
     // إصلاح عدّادات سالبة نتجت عن دمج حفظين متزامنين مع التنظيف أعلاه
     for (const stat of Object.values(data.siteAnalytics.featureStats)) {
-      if ((stat.views || 0) < 0) stat.views = 0;
+      // المشاهدات لا تقل منطقياً عن عدد الأجهزة التي شاهدت الخدمة فعلاً
+      const floor = stat.viewedDevices?.length || 0;
+      if ((stat.views || 0) < floor) stat.views = floor;
     }
 
     const now = new Date();
