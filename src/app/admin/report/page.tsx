@@ -118,7 +118,7 @@ export default function MonthlyReportPage() {
             )}
           </section>
 
-          <section className="grid sm:grid-cols-2 gap-4">
+          <section className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="space-y-1.5">
               <h2 className="text-xs font-black text-slate-800">الدروس الأكثر مشاهدة (إجمالاً)</h2>
               {report.topLessons.length === 0 ? (
@@ -149,7 +149,7 @@ export default function MonthlyReportPage() {
             </div>
           </section>
 
-          <section className="grid sm:grid-cols-2 gap-4">
+          <section className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="space-y-1.5">
               <h2 className="text-xs font-black text-slate-800">دروس يخطئ فيها التلاميذ أكثر (الاختبار القصير)</h2>
               {report.hardestQuizLessons.length === 0 ? (

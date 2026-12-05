@@ -119,7 +119,7 @@ export default function ParentsPage() {
           <span>مواعيد استقبال وتشاور الأستاذ في المؤسسة:</span>
         </div>
 
-        <div className="grid sm:grid-cols-2 gap-2 text-xs">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
           {/* الموعد الرسمي */}
           <div className="bg-emerald-50/70 p-3 rounded-xl border border-emerald-100 space-y-1">
             <div className="flex items-center justify-between text-emerald-800 font-black text-[11px]">

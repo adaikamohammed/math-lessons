@@ -219,7 +219,7 @@ export default function DailyStats() {
             </div>
           </div>
 
-          <div className="grid gap-4">
+          <div className="grid grid-cols-1 gap-4">
             <CalendarHeatmap days={data.days} selected={sel?.date} onSelect={setDate} />
             <WeekHourHeatmap days={bars} />
           </div>
@@ -256,7 +256,7 @@ export default function DailyStats() {
                   لا توجد بيانات دقيقة لهذا اليوم{data.since && sel.date < data.since ? ` (القياس الدقيق بدأ في ${data.since})` : ""}.
                 </p>
               ) : (
-                <div className="grid lg:grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
                   {/* الساعات */}
                   <div className="rounded-xl border border-slate-200 p-3">
                     <h5 className="text-xs font-black text-slate-700 mb-2">متى دخلوا؟ (أجهزة جديدة في كل ساعة)</h5>
@@ -322,9 +322,9 @@ export default function DailyStats() {
                   {sel.flows.length > 0 && (
                     <div className="rounded-xl border border-slate-200 p-3 lg:col-span-2">
                       <h5 className="text-xs font-black text-slate-700 mb-2">أشهر مسارات التنقل</h5>
-                      <ul className="grid sm:grid-cols-2 gap-1.5">
+                      <ul className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
                         {sel.flows.slice(0, 8).map((f) => (
-                          <li key={`${f.from}>${f.to}`} className="flex items-center gap-1.5 text-[11px] font-bold text-slate-700 bg-slate-50 rounded-lg px-2 py-1.5">
+                          <li key={`${f.from}>${f.to}`} className="min-w-0 flex items-center gap-1.5 text-[11px] font-bold text-slate-700 bg-slate-50 rounded-lg px-2 py-1.5">
                             <span className="truncate max-w-[40%]">{label(f.from)}</span>
                             <ArrowLeft className="w-3 h-3 text-slate-400 shrink-0" />
                             <span className="truncate flex-1">{label(f.to)}</span>

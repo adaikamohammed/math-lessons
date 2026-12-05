@@ -1262,8 +1262,8 @@ function Dashboard({ onLogout }: { onLogout: () => void }) {
 
       {/* الشريط العلوي */}
       <div className="bg-white p-3.5 rounded-2xl border border-slate-100 shadow-2xs space-y-3">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-3 min-w-0">
             <img
               src="/icons/icon-192.png"
               alt="شعار التطبيق"
@@ -1274,7 +1274,7 @@ function Dashboard({ onLogout }: { onLogout: () => void }) {
               <p className="text-[11px] text-emerald-700 font-bold">متوسطة المجاهد باهي علي — مادة الرياضيات</p>
             </div>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <Link
               href="/admin/report"
               className="flex items-center gap-1 text-xs text-slate-600 hover:text-emerald-700 px-3 py-1.5 rounded-xl border border-slate-200 transition"

@@ -92,7 +92,7 @@ export function LessonQuiz({ lessonId, quiz }: { lessonId: string; quiz: QuizQue
                 </button>
               )
             )}
-            <div className="grid gap-1.5">
+            <div className="grid grid-cols-1 gap-1.5">
               {q.choices.map((c, ci) => {
                 const isCorrect = ci === q.correctIndex;
                 const isPicked = ci === picked;
