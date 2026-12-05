@@ -1,5 +1,6 @@
 "use client";
 
+import { PageHeader, PAGE_SHELL } from "@/components/PageHeader";
 import { useEffect, useState, useMemo } from "react";
 import Link from "next/link";
 import {
@@ -62,38 +63,8 @@ export default function ParentsPage() {
   };
 
   return (
-    <div className="pb-16 pt-3 fade-up space-y-4">
-      {/* رأس الصفحة وزر الرجوع */}
-      <div className="flex items-center gap-3 bg-white p-3.5 rounded-2xl border border-sky-100 shadow-2xs">
-        <Link
-          href="/"
-          className="w-10 h-10 rounded-xl bg-sky-50 border border-sky-200 flex items-center justify-center text-sky-700 hover:bg-sky-100 active:scale-95 transition shrink-0"
-          aria-label="الرجوع"
-        >
-          <ArrowRight className="w-5 h-5" />
-        </Link>
-        <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap items-center justify-between gap-1.5">
-            <div className="flex items-center gap-1.5">
-              <h1 className="text-base font-black text-slate-900 truncate">
-                أولياء أود استقبالهم
-              </h1>
-              <span className="text-[11px] bg-sky-100 text-sky-800 font-black px-2 py-0.5 rounded-full border border-sky-200">
-                لصالح أبنائكم 🤝
-              </span>
-            </div>
-            <FeatureViewBadge
-              featureKey="parents"
-              trackOnMount={true}
-              size="xs"
-              variant="sky"
-            />
-          </div>
-          <p className="text-[11px] text-slate-500 font-bold truncate">
-            الأستاذ محمد عدايكة — متوسطة المجاهد باهي علي
-          </p>
-        </div>
-      </div>
+    <div className={PAGE_SHELL}>
+      <PageHeader title="أولياء أود استقبالهم" subtitle="الأستاذ محمد عدايكة — متوسطة المجاهد باهي علي" icon="🤝" badge={<FeatureViewBadge featureKey="parents" trackOnMount={true} size="xs" variant="sky" />} />
 
       {/* بنر توضيحي لطيف ومطمئن للأولياء */}
       <div className="relative overflow-hidden bg-gradient-to-br from-sky-600 via-blue-600 to-teal-700 rounded-3xl p-4 sm:p-5 text-white shadow-md shadow-sky-600/15 border border-sky-400/30 space-y-2.5">

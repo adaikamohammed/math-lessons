@@ -1,5 +1,6 @@
 "use client";
 
+import { PageHeader, PAGE_SHELL } from "@/components/PageHeader";
 import { useState, useEffect, useMemo } from "react";
 import Link from "next/link";
 import {
@@ -146,27 +147,8 @@ export default function AnnouncementsPage() {
   }, [announcements, selectedCategory, searchQuery]);
 
   return (
-    <div className="pb-16 pt-3 fade-up space-y-4 max-w-3xl mx-auto px-2" dir="rtl">
-      {/* 1. الشريط العلوي مع زر العودة */}
-      <div className="flex items-center justify-between bg-white p-3.5 rounded-2xl border border-slate-200 shadow-2xs">
-        <Link
-          href="/"
-          className="inline-flex items-center gap-1.5 text-xs font-black text-slate-600 hover:text-emerald-700 transition"
-        >
-          <ArrowRight className="w-4 h-4 text-slate-400" />
-          <span>العودة للدروس</span>
-        </Link>
-
-        <div className="flex items-center gap-2">
-          <span className="text-xs sm:text-sm font-black text-slate-900">
-            سجل الإعلانات والتنبيهات المدرسية 📢
-          </span>
-        </div>
-
-        <span className="text-[11px] font-black text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200">
-          {filtered.length} إعلان
-        </span>
-      </div>
+    <div className={PAGE_SHELL} dir="rtl">
+      <PageHeader title="سجل الإعلانات والتنبيهات" icon="📢" badge={<span className="text-[11px] font-black text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200">{filtered.length} إعلان</span>} />
 
       {/* 2. شريط البحث والفلترة حسب الفئة */}
       <div className="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-2xs space-y-3">

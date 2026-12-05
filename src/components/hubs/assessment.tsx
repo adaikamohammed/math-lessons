@@ -1,5 +1,6 @@
 "use client";
 
+import { PageHeader, PAGE_SHELL } from "@/components/PageHeader";
 import { useState } from "react";
 import Link from "next/link";
 import {
@@ -40,30 +41,8 @@ export default function AssessmentPage() {
   const ratingInfo = getRatingInfo(totalCalc);
 
   return (
-    <div className="pb-16 pt-3 fade-up space-y-4">
-      {/* رأس الصفحة مع زر الرجوع */}
-      <div className="flex items-center gap-3 bg-white p-3.5 rounded-2xl border border-emerald-100 shadow-2xs">
-        <Link
-          href="/"
-          className="w-10 h-10 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center justify-center text-emerald-700 hover:bg-emerald-100 active:scale-95 transition shrink-0"
-          aria-label="الرجوع"
-        >
-          <ArrowRight className="w-5 h-5" />
-        </Link>
-        <div className="min-w-0 flex-1">
-          <div className="flex items-center gap-2">
-            <h1 className="text-base font-black text-slate-900 truncate">
-              ميثاق التقويم المستمر (20 / 20)
-            </h1>
-            <span className="text-[10px] bg-emerald-100 text-emerald-800 font-black px-2 py-0.5 rounded-md border border-emerald-200">
-              شفافية كاملة ⚖️
-            </span>
-          </div>
-          <p className="text-[11px] text-slate-500 font-bold truncate">
-            الأستاذ محمد عدايكة — متوسطة المجاهد باهي علي
-          </p>
-        </div>
-      </div>
+    <div className={PAGE_SHELL}>
+      <PageHeader title="ميثاق التقويم المستمر (20 / 20)" subtitle="الأستاذ محمد عدايكة — متوسطة المجاهد باهي علي" icon="⚖️" />
 
       {/* بنر الميثاق والحديث النبوي الشريف */}
       <div className="relative overflow-hidden bg-gradient-to-br from-emerald-850 via-teal-800 to-emerald-950 rounded-3xl p-5 text-white shadow-md shadow-emerald-900/20 border border-emerald-700/30 space-y-3">

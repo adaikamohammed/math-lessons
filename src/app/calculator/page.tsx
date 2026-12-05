@@ -1,5 +1,6 @@
 "use client";
 
+import { PageHeader, PAGE_SHELL } from "@/components/PageHeader";
 import { useState, useMemo } from "react";
 import Link from "next/link";
 import {
@@ -45,39 +46,27 @@ export default function SimpleMathCalculatorPage() {
   }, [average]);
 
   return (
-    <div className="pb-16 pt-3 max-w-2xl mx-auto space-y-4 fade-up px-3" dir="rtl">
-      {/* شريط علوي بسيط */}
-      <div className="flex flex-wrap items-center justify-between gap-2 bg-white p-3 rounded-2xl border border-slate-200 shadow-2xs">
-        <Link
-          href="/"
-          className="inline-flex items-center gap-1.5 text-xs font-black text-slate-600 hover:text-emerald-700 transition"
-        >
-          <ArrowRight className="w-4 h-4 text-slate-400" />
-          <span>الدروس</span>
-        </Link>
-        <span className="text-xs font-black text-slate-800">
-          محاكي معدل الرياضيات 🧮
-        </span>
-        <FeatureViewBadge
-          featureKey="calculator"
-          trackOnMount={true}
-          size="xs"
-          variant="teal"
-          compactDevices
-        />
-        <button
-          type="button"
-          onClick={() => {
-            setEvalScore(15);
-            setQuizScore(14);
-            setExamScore(16);
-          }}
-          className="text-xs font-bold text-slate-500 hover:text-slate-800 flex items-center gap-1 cursor-pointer"
-        >
-          <RotateCcw className="w-3.5 h-3.5" />
-          <span>إعادة</span>
-        </button>
-      </div>
+    <div className={PAGE_SHELL} dir="rtl">
+      <PageHeader
+        title="محاكي معدل الرياضيات"
+        subtitle="احسب معدّلك بتجريب النقاط"
+        icon="🧮"
+        badge={<FeatureViewBadge featureKey="calculator" trackOnMount={true} size="xs" variant="teal" compactDevices />}
+        actions={
+          <button
+            type="button"
+            onClick={() => {
+              setEvalScore(15);
+              setQuizScore(14);
+              setExamScore(16);
+            }}
+            className="text-xs font-bold text-slate-500 hover:text-slate-800 flex items-center gap-1 cursor-pointer"
+          >
+            <RotateCcw className="w-3.5 h-3.5" />
+            <span>إعادة</span>
+          </button>
+        }
+      />
 
       {/* 1. اختيار المستوى الدراسي بلمسة واحدة */}
       <div className="bg-white p-3 rounded-2xl border border-slate-200 shadow-2xs space-y-2">

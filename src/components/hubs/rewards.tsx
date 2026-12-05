@@ -1,5 +1,6 @@
 "use client";
 
+import { PageHeader, PAGE_SHELL } from "@/components/PageHeader";
 import { useEffect, useState, useMemo } from "react";
 import Link from "next/link";
 import {
@@ -82,31 +83,8 @@ export default function RewardsPage() {
   const totalCount = filteredStudents.length;
 
   return (
-    <div className="pb-16 pt-3 space-y-6 fade-up">
-      {/* رأس الصفحة وزر الرجوع */}
-      <div className="flex flex-wrap items-center justify-between gap-2 bg-white p-3.5 rounded-2xl border border-slate-100 shadow-2xs">
-        <Link
-          href="/"
-          className="flex items-center gap-1.5 text-xs font-bold text-slate-600 hover:text-emerald-700 bg-slate-50 hover:bg-emerald-50 px-3 py-1.5 rounded-xl border border-slate-200 hover:border-emerald-200 transition"
-        >
-          <ArrowRight className="w-4 h-4" />
-          <span>الرئيسية</span>
-        </Link>
-        <FeatureViewBadge
-          featureKey="rewards"
-          trackOnMount={true}
-          size="sm"
-          variant="amber"
-        />
-        <div className="text-right">
-          <span className="text-[10px] font-black text-amber-700 bg-amber-50 px-2.5 py-0.5 rounded-full border border-amber-200">
-            مبادرة تحفيزية رسمية 🌟
-          </span>
-          <h1 className="text-sm sm:text-base font-black text-slate-900 mt-0.5">
-            تحدي التفوق والهدايا والجوائز
-          </h1>
-        </div>
-      </div>
+    <div className={PAGE_SHELL}>
+      <PageHeader title="تحدي التفوق والهدايا والجوائز" subtitle="مبادرة تحفيزية رسمية" icon="🌟" badge={<FeatureViewBadge featureKey="rewards" trackOnMount={true} size="xs" variant="amber" />} />
 
       {/* بطاقة الواجهة الترحيبية والتحفيزية الفاخرة */}
       <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-emerald-850 via-teal-900 to-slate-900 text-white p-6 sm:p-8 shadow-xl border border-emerald-700/40">

@@ -1,5 +1,6 @@
 "use client";
 
+import { PageHeader, PAGE_SHELL } from "@/components/PageHeader";
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import {
@@ -64,34 +65,8 @@ export default function HonorRollPage() {
   };
 
   return (
-    <div className="pb-16 pt-3 fade-up space-y-4">
-      {/* رأس الصفحة مع زر الرجوع */}
-      <div className="flex items-center gap-3 bg-white p-3.5 rounded-2xl border border-slate-100 shadow-2xs">
-        <Link
-          href="/"
-          className="w-10 h-10 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-center text-slate-600 hover:bg-slate-100 active:scale-95 transition shrink-0"
-          aria-label="الرجوع"
-        >
-          <ArrowRight className="w-5 h-5" />
-        </Link>
-        <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap items-center justify-between gap-1.5">
-            <div className="flex items-center gap-1.5">
-              <h1 className="text-base font-black text-slate-900 truncate">لوحة الشرف | نجوم الرياضيات</h1>
-              <span className="text-amber-500 text-sm">✨</span>
-            </div>
-            <FeatureViewBadge
-              featureKey="honor"
-              trackOnMount={true}
-              size="xs"
-              variant="amber"
-            />
-          </div>
-          <p className="text-[11px] text-slate-500 font-bold truncate">
-            الأستاذ محمد عدايكة — متوسطة المجاهد باهي علي
-          </p>
-        </div>
-      </div>
+    <div className={PAGE_SHELL}>
+      <PageHeader title="لوحة الشرف | نجوم الرياضيات" subtitle="الأستاذ محمد عدايكة — متوسطة المجاهد باهي علي" icon="✨" badge={<FeatureViewBadge featureKey="honor" trackOnMount={true} size="xs" variant="amber" />} />
 
       {/* بنر تشجيعي جذاب وراقي */}
       <div className="relative overflow-hidden bg-gradient-to-br from-amber-500 via-amber-600 to-emerald-700 rounded-3xl p-5 text-white shadow-lg shadow-amber-500/15">

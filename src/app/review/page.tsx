@@ -1,3 +1,4 @@
+import { PageHeader, PAGE_SHELL } from "@/components/PageHeader";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, ChevronDown, ChevronLeft, ListChecks } from "lucide-react";
@@ -16,14 +17,8 @@ export default async function ReviewPage() {
   const lessons = new Map(data.lessons.map((l) => [l.id, l]));
 
   return (
-    <div className="pb-16 pt-3 space-y-4 fade-up">
-      <div className="flex items-center gap-3 bg-white p-3.5 rounded-2xl border border-slate-100 shadow-2xs">
-        <Link href="/" aria-label="الرجوع" className="w-10 h-10 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-center text-slate-600 shrink-0"><ArrowRight className="w-5 h-5" /></Link>
-        <div>
-          <h1 className="text-base font-black text-slate-900">📝 ماذا تراجع للاختبار؟</h1>
-          <p className="text-[11px] text-slate-500 font-bold">الدروس والملفات التي حدّدها الأستاذ لكل اختبار</p>
-        </div>
-      </div>
+    <div className={PAGE_SHELL}>
+      <PageHeader title="ماذا تراجع للاختبار؟" subtitle="الدروس والملفات التي حدّدها الأستاذ لكل اختبار" icon="📝" />
 
       {reviews.length === 0 && <p className="text-center text-xs text-slate-500 py-12">لم ينشر الأستاذ قائمة مراجعة بعد.</p>}
 

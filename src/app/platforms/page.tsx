@@ -1,3 +1,4 @@
+import { PageHeader, PAGE_SHELL } from "@/components/PageHeader";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, ExternalLink, Star } from "lucide-react";
@@ -13,14 +14,8 @@ export default function PlatformsPage() {
   const others = NETWORK.filter((a) => a.group === "students" && a.id !== "learnplus" && !a.quizOf);
   const teachers = NETWORK.filter((a) => a.group === "teachers");
   return (
-    <div className="pb-16 pt-3 space-y-5 fade-up">
-      <div className="flex items-center gap-3 bg-white p-3.5 rounded-2xl border border-slate-100 shadow-2xs">
-        <Link href="/" aria-label="الرجوع" className="w-10 h-10 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-center text-slate-600 shrink-0"><ArrowRight className="w-5 h-5" /></Link>
-        <div>
-          <h1 className="text-base font-black text-slate-900">🌐 شبكة تعلّم</h1>
-          <p className="text-[11px] text-slate-500 font-bold">رؤية متكاملة للتعليم الرقمي — من تطوير AdaikaTech</p>
-        </div>
-      </div>
+    <div className={PAGE_SHELL}>
+      <PageHeader title="شبكة تعلّم" subtitle="رؤية متكاملة للتعليم الرقمي — من تطوير AdaikaTech" icon="🌐" />
 
       <p className="text-xs text-slate-700 font-bold leading-relaxed bg-emerald-50/60 border border-emerald-100 rounded-2xl p-3.5">
         نسعى لرقمنة وتطوير التعليم في الجزائر. هذا الموقع جزء من «شبكة تعلّم»: منصة أم للدروس، وتطبيقات للتدرّب بالاختبارات، وأدوات للمعدل والملفات والمجتمع، وأخرى تعين الأستاذ. كل ما يهمّك كتلميذ أو ولي في الأقسام الأولى، وللأساتذة قسم أخير.

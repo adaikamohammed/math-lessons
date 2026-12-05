@@ -503,7 +503,7 @@ export default function GradesLookupPage() {
   }, [simScores, result]);
 
   return (
-    <div className="pb-16 pt-4 max-w-4xl mx-auto space-y-6 fade-up px-3" dir="rtl">
+    <div className="pb-16 pt-3 max-w-3xl mx-auto space-y-4 fade-up" dir="rtl">
       {/* رأس الصفحة الترحيبي */}
       <div className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/90 shadow-sm relative overflow-hidden">
         <div className="absolute top-0 right-0 w-48 h-48 bg-gradient-to-br from-emerald-500/10 to-transparent rounded-full blur-2xl pointer-events-none" />
