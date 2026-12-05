@@ -327,6 +327,7 @@ export type SiteAnalyticsData = {
   knownDevices?: Record<string, KnownDeviceSummary>; // key: visitorId
   recentEvents?: AnalyticsEventLog[]; // last ~150-200 events
   quizStats?: Record<string, Record<string, { attempts: number; correct: number }>>; // إحصاءات مجهولة للاختبارات القصيرة: [lessonId][questionId]
+  ratings?: Record<string, Record<string, number>>; // تقييم الدروس بالنجوم 1–5: [lessonId][deviceId] (لكل جهاز تقييم واحد قابل للتعديل)
 };
 
 /** أرقام تقديرية كانت تُضاف سابقاً فوق العدّ الحقيقي؛ تُستعمل الآن فقط لإزالتها من القيم المخزّنة */

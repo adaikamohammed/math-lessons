@@ -23,6 +23,7 @@ import { Loading, Empty } from "@/components/ui";
 import { trackAnalyticsEvent } from "@/lib/analyticsClient";
 import { markLessonSeen } from "@/lib/progress";
 import { LessonQuiz } from "@/components/LessonQuiz";
+import { LessonShareRate } from "@/components/LessonShareRate";
 
 type Neighbor = { id: string; title: string; number: number };
 
@@ -205,6 +206,8 @@ export function LessonView({
           )}
         </div>
       </div>
+
+      {lesson && <LessonShareRate lessonId={lesson.id} title={lesson.title} />}
 
       {loading ? (
         <Loading />
