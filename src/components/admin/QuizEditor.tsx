@@ -5,6 +5,7 @@ import { createPortal } from "react-dom";
 import { CheckCircle2, ListChecks, Loader2, Plus, Trash2, X } from "lucide-react";
 import type { Lesson, QuizQuestion } from "@/lib/types";
 import { QUIZ_LIMITS } from "@/lib/quiz";
+import { DIRECTED_QUIZZES } from "@/lib/seed/directedQuizzes";
 
 const newQuestion = (): QuizQuestion => ({
   id: `q_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
@@ -46,6 +47,13 @@ export function QuizEditor({
       document.body.style.overflow = prev;
     };
   }, []);
+
+  const ready = DIRECTED_QUIZZES[lesson.id];
+  const loadReady = () => {
+    if (!ready) return;
+    if (questions.length > 0 && !window.confirm("سيتم استبدال الأسئلة الحالية بالأسئلة الجاهزة (لن تُحفظ إلا بعد ضغط حفظ). متابعة؟")) return;
+    setQuestions(ready.map((q) => ({ ...q, choices: [...q.choices] })));
+  };
 
   const update = (index: number, patch: Partial<QuizQuestion>) =>
     setQuestions((qs) => qs.map((q, i) => (i === index ? { ...q, ...patch } : q)));
@@ -124,6 +132,15 @@ export function QuizEditor({
         </div>
 
         <div className="p-4 space-y-4 overflow-y-auto">
+          {ready && (
+            <button
+              type="button"
+              onClick={loadReady}
+              className="w-full py-2.5 rounded-xl bg-indigo-50 border border-indigo-200 text-indigo-800 text-xs font-black hover:bg-indigo-100"
+            >
+              ✨ تحميل {ready.length} أسئلة جاهزة لهذا الملف (راجعها ثم اضغط حفظ)
+            </button>
+          )}
           {questions.length === 0 && (
             <p className="text-xs text-center text-slate-500 py-6">
               لا توجد أسئلة بعد. أضف سؤالاً ليظهر الاختبار للتلاميذ أسفل الدرس (يصحَّح فوراً على هاتف التلميذ).
