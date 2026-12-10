@@ -98,7 +98,7 @@ export default function GradesPortalPanel() {
           <span className={`text-[11px] font-black ${note.ok ? "text-emerald-700" : "text-rose-700"}`}>{note.text}</span>
         ) : (
           <span className="text-[10px] text-slate-500 font-medium">
-            يُطبَّق على الموقع وعلى تطبيق الهاتف معاً. أنت كأستاذ تبقى قادراً على معاينة الصفحة.
+            يُطبَّق على الجميع (الموقع وتطبيق الهاتف، وحتى أنت كأستاذ) إلى أن تفتحه.
           </span>
         )}
         {dirty && open !== null && (

@@ -98,7 +98,8 @@ export default function GradesLookupPage() {
       .then((d) => setPortal({ open: d.open !== false, message: d.message || "", isAdmin: !!d.isAdmin }))
       .catch(() => setPortal({ open: true, message: "", isAdmin: false }));
   }, []);
-  const portalClosed = portal !== null && !portal.open && !portal.isAdmin;
+  // الغلق يشمل الجميع، حتى الأستاذ المسجّل
+  const portalClosed = portal !== null && !portal.open;
 
   const [selectedClass, setSelectedClass] = useState<string>("1م1");
   const [studentName, setStudentName] = useState<string>("");
@@ -584,14 +585,6 @@ export default function GradesLookupPage() {
         </div>
       </Link>
 
-      {/* الأستاذ يرى الصفحة رغم الغلق: تنبيه بأنها مغلقة للأولياء */}
-      {portal && !portal.open && portal.isAdmin && (
-        <div className="rounded-2xl bg-amber-50 border border-amber-300 p-3 text-xs font-bold text-amber-900 print:hidden">
-          🔒 الفضاء مغلق حالياً للأولياء. أنت تراه لأنك مسجّل كأستاذ.
-          {portal.message && <span className="block mt-1 font-medium whitespace-pre-line">ملاحظتك: {portal.message}</span>}
-        </div>
-      )}
-
       {/* الفضاء مغلق: رسالة الأستاذ بدل نموذج البحث */}
       {portalClosed ? (
         <div className="bg-white rounded-3xl p-6 sm:p-8 border-2 border-amber-200 shadow-sm text-center space-y-3 print:hidden">
@@ -603,6 +596,11 @@ export default function GradesLookupPage() {
             {portal?.message || "سيُعاد فتحه قريباً، شكراً لتفهمكم."}
           </p>
           <p className="text-[11px] text-slate-400 font-medium">— الأستاذ محمد عدايكة</p>
+          {portal?.isAdmin && (
+            <Link href="/admin" className="inline-block mt-1 px-3 py-1.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-[11px] font-black">
+              أنت مسجّل كأستاذ: افتح الفضاء من لوحة الإدارة لرؤية النقاط
+            </Link>
+          )}
         </div>
       ) : (
       <>

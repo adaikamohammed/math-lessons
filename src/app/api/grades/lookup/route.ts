@@ -1,7 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getLessonsData } from "@/lib/storage";
 import { getClientIp, isLimited, recordHit } from "@/lib/rateLimit";
-import { verifyAdminSession } from "@/lib/auth";
 import { getGradesPortal, closedMessage } from "@/lib/gradesPortal";
 
 export const dynamic = "force-dynamic";
@@ -91,8 +90,8 @@ export async function POST(req: NextRequest) {
     }
 
     const data = await getLessonsData();
-    // الفضاء مغلق من طرف الأستاذ: نرد بملاحظته (الأستاذ نفسه يبقى قادراً على المعاينة)
-    if (!getGradesPortal(data).open && !(await verifyAdminSession())) {
+    // الفضاء مغلق من طرف الأستاذ: نرد بملاحظته على الجميع (حتى الأستاذ المسجّل)
+    if (!getGradesPortal(data).open) {
       return NextResponse.json(
         { error: closedMessage(data), closed: true },
         { status: 403, headers: { "Cache-Control": "no-store" } }
@@ -229,8 +228,8 @@ export async function GET(req: NextRequest) {
     }
 
     const data = await getLessonsData();
-    // الفضاء مغلق من طرف الأستاذ: نرد بملاحظته (الأستاذ نفسه يبقى قادراً على المعاينة)
-    if (!getGradesPortal(data).open && !(await verifyAdminSession())) {
+    // الفضاء مغلق من طرف الأستاذ: نرد بملاحظته على الجميع (حتى الأستاذ المسجّل)
+    if (!getGradesPortal(data).open) {
       return NextResponse.json(
         { error: closedMessage(data), closed: true },
         { status: 403, headers: { "Cache-Control": "no-store" } }
