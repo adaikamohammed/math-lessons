@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getLessonsData } from "@/lib/storage";
 import { getClientIp, isLimited, recordHit } from "@/lib/rateLimit";
+import { verifyAdminSession } from "@/lib/auth";
+import { getGradesPortal, closedMessage } from "@/lib/gradesPortal";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -89,6 +91,13 @@ export async function POST(req: NextRequest) {
     }
 
     const data = await getLessonsData();
+    // الفضاء مغلق من طرف الأستاذ: نرد بملاحظته (الأستاذ نفسه يبقى قادراً على المعاينة)
+    if (!getGradesPortal(data).open && !(await verifyAdminSession())) {
+      return NextResponse.json(
+        { error: closedMessage(data), closed: true },
+        { status: 403, headers: { "Cache-Control": "no-store" } }
+      );
+    }
     const roster = data.studentRoster || [];
     const gradeRecords = data.gradebookRecords || [];
 
@@ -220,6 +229,13 @@ export async function GET(req: NextRequest) {
     }
 
     const data = await getLessonsData();
+    // الفضاء مغلق من طرف الأستاذ: نرد بملاحظته (الأستاذ نفسه يبقى قادراً على المعاينة)
+    if (!getGradesPortal(data).open && !(await verifyAdminSession())) {
+      return NextResponse.json(
+        { error: closedMessage(data), closed: true },
+        { status: 403, headers: { "Cache-Control": "no-store" } }
+      );
+    }
     const roster = data.studentRoster || [];
 
     const students = normCls

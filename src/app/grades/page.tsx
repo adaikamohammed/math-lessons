@@ -90,6 +90,16 @@ type LookupResult = {
 };
 
 export default function GradesLookupPage() {
+  // حالة فضاء الاستعلام: يغلقه الأستاذ مع ملاحظة (null = قيد التحميل)
+  const [portal, setPortal] = useState<{ open: boolean; message: string; isAdmin: boolean } | null>(null);
+  useEffect(() => {
+    fetch("/api/grades/portal", { cache: "no-store" })
+      .then((r) => r.json())
+      .then((d) => setPortal({ open: d.open !== false, message: d.message || "", isAdmin: !!d.isAdmin }))
+      .catch(() => setPortal({ open: true, message: "", isAdmin: false }));
+  }, []);
+  const portalClosed = portal !== null && !portal.open && !portal.isAdmin;
+
   const [selectedClass, setSelectedClass] = useState<string>("1م1");
   const [studentName, setStudentName] = useState<string>("");
   const [birthDate, setBirthDate] = useState<string>("");
@@ -574,6 +584,28 @@ export default function GradesLookupPage() {
         </div>
       </Link>
 
+      {/* الأستاذ يرى الصفحة رغم الغلق: تنبيه بأنها مغلقة للأولياء */}
+      {portal && !portal.open && portal.isAdmin && (
+        <div className="rounded-2xl bg-amber-50 border border-amber-300 p-3 text-xs font-bold text-amber-900 print:hidden">
+          🔒 الفضاء مغلق حالياً للأولياء. أنت تراه لأنك مسجّل كأستاذ.
+          {portal.message && <span className="block mt-1 font-medium whitespace-pre-line">ملاحظتك: {portal.message}</span>}
+        </div>
+      )}
+
+      {/* الفضاء مغلق: رسالة الأستاذ بدل نموذج البحث */}
+      {portalClosed ? (
+        <div className="bg-white rounded-3xl p-6 sm:p-8 border-2 border-amber-200 shadow-sm text-center space-y-3 print:hidden">
+          <div className="w-14 h-14 mx-auto rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center text-2xl">🔒</div>
+          <h2 className="text-lg font-black text-slate-900" style={{ fontFamily: "'Cairo', sans-serif" }}>
+            فضاء الاستعلام عن النقاط مغلق مؤقتاً
+          </h2>
+          <p className="text-sm text-slate-700 font-bold leading-loose whitespace-pre-line">
+            {portal?.message || "سيُعاد فتحه قريباً، شكراً لتفهمكم."}
+          </p>
+          <p className="text-[11px] text-slate-400 font-medium">— الأستاذ محمد عدايكة</p>
+        </div>
+      ) : (
+      <>
       {/* نموذج البحث وتاريخ الميلاد */}
       <div className="bg-white rounded-3xl p-5 sm:p-7 border border-slate-200 shadow-sm space-y-5 print:hidden">
         <div className="flex items-center justify-between gap-2 border-b border-slate-100 pb-3">
@@ -864,6 +896,8 @@ export default function GradesLookupPage() {
           </p>
         </div>
       </div>
+      </>
+      )}
 
       {/* ─── رسالة توضيحية وطمأنة لأولياء الأمور الكرام ─── */}
       <div className="bg-gradient-to-br from-emerald-50/90 via-teal-50/70 to-white rounded-3xl p-5 sm:p-6 border border-emerald-200/90 shadow-sm space-y-4 print:hidden">

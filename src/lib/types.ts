@@ -381,6 +381,14 @@ export type LessonsData = {
   siteAnalytics?: SiteAnalyticsData;
   rewardSubmissions?: RewardProofSubmission[];
   examReviews?: ExamReview[];
+  gradesPortal?: GradesPortalState; // فتح/غلق فضاء استعلام الأولياء عن النقاط
+};
+
+/** حالة فضاء استعلام الأولياء (/grades): يغلقه الأستاذ مع ملاحظة يكتبها بنفسه */
+export type GradesPortalState = {
+  open: boolean;
+  message?: string; // سبب الغلق وموعد الفتح، يكتبه الأستاذ
+  updatedAt?: string;
 };
 
 export type RewardChallengeTierId =
