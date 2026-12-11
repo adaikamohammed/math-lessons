@@ -3,9 +3,12 @@
 import { useState, useMemo, useEffect, useRef } from "react";
 import Link from "next/link";
 import ExamVsTestStats from "./ExamVsTestStats";
+import MultiClassReport from "./report/MultiClassReport";
+import type { ReportRow } from "@/lib/classReport";
 import {
   Trophy,
   TrendingUp,
+  FileText,
   Users,
   Award,
   ArrowRight,
@@ -89,7 +92,7 @@ export default function GradesStatsDashboard({
   onBackToGradebook,
 }: GradesStatsDashboardProps) {
   // --- حالة التحكم والتصفية ---
-  const [mode, setMode] = useState<"single" | "compare" | "all" | "remediation" | "examVsTest">("single");
+  const [mode, setMode] = useState<"single" | "compare" | "all" | "remediation" | "examVsTest" | "report">("single");
   const [singleSubTab, setSingleSubTab] = useState<"distribution" | "components" | "demographics" | "support">("distribution");
   const [selectedClass, setSelectedClass] = useState<string>(currentClass);
   const [trimester, setTrimester] = useState<1 | 2 | 3>(currentTrimester);
@@ -713,6 +716,19 @@ export default function GradesStatsDashboard({
                 <TrendingUp className="w-3.5 h-3.5 text-indigo-600" />
                 <span>الفرض ↔ الاختبار</span>
               </button>
+
+              <button
+                type="button"
+                onClick={() => setMode("report")}
+                className={`px-3.5 py-1.5 rounded-xl transition cursor-pointer flex items-center gap-1.5 ${
+                  mode === "report"
+                    ? "bg-white text-slate-900 font-black shadow-xs"
+                    : "text-slate-600 hover:text-slate-900"
+                }`}
+              >
+                <FileText className="w-3.5 h-3.5 text-slate-700" />
+                <span>مقارنات شاملة وتقرير PDF</span>
+              </button>
             </div>
 
             {/* اختيار الفصل الدراسي */}
@@ -804,7 +820,7 @@ export default function GradesStatsDashboard({
             )}
 
             {/* نوع التقييم الأساسي */}
-            <div className={`flex items-center gap-1.5 flex-wrap ${mode === "examVsTest" ? "hidden" : ""}`}>
+            <div className={`flex items-center gap-1.5 flex-wrap ${mode === "examVsTest" || mode === "report" ? "hidden" : ""}`}>
               <span className="text-xs font-bold text-slate-500">نوع التقييم:</span>
               {ASSESSMENT_OPTIONS.map((opt) => (
                 <button
@@ -828,7 +844,7 @@ export default function GradesStatsDashboard({
       {/* ══════════════════════════════════════════════════════════ */}
       {/* ─── المؤشرات الستة الرئيسية (6 KPIs - بطاقات بيضاء نقية) ─── */}
       {/* ══════════════════════════════════════════════════════════ */}
-      {mode !== "all" && mode !== "examVsTest" && (
+      {mode !== "all" && mode !== "examVsTest" && mode !== "report" && (
         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
           {/* KPI 1: إجمالي المرصودين */}
           <div className="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-xs flex flex-col justify-between">
@@ -1941,6 +1957,11 @@ export default function GradesStatsDashboard({
       {/* ─── نمط 5: مقارنة الفرض بالاختبار لكل فوج ─── */}
       {mode === "examVsTest" && (
         <ExamVsTestStats rows={allStudentsData} classes={classesList} trimester={trimester} loading={loadingAll} />
+      )}
+
+      {/* ─── نمط 6: مقارنات شاملة متعددة الأفواج وتقرير رسمي ─── */}
+      {mode === "report" && (
+        <MultiClassReport rows={allStudentsData as unknown as ReportRow[]} classes={classesList} trimester={trimester} loading={loadingAll} />
       )}
 
       {/* ══════════════════════════════════════════════════════════ */}
