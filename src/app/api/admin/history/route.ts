@@ -2,12 +2,10 @@ import { NextRequest, NextResponse } from "next/server";
 import { appendAuditEntry, getSupabaseClient, readAuditLog } from "@/lib/storage";
 import { verifyAdminSession } from "@/lib/auth";
 import { BACKUP_NAME_RE } from "@/lib/audit";
+import { BACKUP_PREFIX, downloadText, listBackups, uploadPrivate } from "@/lib/privateStore";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
-
-const BUCKET_NAME = "math-assets";
-const BACKUP_PREFIX = "backups";
 
 // سجل التعديلات وقائمة النسخ الاحتياطية (للأستاذ فقط)
 export async function GET() {
@@ -18,8 +16,7 @@ export async function GET() {
   if (!supabase) return NextResponse.json({ audit: [], backups: [] });
 
   const audit = (await readAuditLog()).slice(0, 100);
-  const { data: files } = await supabase.storage.from(BUCKET_NAME).list(BACKUP_PREFIX, { limit: 1000 });
-  const backups = (files || [])
+  const backups = (await listBackups(supabase))
     .map((f) => f.name)
     .filter((name) => BACKUP_NAME_RE.test(name))
     .sort()
@@ -46,13 +43,13 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "اسم النسخة غير صالح" }, { status: 400 });
   }
 
-  const { data: blob, error: dlError } = await supabase.storage.from(BUCKET_NAME).download(`${BACKUP_PREFIX}/${name}`);
-  if (dlError || !blob) {
+  const text = await downloadText(supabase, `${BACKUP_PREFIX}/${name}`, true);
+  if (!text) {
     return NextResponse.json({ error: "تعذر تحميل النسخة المطلوبة" }, { status: 404 });
   }
   let restored: { lessons?: unknown };
   try {
-    restored = JSON.parse(await blob.text());
+    restored = JSON.parse(text);
   } catch {
     return NextResponse.json({ error: "ملف النسخة تالف" }, { status: 422 });
   }
@@ -70,13 +67,8 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "تعذرت قراءة الحالة الحالية، لم تتم الاستعادة" }, { status: 502 });
   }
   const safetyName = `pre_restore_${Date.now()}.json`;
-  const { error: safetyError } = await supabase.storage
-    .from(BUCKET_NAME)
-    .upload(`${BACKUP_PREFIX}/${safetyName}`, Buffer.from(JSON.stringify(current.data), "utf-8"), {
-      contentType: "application/json",
-      upsert: false,
-    });
-  if (safetyError) {
+  const safety = await uploadPrivate(supabase, `${BACKUP_PREFIX}/${safetyName}`, JSON.stringify(current.data), false);
+  if (!safety.ok) {
     return NextResponse.json({ error: "تعذر حفظ نسخة الأمان، لم تتم الاستعادة" }, { status: 502 });
   }
 

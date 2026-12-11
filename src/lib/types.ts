@@ -388,6 +388,7 @@ export type LessonsData = {
 export type GradesPortalState = {
   open: boolean;
   message?: string; // سبب الغلق وموعد الفتح، يكتبه الأستاذ
+  showComparison?: boolean; // إظهار مقارنة الفرض ↔ الاختبار لكل ولي (مخفية افتراضياً)
   updatedAt?: string;
 };
 

@@ -4,6 +4,7 @@ import path from "path";
 import { Lesson, LessonsData } from "./types";
 import { mergeStates } from "./merge";
 import { AUDIT_FILE, appendEntry, diffStates, type AuditEntry } from "./audit";
+import { downloadText, ensureDailyBackup, removeLegacyPublic, uploadPrivate } from "./privateStore";
 import seedLessonsData from "../../data/lessons.json";
 
 // نسخة احتياطية مضمّنة في البناء (مستوردة من data/lessons.json)
@@ -16,7 +17,8 @@ const LOCAL_UPLOADS_DIR = path.join(process.cwd(), "public", "uploads");
 const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL || "https://hpgzmbibwewzebufczrr.supabase.co";
 const SUPABASE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 const BUCKET_NAME = "math-assets";
-const FIXED_SUPABASE_DB_URL = `${SUPABASE_URL}/storage/v1/object/public/${BUCKET_NAME}/lessons-db.json`;
+// نسخة كاملة من الحالة تُحفظ في سلة خاصة (وليس في math-assets العامة، لأنها تحوي بيانات التلاميذ)
+const DB_COPY_FILE = "lessons-db.json";
 
 let supabaseClientInstance: SupabaseClient | null = null;
 
@@ -157,44 +159,19 @@ export async function getLessonsData(): Promise<LessonsData> {
     }
   }
 
-  // 2. القراءة البديلة من سلة Supabase Storage
-  try {
-    const res = await fetch(`${FIXED_SUPABASE_DB_URL}?_t=${Date.now()}`, {
-      cache: "no-store",
-      headers: {
-        "Cache-Control": "no-cache, no-store, must-revalidate",
-        Pragma: "no-cache",
-      },
-    });
-
-    if (res.ok) {
-      const json = await res.json();
-      if (Array.isArray(json.lessons) && json.lessons.length > 0) {
-        const rawResult: LessonsData = {
-          lessons: json.lessons,
-          summons: Array.isArray(json.summons) ? json.summons : [],
-          honors: Array.isArray(json.honors) ? json.honors : [],
-          penalties: Array.isArray(json.penalties) ? json.penalties : [],
-          evaluations: Array.isArray(json.evaluations) ? json.evaluations : [],
-          inspectionSessions: Array.isArray(json.inspectionSessions) ? json.inspectionSessions : [],
-          studentRoster: Array.isArray(json.studentRoster) ? json.studentRoster : [],
-          gradebookRecords: Array.isArray(json.gradebookRecords) ? json.gradebookRecords : [],
-          parentGradebookLookup: Array.isArray(json.parentGradebookLookup) ? json.parentGradebookLookup : [],
-          announcements: Array.isArray(json.announcements) ? json.announcements : [],
-          anonymousMessages: Array.isArray(json.anonymousMessages) ? json.anonymousMessages : [],
-          siteAnalytics: json.siteAnalytics || { totalVisits: 0 },
-          rewardSubmissions: Array.isArray(json.rewardSubmissions) ? json.rewardSubmissions : [],
-        };
-        const result = synchronizeStudents(rawResult);
+  // 2. القراءة البديلة من النسخة المحفوظة في السلة الخاصة
+  if (supabase) {
+    try {
+      const text = await downloadText(supabase, DB_COPY_FILE);
+      const json = text ? JSON.parse(text) : null;
+      if (json && Array.isArray(json.lessons) && json.lessons.length > 0) {
+        const result = synchronizeStudents(json as LessonsData);
         memoryCache = { data: JSON.parse(JSON.stringify(result)), timestamp: Date.now() };
-        ensureLocalDirs()
-          .then(() => fs.writeFile(LOCAL_DATA_FILE, JSON.stringify(result, null, 2), "utf-8"))
-          .catch(() => {});
         return result;
       }
+    } catch (copyErr) {
+      console.warn("[Storage] private copy read failed, trying local fallback:", copyErr);
     }
-  } catch (fetchErr) {
-    console.warn("[Storage] Direct Supabase storage fetch failed, trying local fallback:", fetchErr);
   }
 
   // 3. Local filesystem fallback
@@ -285,9 +262,10 @@ export async function readAuditLog(): Promise<AuditEntry[]> {
   const supabase = getSupabaseClient();
   if (!supabase) return [];
   try {
-    const { data: blob } = await supabase.storage.from(BUCKET_NAME).download(AUDIT_FILE);
-    if (!blob) return [];
-    const json = JSON.parse(await blob.text());
+    // السجل يحوي أسماء التلاميذ: نقرأه من السلة الخاصة، ومن العامة القديمة إن لم يُنقل بعد
+    const text = await downloadText(supabase, AUDIT_FILE, true);
+    if (!text) return [];
+    const json = JSON.parse(text);
     return Array.isArray(json) ? json : [];
   } catch {
     return [];
@@ -299,9 +277,9 @@ export async function appendAuditEntry(entry: AuditEntry): Promise<void> {
   if (!supabase) return;
   try {
     const log = appendEntry(await readAuditLog(), entry);
-    await supabase.storage
-      .from(BUCKET_NAME)
-      .upload(AUDIT_FILE, Buffer.from(JSON.stringify(log), "utf-8"), { contentType: "application/json", upsert: true });
+    const res = await uploadPrivate(supabase, AUDIT_FILE, JSON.stringify(log));
+    if (res.ok) await removeLegacyPublic(supabase, AUDIT_FILE);
+    else console.warn("[Audit] could not write audit log:", res.error);
   } catch (e) {
     console.warn("[Audit] could not write audit log:", e);
   }
@@ -362,21 +340,21 @@ async function executeSave(data: LessonsData): Promise<void> {
 
   let finalData = data;
   if (supabase) {
+    // نسخة احتياطية تلقائية مرة في اليوم، قبل أول تعديل فيه
+    await ensureDailyBackup(supabase);
     finalData = await persistState(supabase, data);
     if (change && (change.details.length > 0 || change.more > 0)) {
       await appendAuditEntry({ at: new Date().toISOString(), details: change.details, more: change.more });
     }
     const finalPayload = JSON.stringify(finalData, null, 2);
 
-    const { error: storageError } = await supabase.storage
-      .from(BUCKET_NAME)
-      .upload("lessons-db.json", Buffer.from(finalPayload, "utf-8"), {
-        contentType: "application/json",
-        upsert: true,
-      });
-    if (storageError) {
+    const copy = await uploadPrivate(supabase, DB_COPY_FILE, finalPayload);
+    if (copy.ok) {
+      // حذف النسخة القديمة التي كانت متاحة للعموم برابط مباشر
+      await removeLegacyPublic(supabase, DB_COPY_FILE);
+    } else {
       // نسخة الجدول هي المصدر الأساسي، لذا لا نفشل الحفظ بسبب نسخة الاحتياط فقط
-      console.error("Supabase Storage save error on lessons-db.json:", storageError);
+      console.error("Private copy save error on lessons-db.json:", copy.error);
     }
   }
 

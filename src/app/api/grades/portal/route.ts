@@ -14,12 +14,15 @@ export async function GET() {
     const [data, isAdmin] = await Promise.all([getLessonsData(), verifyAdminSession()]);
     const p = getGradesPortal(data);
     return NextResponse.json(
-      { open: p.open, message: p.message || "", updatedAt: p.updatedAt || null, isAdmin },
+      { open: p.open, message: p.message || "", showComparison: p.showComparison, updatedAt: p.updatedAt || null, isAdmin },
       { headers: NO_STORE }
     );
   } catch {
     // عند تعذر القراءة لا نغلق الفضاء خطأً
-    return NextResponse.json({ open: true, message: "", updatedAt: null, isAdmin: false }, { headers: NO_STORE });
+    return NextResponse.json(
+      { open: true, message: "", showComparison: false, updatedAt: null, isAdmin: false },
+      { headers: NO_STORE }
+    );
   }
 }
 
@@ -35,10 +38,16 @@ export async function POST(req: NextRequest) {
     if (typeof body?.open !== "boolean") {
       return NextResponse.json({ error: "قيمة الحالة غير صالحة" }, { status: 400 });
     }
+    if (body.showComparison !== undefined && typeof body.showComparison !== "boolean") {
+      return NextResponse.json({ error: "قيمة إظهار المقارنة غير صالحة" }, { status: 400 });
+    }
     const message = String(body.message ?? "").trim().slice(0, GRADES_PORTAL_MESSAGE_MAX);
 
     const data = await getLessonsData();
-    data.gradesPortal = { open: body.open, message, updatedAt: new Date().toISOString() };
+    // إن لم يُرسل الزر قيمة المقارنة نُبقي القيمة المحفوظة
+    const showComparison =
+      typeof body.showComparison === "boolean" ? body.showComparison : getGradesPortal(data).showComparison;
+    data.gradesPortal = { open: body.open, message, showComparison, updatedAt: new Date().toISOString() };
     await saveLessonsData(data);
 
     return NextResponse.json({ success: true, ...data.gradesPortal }, { headers: NO_STORE });

@@ -9,6 +9,7 @@ export default function GradesPortalPanel() {
   const [open, setOpen] = useState<boolean | null>(null);
   const [message, setMessage] = useState("");
   const [savedMessage, setSavedMessage] = useState("");
+  const [showComparison, setShowComparison] = useState(false);
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState<{ ok: boolean; text: string } | null>(null);
 
@@ -19,24 +20,36 @@ export default function GradesPortalPanel() {
         setOpen(d.open !== false);
         setMessage(d.message || "");
         setSavedMessage(d.message || "");
+        setShowComparison(d.showComparison === true);
       })
       .catch(() => setNote({ ok: false, text: "تعذر قراءة حالة الفضاء" }));
   }, []);
 
-  const save = async (nextOpen: boolean) => {
+  const save = async (nextOpen: boolean, nextShow: boolean = showComparison) => {
     setBusy(true);
     setNote(null);
     try {
       const res = await fetch("/api/grades/portal", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ open: nextOpen, message }),
+        body: JSON.stringify({ open: nextOpen, message, showComparison: nextShow }),
       });
       const d = await res.json();
       if (!res.ok) throw new Error(d.error || "تعذر الحفظ");
       setOpen(d.open);
       setSavedMessage(d.message || "");
-      setNote({ ok: true, text: d.open ? "✅ الفضاء مفتوح للأولياء" : "🔒 الفضاء مغلق، وتظهر ملاحظتك للأولياء" });
+      const showChanged = d.showComparison !== showComparison;
+      setShowComparison(d.showComparison === true);
+      setNote({
+        ok: true,
+        text: showChanged
+          ? d.showComparison
+            ? "📊 مقارنة الفرض ↔ الاختبار ظاهرة الآن لكل ولي (لابنه فقط)"
+            : "🙈 مقارنة الفرض ↔ الاختبار مخفية عن الأولياء"
+          : d.open
+            ? "✅ الفضاء مفتوح للأولياء"
+            : "🔒 الفضاء مغلق، وتظهر ملاحظتك للأولياء",
+      });
     } catch (e: any) {
       setNote({ ok: false, text: e.message || "تعذر الحفظ" });
     } finally {
@@ -75,6 +88,27 @@ export default function GradesPortalPanel() {
           }`}
         >
           {busy ? "جارٍ الحفظ…" : open ? "🔒 غلق الفضاء" : "🔓 فتح الفضاء"}
+        </button>
+      </div>
+
+      <div className="flex items-center justify-between gap-2 flex-wrap p-2.5 rounded-xl bg-white/80 border border-slate-200">
+        <div>
+          <div className="text-[11px] font-black text-slate-800">📊 مقارنة الفرض ↔ الاختبار في كشف كل تلميذ</div>
+          <div className={`text-[10px] font-bold ${showComparison ? "text-indigo-700" : "text-slate-500"}`}>
+            {showComparison
+              ? "ظاهرة: كل ولي يرى الفرق بين فرض ابنه واختباره، مع متوسط الفوج بلا أسماء"
+              : "مخفية: أظهرها بعد إعلان النتائج في القسم"}
+          </div>
+        </div>
+        <button
+          type="button"
+          disabled={busy || open === null}
+          onClick={() => save(open ?? true, !showComparison)}
+          className={`px-3 py-1.5 rounded-lg text-[11px] font-black text-white transition disabled:opacity-50 ${
+            showComparison ? "bg-slate-600 hover:bg-slate-700" : "bg-indigo-600 hover:bg-indigo-700"
+          }`}
+        >
+          {showComparison ? "🙈 إخفاء المقارنة" : "📊 إظهار المقارنة"}
         </button>
       </div>
 

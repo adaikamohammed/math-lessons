@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getLessonsData } from "@/lib/storage";
 import { getClientIp, isLimited, recordHit } from "@/lib/rateLimit";
 import { getGradesPortal, closedMessage } from "@/lib/gradesPortal";
+import { parentComparison } from "@/lib/gradeComparison";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -169,8 +170,14 @@ export async function POST(req: NextRequest) {
       classAvg = Number((validAverages.reduce((a, b) => a + b, 0) / validAverages.length).toFixed(2));
     }
 
+    // مقارنة الفرض ↔ الاختبار: تُرسل فقط إذا أظهرها الأستاذ (لا تصل للهاتف أو المتصفح قبل ذلك)
+    const comparison = getGradesPortal(data).showComparison
+      ? parentComparison(currentGrade, classGrades)
+      : null;
+
     return NextResponse.json({
       success: true,
+      comparison,
       student: {
         id: student.id,
         studentName: student.studentName,

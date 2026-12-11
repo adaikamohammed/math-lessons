@@ -216,3 +216,73 @@ export function categoryText(key: CategoryKey, list: Pair[], rules: CategoryRule
   });
   return [`${m.icon} ${m.label} — ${title}`, `(${m.rule(rules)})`, "", ...(lines.length ? lines : ["لا أحد"])].join("\n");
 }
+
+// ---------------------------------------------------------------------------
+// مقارنة ولي الأمر: تلميذ واحد فقط، مع متوسطات الفوج بلا أسماء
+// ---------------------------------------------------------------------------
+
+export type ParentVerdict = "bigUp" | "up" | "stable" | "down" | "bigDown" | "incomplete";
+
+export const PARENT_VERDICT_META: Record<ParentVerdict, { icon: string; label: string; advice: string }> = {
+  bigUp: { icon: "🚀", label: "تحسّن واضح", advice: "تقدّم ممتاز بين الفرض والاختبار، يستحق التشجيع والمواصلة بنفس الجدية." },
+  up: { icon: "📈", label: "تحسّن", advice: "نتيجة الاختبار أفضل من الفرض، مع المواصلة سيتحسن أكثر." },
+  stable: { icon: "➖", label: "مستوى ثابت", advice: "المستوى متقارب بين الفرض والاختبار." },
+  down: { icon: "📉", label: "تراجع طفيف", advice: "تراجع بسيط في الاختبار، تكفي مراجعة منتظمة للدروس وحل التمارين." },
+  bigDown: { icon: "⚠️", label: "تراجع واضح", advice: "تراجع ملحوظ في الاختبار، ننصح بمتابعة أقرب والتواصل مع الأستاذ." },
+  incomplete: { icon: "⏳", label: "المقارنة غير ممكنة", advice: "إحدى العلامتين غير مرصودة أو التلميذ غائب." },
+};
+
+/** أقل عدد تلاميذ لإظهار متوسطات الفوج (حتى لا تُستنتج علامة تلميذ بعينه) */
+export const PARENT_MIN_CLASS = 3;
+
+export type ParentComparison = {
+  test: number | null;
+  exam: number | null;
+  testState: CellState;
+  examState: CellState;
+  delta: number | null;
+  verdict: ParentVerdict;
+  /** متوسطات الفوج لمن لهم العلامتان (null إن كانوا أقل من PARENT_MIN_CLASS) */
+  classTestAvg: number | null;
+  classExamAvg: number | null;
+  classDeltaAvg: number | null;
+  classCount: number;
+};
+
+export function parentVerdict(delta: number | null, step = DEFAULT_RULES.delta): ParentVerdict {
+  if (delta === null) return "incomplete";
+  if (delta >= step) return "bigUp";
+  if (delta >= 1) return "up";
+  if (delta > -1) return "stable";
+  if (delta > -step) return "down";
+  return "bigDown";
+}
+
+/** مقارنة الفرض بالاختبار لتلميذ واحد، ومتوسطات فوجه في نفس الفصل */
+export function parentComparison(
+  student: Partial<Record<CompareKey, unknown>> | null | undefined,
+  classRows: Partial<Record<CompareKey, unknown>>[]
+): ParentComparison {
+  const test = score20(student?.test1Score);
+  const exam = score20(student?.examScore);
+  const delta = test !== null && exam !== null ? round2(exam - test) : null;
+
+  const pairs = classRows
+    .map((r) => ({ t: score20(r.test1Score), e: score20(r.examScore) }))
+    .filter((p): p is { t: number; e: number } => p.t !== null && p.e !== null);
+  const enough = pairs.length >= PARENT_MIN_CLASS;
+  const avg = (xs: number[]) => round2(xs.reduce((a, b) => a + b, 0) / xs.length);
+
+  return {
+    test,
+    exam,
+    testState: classifyCell(student?.test1Score),
+    examState: classifyCell(student?.examScore),
+    delta,
+    verdict: parentVerdict(delta),
+    classTestAvg: enough ? avg(pairs.map((p) => p.t)) : null,
+    classExamAvg: enough ? avg(pairs.map((p) => p.e)) : null,
+    classDeltaAvg: enough ? avg(pairs.map((p) => p.e - p.t)) : null,
+    classCount: pairs.length,
+  };
+}

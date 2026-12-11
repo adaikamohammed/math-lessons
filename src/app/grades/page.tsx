@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, useMemo, useRef } from "react";
+import { PARENT_VERDICT_META, type ParentComparison } from "@/lib/gradeComparison";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -76,6 +77,7 @@ type LookupResult = {
     appreciation?: string;
     updatedAt?: string;
   } | null;
+  comparison?: ParentComparison | null;
   stats?: {
     totalStudents: number;
     highestAvg: number | null;
@@ -1039,6 +1041,9 @@ export default function GradesLookupPage() {
             </div>
           )}
 
+          {/* ─── مقارنة الفرض ↔ الاختبار (تظهر فقط إذا فعّلها الأستاذ) ─── */}
+          {result.comparison && <ParentComparisonCard c={result.comparison} />}
+
           {/* ─── شريط المحاكي التفاعلي والتلميح للتلميذ والولي ─── */}
           <div className="p-3.5 rounded-2xl bg-gradient-to-r from-emerald-500/10 via-teal-500/10 to-indigo-500/10 border border-emerald-300/80 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 print:hidden">
             <div className="flex items-center gap-2.5">
@@ -1784,6 +1789,75 @@ export default function GradesLookupPage() {
           )}
         </div>
       )}
+    </div>
+  );
+}
+
+
+/** بطاقة الولي: فرض ابنه مقابل اختباره، مع متوسط الفوج بلا أسماء */
+function ParentComparisonCard({ c }: { c: ParentComparison }) {
+  const meta = PARENT_VERDICT_META[c.verdict];
+  const stateText = (v: number | null, st: string) =>
+    v !== null ? v.toLocaleString("ar-DZ", { maximumFractionDigits: 2 }) : st === "absent" ? "غائب" : "لم تُرصد";
+  const tone =
+    c.verdict === "bigUp" || c.verdict === "up"
+      ? "border-emerald-300 bg-emerald-50/70 text-emerald-800"
+      : c.verdict === "stable"
+        ? "border-sky-300 bg-sky-50/70 text-sky-800"
+        : c.verdict === "incomplete"
+          ? "border-slate-300 bg-slate-50 text-slate-700"
+          : "border-amber-300 bg-amber-50/80 text-amber-900";
+  const signed = (d: number) => (
+    <bdi dir="ltr" className="font-mono">
+      {`${d > 0 ? "+" : d < 0 ? "−" : ""}${Math.abs(d).toLocaleString("ar-DZ", { maximumFractionDigits: 2 })}`}
+    </bdi>
+  );
+  const bar = (label: string, v: number | null, st: string, color: string, avg: number | null) => (
+    <div className="space-y-1">
+      <div className="flex items-center justify-between text-[11px] font-black text-slate-700">
+        <span>{label}</span>
+        <span className={`text-sm text-slate-900 ${v !== null ? "font-mono" : ""}`}>
+          {stateText(v, st)}
+          {v !== null && <span className="text-[10px] text-slate-400"> / 20</span>}
+        </span>
+      </div>
+      <div className="relative h-3.5 rounded-full bg-slate-200/80 overflow-hidden">
+        {v !== null && <div className="h-full rounded-full" style={{ width: `${(v / 20) * 100}%`, background: color }} />}
+        {avg !== null && (
+          <div
+            className="absolute top-0 bottom-0 w-0.5 bg-slate-900/70"
+            style={{ right: `${(avg / 20) * 100}%` }}
+            title={`متوسط الفوج: ${avg}`}
+          />
+        )}
+      </div>
+    </div>
+  );
+
+  return (
+    <div className={`p-4 sm:p-5 rounded-2xl border-2 space-y-3 ${tone}`}>
+      <div className="flex items-center justify-between gap-2 flex-wrap">
+        <div className="text-xs sm:text-sm font-black text-slate-900">📊 مقارنة نقطة الفرض بنقطة الاختبار</div>
+        <span className="px-2.5 py-1 rounded-full bg-white/80 border text-xs font-black">
+          {meta.icon} {meta.label}
+          {c.delta !== null && <span className="mr-1">({signed(c.delta)})</span>}
+        </span>
+      </div>
+
+      <div className="space-y-2.5">
+        {bar("الفرض", c.test, c.testState, "#3b82f6", c.classTestAvg)}
+        {bar("الاختبار", c.exam, c.examState, "#6366f1", c.classExamAvg)}
+      </div>
+
+      <p className="text-xs font-bold leading-relaxed text-slate-800">{meta.advice}</p>
+
+      {c.classTestAvg !== null && c.classExamAvg !== null && c.classDeltaAvg !== null ? (
+        <div className="text-[11px] font-bold text-slate-600 bg-white/70 rounded-xl p-2.5 border border-white">
+          للمقارنة: متوسط الفوج في الفرض <span className="font-mono text-slate-900">{c.classTestAvg}</span> وفي الاختبار{" "}
+          <span className="font-mono text-slate-900">{c.classExamAvg}</span> (تغيّر الفوج{" "}
+          <span className="text-slate-900">{signed(c.classDeltaAvg)}</span>). الخط الرفيع على الأشرطة يمثل متوسط الفوج.
+        </div>
+      ) : null}
     </div>
   );
 }

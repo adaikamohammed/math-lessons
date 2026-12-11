@@ -133,3 +133,43 @@ describe("categorize", () => {
     expect(categoryText("stableTop", [], DEFAULT_RULES, "1م1")).toContain("لا أحد");
   });
 });
+
+import { parentComparison, parentVerdict } from "../src/lib/gradeComparison";
+
+describe("parentComparison", () => {
+  it("classifies the delta", () => {
+    expect(parentVerdict(4)).toBe("bigUp");
+    expect(parentVerdict(1.5)).toBe("up");
+    expect(parentVerdict(0.5)).toBe("stable");
+    expect(parentVerdict(-0.99)).toBe("stable");
+    expect(parentVerdict(-2)).toBe("down");
+    expect(parentVerdict(-3)).toBe("bigDown");
+    expect(parentVerdict(null)).toBe("incomplete");
+  });
+
+  it("gives the student's delta and class averages", () => {
+    const rows = [
+      { test1Score: 10, examScore: 14 },
+      { test1Score: 12, examScore: 11 },
+      { test1Score: 8, examScore: 9 },
+      { test1Score: "غ", examScore: 15 },
+    ];
+    const c = parentComparison(rows[0], rows);
+    expect(c.delta).toBe(4);
+    expect(c.verdict).toBe("bigUp");
+    expect(c.classCount).toBe(3);
+    expect(c.classTestAvg).toBe(10);
+    expect(c.classExamAvg).toBe(11.33);
+    expect(c.classDeltaAvg).toBe(1.33);
+  });
+
+  it("hides class averages for tiny groups and handles absence", () => {
+    const rows = [{ test1Score: "غ", examScore: 12 }, { test1Score: 9, examScore: 10 }];
+    const c = parentComparison(rows[0], rows);
+    expect(c.delta).toBeNull();
+    expect(c.testState).toBe("absent");
+    expect(c.verdict).toBe("incomplete");
+    expect(c.classTestAvg).toBeNull();
+    expect(parentComparison(null, rows).verdict).toBe("incomplete");
+  });
+});
