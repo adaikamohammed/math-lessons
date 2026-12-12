@@ -3,6 +3,7 @@ import { getLessonsData } from "@/lib/storage";
 import { getClientIp, isLimited, recordHit } from "@/lib/rateLimit";
 import { getGradesPortal, closedMessage } from "@/lib/gradesPortal";
 import { parentComparison } from "@/lib/gradeComparison";
+import { parentSafeGrade } from "@/lib/gradeCalc";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -186,8 +187,9 @@ export async function POST(req: NextRequest) {
         gender: student.gender,
       },
       trimester: Number(trimester),
-      grade: currentGrade,
-      allTrimesters: studentGrades,
+      // التقويم المرفوع: يرى الولي المعتمد فقط، دون الخانات أو القيمة الحقيقية
+      grade: parentSafeGrade(currentGrade),
+      allTrimesters: studentGrades.map((g) => parentSafeGrade(g)),
       stats: {
         totalStudents: classGrades.length,
         highestAvg,

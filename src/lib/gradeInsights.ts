@@ -39,6 +39,7 @@ export type GradeLike = {
   gender?: string;
   continuousScore?: unknown;
   continuousAdjusted?: unknown;
+  continuousBase?: unknown;
 } & Partial<Record<ColumnKey | "bonusScore", unknown>>;
 
 const ABSENT = new Set(["غ", "غياب"]);
@@ -251,7 +252,16 @@ export function examVsTest(rows: GradeLike[]): ExamVsTest {
 // اقتراح علامة التقويم
 // ---------------------------------------------------------------------------
 
+export type RaiseSystem = "performance" | "lenient";
+
 export type SuggestionOptions = {
+  /**
+   * نظام الرفع: performance = الأداء ((الفرض + 2×الاختبار)/3)،
+   * lenient = التساهل (الحد الأدنى + (20 − الحد الأدنى) × متوسط الفرض والاختبار / 20). الافتراضي performance.
+   */
+  system?: RaiseSystem;
+  /** الحد الأدنى في نظام التساهل (الافتراضي 15) */
+  floor?: number;
   /** عتبة رفع التقويم إلى 20 عندما يبلغها مؤشر الأداء */
   fullMarkThreshold: number;
   /** وزن الاختبار مقابل الفرض (الافتراضي 2 كما في المعدل الفصلي) */
@@ -262,7 +272,63 @@ export type SuggestionOptions = {
 
 export const DEFAULT_SUGGESTION: SuggestionOptions = { fullMarkThreshold: 17.5, examWeight: 2, step: 0.5 };
 
+export const DEFAULT_LENIENT_FLOOR = 15;
+export const LENIENT_FLOORS = [10, 12, 13, 14, 15] as const;
+
+export const lenientOptions = (floor: number = DEFAULT_LENIENT_FLOOR): SuggestionOptions => ({
+  ...DEFAULT_SUGGESTION,
+  system: "lenient",
+  floor,
+});
+
+/** تقويم نظام التساهل لمؤشر أداء p (على 20)، مُقرَّب للأعلى إلى step */
+export function lenientValue(p: number, floor: number = DEFAULT_LENIENT_FLOOR, step = 0.5): number {
+  const f = Math.min(20, Math.max(0, floor));
+  const raw = f + ((20 - f) * Math.min(20, Math.max(0, p))) / 20;
+  return Math.min(20, Math.ceil(raw / step - 1e-9) * step);
+}
+
+/** وصف النظام لعرضه أو حفظه مع التلميذ (مثلاً "lenient:15") */
+export const raiseModeLabel = (mode?: string): string => {
+  if (!mode) return "";
+  if (mode === "performance") return "نظام الأداء";
+  if (mode.startsWith("lenient")) return `نظام التساهل (حد أدنى ${mode.split(":")[1] || DEFAULT_LENIENT_FLOOR})`;
+  if (mode === "manual") return "قيمة يدوية";
+  return mode;
+};
+
+/**
+ * التقويم الحقيقي: مجموع الخانات كما رصدها الأستاذ، قبل أي رفع.
+ * إن لم توجد خانات نرجع إلى القيمة قبل الاعتماد (continuousBase) ثم إلى المحفوظة.
+ */
+export function realContinuous(row: GradeLike): number | null {
+  const fromCells = continuousFromComponentsOnly(row);
+  if (fromCells !== null) return fromCells;
+  if (parseScore(row.continuousAdjusted) !== null) {
+    const base = parseScore(row.continuousBase);
+    return base === null ? null : Math.min(20, Math.max(0, base));
+  }
+  const stored = parseScore(row.continuousScore);
+  return stored === null ? null : Math.min(20, Math.max(0, stored));
+}
+
 /** مجموع خانات التقويم (سقف 20) كما تحسبه صفحة النقاط. */
+function continuousFromComponentsOnly(row: GradeLike): number | null {
+  const caps: [ColumnKey, number][] = [
+    ["behaviorScore", 4], ["quiz1Score", 4], ["homework1Score", 2], ["quiz2Score", 4],
+    ["homework2Score", 2], ["notebook1Score", 2], ["notebook2Score", 2],
+  ];
+  let any = false;
+  let sum = 0;
+  for (const [k, cap] of caps) {
+    const n = cellNumber(row, k);
+    if (n !== null) { any = true; sum += Math.min(cap, Math.max(0, n)); }
+  }
+  const bonus = Math.min(5, Math.max(0, parseScore(row.bonusScore) ?? 0));
+  if (!any && bonus === 0) return null;
+  return round2(Math.min(20, Math.max(0, sum + bonus)));
+}
+
 export function continuousFromComponents(row: GradeLike): number | null {
   const caps: [ColumnKey, number][] = [
     ["behaviorScore", 4], ["quiz1Score", 4], ["homework1Score", 2], ["quiz2Score", 4],
@@ -318,13 +384,16 @@ export function suggestContinuous(row: GradeLike, opts: SuggestionOptions = DEFA
   if (test === null && exam === null) {
     return { ...base, reason: "none", reasonText: "لا فرض ولا اختبار مسجّل: لا اقتراح" };
   }
+  const lenient = opts.system === "lenient";
   let p: number;
   let confidence: "high" | "low" = "high";
-  if (test !== null && exam !== null) p = (test + opts.examWeight * exam) / (1 + opts.examWeight);
+  if (test !== null && exam !== null) p = lenient ? (test + exam) / 2 : (test + opts.examWeight * exam) / (1 + opts.examWeight);
   else { p = (test ?? exam) as number; confidence = "low"; }
   p = round2(p);
 
-  const target = p >= opts.fullMarkThreshold ? 20 : Math.min(20, ceilToStep(p, opts.step));
+  const target = lenient
+    ? lenientValue(p, opts.floor ?? DEFAULT_LENIENT_FLOOR, opts.step)
+    : p >= opts.fullMarkThreshold ? 20 : Math.min(20, ceilToStep(p, opts.step));
   const cur = current ?? 0;
   const suggested = Math.max(cur, target);
   const delta = round2(suggested - cur);
@@ -334,6 +403,7 @@ export function suggestContinuous(row: GradeLike, opts: SuggestionOptions = DEFA
   let reasonText: string;
   if (delta === 0) { reason = "keep"; reasonText = "التقويم الحالي يناسب أداءه"; }
   else if (confidence === "low") { reason = "single-score"; reasonText = `اعتماد على علامة واحدة فقط (${test !== null ? "الفرض" : "الاختبار"}) — راجِعها`; }
+  else if (lenient) { reason = target >= 20 ? "full" : "raise"; reasonText = `نظام التساهل: ${opts.floor ?? DEFAULT_LENIENT_FLOOR} + حسب متوسط الفرض والاختبار`; }
   else if (p >= opts.fullMarkThreshold) { reason = "full"; reasonText = "فرض واختبار مرتفعان: تقويم كامل"; }
   else if (belowTen) { reason = "below-ten"; reasonText = "أداؤه نفسه دون 10: قرارك أن يبقى أو يُرفع"; }
   else { reason = "raise"; reasonText = "أداؤه في الفرض والاختبار أعلى من تقويمه"; }
@@ -373,4 +443,31 @@ export function suggestForClass(rows: GradeLike[], opts: SuggestionOptions = DEF
   return rows
     .map((r) => suggestContinuous(r, opts))
     .sort((a, b) => priority(a) - priority(b) || (b.delta ?? 0) - (a.delta ?? 0) || nameCmp(a.name, b.name));
+}
+
+export type RaiseChoices = {
+  real: number | null; // التقويم الحقيقي (الخانات)
+  approved: number | null; // التقويم المعتمد الحالي إن وُجد
+  /** الغياب عن الفرض أو الاختبار: لا اقتراح آلي، القرار للأستاذ */
+  absent: boolean;
+  performance: number | null; // ما يصبح عليه التقويم بنظام الأداء (لا يقل عن الحقيقي)
+  lenient: number | null; // ما يصبح عليه بنظام التساهل
+  performanceIndex: number | null; // مؤشر الأداء (الفرض + 2×الاختبار)/3
+};
+
+/** خيارات رفع التقويم لتلميذ واحد، محسوبة انطلاقاً من التقويم الحقيقي */
+export function raiseChoices(
+  row: GradeLike,
+  floor: number = DEFAULT_LENIENT_FLOOR,
+  perf: SuggestionOptions = DEFAULT_SUGGESTION
+): RaiseChoices {
+  const real = realContinuous(row);
+  const approved = parseScore(row.continuousAdjusted);
+  const absent = classifyCell(row.test1Score) === "absent" || classifyCell(row.examScore) === "absent";
+  const base: GradeLike = { ...row, continuousAdjusted: undefined, continuousScore: real ?? undefined };
+  const pick = (s: ContinuousSuggestion) => (s.performance === null ? null : s.suggested ?? s.current);
+  if (absent) return { real, approved, absent, performance: null, lenient: null, performanceIndex: null };
+  const ps = suggestContinuous(base, { ...perf, system: "performance" });
+  const ls = suggestContinuous(base, lenientOptions(floor));
+  return { real, approved, absent, performance: pick(ps), lenient: pick(ls), performanceIndex: ps.performance };
 }

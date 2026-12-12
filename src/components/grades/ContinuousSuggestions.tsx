@@ -4,6 +4,11 @@ import { useMemo, useState } from "react";
 import { Check, Undo2 } from "lucide-react";
 import {
   DEFAULT_SUGGESTION,
+  DEFAULT_LENIENT_FLOOR,
+  LENIENT_FLOORS,
+  lenientOptions,
+  realContinuous,
+  type RaiseSystem,
   impactOfContinuous,
   parseScore,
   suggestForClass,
@@ -32,7 +37,14 @@ const REASON_STYLE: Record<string, string> = {
 const f = (n: number | null | undefined) => (n === null || n === undefined ? "—" : String(n));
 
 export default function ContinuousSuggestions({ rows, trimester, onChanged }: { rows: FollowRow[]; trimester: 1 | 2 | 3; onChanged: () => void }) {
-  const [opts, setOpts] = useState<SuggestionOptions>(DEFAULT_SUGGESTION);
+  const [perfOpts, setOpts] = useState<SuggestionOptions>(DEFAULT_SUGGESTION);
+  const [system, setSystem] = useState<RaiseSystem>("performance");
+  const [floor, setFloor] = useState<number>(DEFAULT_LENIENT_FLOOR);
+  const opts = useMemo<SuggestionOptions>(
+    () => (system === "lenient" ? { ...lenientOptions(floor), step: perfOpts.step } : { ...perfOpts, system: "performance" }),
+    [system, floor, perfOpts]
+  );
+  const systemMode = system === "lenient" ? `lenient:${floor}` : "performance";
   const [filter, setFilter] = useState<Filter>("todo");
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [custom, setCustom] = useState<Record<string, string>>({});
@@ -64,13 +76,13 @@ export default function ContinuousSuggestions({ rows, trimester, onChanged }: { 
     [all, byName],
   );
 
-  const send = async (items: { name: string; value: number | null; suggested?: number | null; reason?: string }[]) => {
+  const send = async (items: { name: string; value: number | null; suggested?: number | null; reason?: string; mode?: string }[]) => {
     setBusy(true);
     setMsg("");
     try {
       const payload = items.map((i) => {
         const r = byName.get(i.name)!;
-        return { studentId: r.studentId, studentName: r.studentName, className: r.className, value: i.value, suggested: i.suggested ?? undefined, reason: i.reason };
+        return { studentId: r.studentId, studentName: r.studentName, className: r.className, value: i.value, suggested: i.suggested ?? undefined, reason: i.reason, mode: i.mode };
       });
       const res = await fetch("/api/admin/grades/adjust", {
         method: "POST",
@@ -89,13 +101,14 @@ export default function ContinuousSuggestions({ rows, trimester, onChanged }: { 
     }
   };
 
+  // القيمة المقترحة تُسجَّل بنظامها، وأي قيمة أخرى (10 أو يدوية) تُسجَّل «يدوية»
   const approve = (s: ContinuousSuggestion, value: number) =>
-    send([{ name: s.name, value, suggested: s.suggested, reason: s.reasonText }]);
+    send([{ name: s.name, value, suggested: s.suggested, reason: s.reasonText, mode: value === s.suggested ? systemMode : "manual" }]);
 
   const approveSelected = () => {
     const items = list
       .filter((s) => selected.has(s.name) && s.suggested !== null)
-      .map((s) => ({ name: s.name, value: s.suggested as number, suggested: s.suggested, reason: s.reasonText }));
+      .map((s) => ({ name: s.name, value: s.suggested as number, suggested: s.suggested, reason: s.reasonText, mode: systemMode }));
     if (items.length) send(items);
   };
 
@@ -111,33 +124,59 @@ export default function ContinuousSuggestions({ rows, trimester, onChanged }: { 
   return (
     <div className="space-y-4">
       <section className="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm space-y-3">
-        <h2 className="text-sm font-black text-slate-900">قاعدة الاقتراح</h2>
-        <p className="text-xs text-slate-600 leading-6">
-          مؤشر الأداء = (الفرض + الاختبار × الوزن) ÷ (1 + الوزن). إن بلغ المؤشر العتبة فالمقترح 20، وإلا يُقرَّب المؤشر للأعلى.
-          لا يُخفَّض التقويم أبداً. ما كان مقترحه تحت 10 يبقى لقرارك: تبقيه أو ترفعه إلى 10 أو أي قيمة.
-        </p>
+        <div className="flex items-center justify-between gap-2 flex-wrap">
+          <h2 className="text-sm font-black text-slate-900">قاعدة الاقتراح</h2>
+          <div className="flex rounded-xl border border-slate-200 overflow-hidden text-xs">
+            {([["performance", "نظام الأداء"], ["lenient", "نظام التساهل"]] as const).map(([k, l]) => (
+              <button key={k} onClick={() => { setSystem(k); setSelected(new Set()); }} className={`px-3 py-1.5 font-black ${system === k ? (k === "lenient" ? "bg-amber-600 text-white" : "bg-sky-700 text-white") : "bg-white hover:bg-slate-50 text-slate-700"}`}>
+                {l}
+              </button>
+            ))}
+          </div>
+        </div>
+        {system === "lenient" ? (
+          <p className="text-xs text-slate-600 leading-6">
+            التقويم = الحد الأدنى + (20 − الحد الأدنى) × متوسط الفرض والاختبار ÷ 20، مُقرَّباً للأعلى. مثال بحد 15: متوسط 8 ← 17، متوسط 12 ← 18، متوسط 20 ← 20.
+            لا يُخفَّض التقويم أبداً، والتقويم الحقيقي (الخانات) يبقى محفوظاً.
+          </p>
+        ) : (
+          <p className="text-xs text-slate-600 leading-6">
+            مؤشر الأداء = (الفرض + الاختبار × الوزن) ÷ (1 + الوزن). إن بلغ المؤشر العتبة فالمقترح 20، وإلا يُقرَّب المؤشر للأعلى.
+            لا يُخفَّض التقويم أبداً. ما كان مقترحه تحت 10 يبقى لقرارك: تبقيه أو ترفعه إلى 10 أو أي قيمة.
+          </p>
+        )}
+        {system === "lenient" ? (
+          <div className="flex flex-wrap items-end gap-3 text-xs font-bold text-slate-700">
+            <label>الحد الأدنى
+              <select value={floor} onChange={(e) => setFloor(Number(e.target.value))} className="block mt-1 border border-slate-200 rounded-lg px-2 py-1">
+                {LENIENT_FLOORS.map((v) => <option key={v} value={v}>{v}</option>)}
+              </select>
+            </label>
+          </div>
+        ) : (
         <div className="flex flex-wrap items-end gap-3 text-xs font-bold text-slate-700">
           <div className="flex rounded-xl border border-slate-200 overflow-hidden">
             {PRESETS.map((p) => (
-              <button key={p.label} onClick={() => setOpts(p.opts)} className={`px-3 py-1.5 font-black ${JSON.stringify(opts) === JSON.stringify(p.opts) ? "bg-slate-900 text-white" : "bg-white hover:bg-slate-50"}`}>
+              <button key={p.label} onClick={() => setOpts(p.opts)} className={`px-3 py-1.5 font-black ${JSON.stringify(perfOpts) === JSON.stringify(p.opts) ? "bg-slate-900 text-white" : "bg-white hover:bg-slate-50"}`}>
                 {p.label}
               </button>
             ))}
           </div>
           <label>عتبة 20
-            <input type="number" step="0.5" min="10" max="20" value={opts.fullMarkThreshold} onChange={(e) => setOpts({ ...opts, fullMarkThreshold: Number(e.target.value) || 17.5 })} className="block w-20 mt-1 border border-slate-200 rounded-lg px-2 py-1" />
+            <input type="number" step="0.5" min="10" max="20" value={perfOpts.fullMarkThreshold} onChange={(e) => setOpts({ ...perfOpts, fullMarkThreshold: Number(e.target.value) || 17.5 })} className="block w-20 mt-1 border border-slate-200 rounded-lg px-2 py-1" />
           </label>
           <label>وزن الاختبار
-            <input type="number" step="0.5" min="1" max="4" value={opts.examWeight} onChange={(e) => setOpts({ ...opts, examWeight: Number(e.target.value) || 2 })} className="block w-20 mt-1 border border-slate-200 rounded-lg px-2 py-1" />
+            <input type="number" step="0.5" min="1" max="4" value={perfOpts.examWeight} onChange={(e) => setOpts({ ...perfOpts, examWeight: Number(e.target.value) || 2 })} className="block w-20 mt-1 border border-slate-200 rounded-lg px-2 py-1" />
           </label>
           <label>التقريب
-            <select value={opts.step} onChange={(e) => setOpts({ ...opts, step: Number(e.target.value) })} className="block mt-1 border border-slate-200 rounded-lg px-2 py-1">
+            <select value={perfOpts.step} onChange={(e) => setOpts({ ...perfOpts, step: Number(e.target.value) })} className="block mt-1 border border-slate-200 rounded-lg px-2 py-1">
               <option value={0.25}>0.25</option>
               <option value={0.5}>0.5</option>
               <option value={1}>1</option>
             </select>
           </label>
         </div>
+        )}
       </section>
 
       <section className="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm space-y-3">
@@ -163,7 +202,7 @@ export default function ContinuousSuggestions({ rows, trimester, onChanged }: { 
             <table className="w-full text-xs min-w-[920px]">
               <thead>
                 <tr className="text-slate-500 border-b border-slate-200">
-                  {["", "التلميذ", "التقويم الحالي", "الفرض", "الاختبار", "المؤشر", "المقترح", "الفرق", "المعدل (قبل ← بعد)", "السبب", "القرار"].map((h) => (
+                  {["", "التلميذ", "الحقيقي", "التقويم الحالي", "الفرض", "الاختبار", "المؤشر", "المقترح", "الفرق", "المعدل (قبل ← بعد)", "السبب", "القرار"].map((h) => (
                     <th key={h} className="py-2 px-2 text-right font-black whitespace-nowrap">{h}</th>
                   ))}
                 </tr>
@@ -181,6 +220,7 @@ export default function ContinuousSuggestions({ rows, trimester, onChanged }: { 
                         {target !== null && <input type="checkbox" checked={selected.has(s.name)} onChange={() => toggle(s.name)} aria-label={`تحديد ${s.name}`} />}
                       </td>
                       <td className="px-2 py-2 font-black text-slate-800 whitespace-nowrap">{s.name}</td>
+                      <td className="px-2 py-2 text-slate-500">{f(realContinuous(row))}</td>
                       <td className="px-2 py-2">
                         {f(s.current)}
                         {approved && <span className="mr-1 text-[10px] font-black text-emerald-700">✎ معتمد</span>}

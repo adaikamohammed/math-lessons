@@ -67,6 +67,8 @@ export async function GET(req: NextRequest) {
         bonusScore: g?.bonusScore ?? "",
         continuousScore: g?.continuousScore ?? "",
         continuousAdjusted: g?.continuousAdjusted,
+        continuousBase: g?.continuousBase,
+        continuousRaiseMode: g?.continuousRaiseMode,
         test1Score: g?.test1Score ?? "",
         test2Score: g?.test2Score ?? "",
         continuousMonitoring: g?.continuousMonitoring ?? "",

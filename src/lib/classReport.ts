@@ -1,6 +1,6 @@
 // إحصائيات متعددة الأفواج: مستوى عام لكل التلاميذ المختارين (بلا تفريق)، مقارنة بين الأفواج،
 // عناصر التقويم المستمر، ولوحة شرف لكل فوج وللأفواج مجتمعة. منطق خالص قابل للاختبار.
-import { classifyCell, parseScore } from "./gradeInsights";
+import { classifyCell, parseScore, realContinuous, type GradeLike } from "./gradeInsights";
 
 export type ReportRow = {
   studentName: string;
@@ -13,6 +13,7 @@ export type MetricKey =
   | "test2Score"
   | "examScore"
   | "continuous"
+  | "continuousReal"
   | "continuousMonitoring"
   | "termAverage"
   | "behaviorScore"
@@ -30,7 +31,8 @@ export const METRICS: MetricDef[] = [
   { key: "test1Score", label: "الفرض", short: "الفرض", max: 20, kind: "main" },
   { key: "test2Score", label: "الفرض 2", short: "الفرض 2", max: 20, kind: "main" },
   { key: "examScore", label: "الاختبار", short: "الاختبار", max: 20, kind: "main" },
-  { key: "continuous", label: "التقويم المستمر", short: "التقويم", max: 20, kind: "main" },
+  { key: "continuous", label: "التقويم المستمر (المعتمد)", short: "التقويم", max: 20, kind: "main" },
+  { key: "continuousReal", label: "التقويم الحقيقي (قبل الرفع)", short: "التقويم الحقيقي", max: 20, kind: "main" },
   { key: "continuousMonitoring", label: "المراقبة المستمرة", short: "المراقبة", max: 20, kind: "main" },
   { key: "termAverage", label: "المعدل الفصلي (الكل)", short: "المعدل", max: 20, kind: "main" },
   { key: "behaviorScore", label: "المشاركة والسلوك", short: "السلوك", max: 4, kind: "component" },
@@ -63,6 +65,7 @@ function rawValue(row: ReportRow, key: MetricKey): unknown {
     if (typeof adj === "number" && Number.isFinite(adj)) return adj;
     return row.continuousScore;
   }
+  if (key === "continuousReal") return realContinuous(row as unknown as GradeLike);
   return row[key];
 }
 

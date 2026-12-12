@@ -93,3 +93,40 @@ export function rerank(records: StudentGradeRecord[], trimester: 1 | 2 | 3): voi
     });
   }
 }
+
+const INTERNAL_CONTINUOUS_FIELDS = [
+  "continuousAdjusted",
+  "continuousBase",
+  "continuousSuggested",
+  "continuousAdjustReason",
+  "continuousAdjustedAt",
+  "continuousRaiseMode",
+] as const;
+
+const CONTINUOUS_COMPONENTS = [
+  "behaviorScore",
+  "quiz1Score",
+  "homework1Score",
+  "quiz2Score",
+  "homework2Score",
+  "notebook1Score",
+  "notebook2Score",
+  "bonusScore",
+] as const;
+
+/**
+ * سجل النقاط كما يراه الولي. إن كان التقويم مرفوعاً (معتمداً) يرى المعتمد فقط:
+ * تُحذف الخانات التفصيلية وكل ما يكشف التقويم الحقيقي، ويُعلَّم السجل continuousRaised.
+ */
+export function parentSafeGrade<T extends object>(rec: T | null | undefined): (T & { continuousRaised?: boolean }) | null {
+  if (!rec) return null;
+  const out = { ...rec } as Record<string, unknown>;
+  const adj = adjustedContinuous(rec as Pick<StudentGradeRecord, "continuousAdjusted">);
+  for (const k of INTERNAL_CONTINUOUS_FIELDS) delete out[k];
+  if (adj !== undefined) {
+    for (const k of CONTINUOUS_COMPONENTS) delete out[k];
+    out.continuousScore = adj;
+    out.continuousRaised = true;
+  }
+  return out as T & { continuousRaised?: boolean };
+}
