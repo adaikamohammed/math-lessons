@@ -11,7 +11,7 @@ export type HiddenView = {
   components: boolean; // خانات التقويم (المشاركة، الاستجوابات...)
   continuousMonitoring: boolean;
   termAverage: boolean;
-  raise: boolean; // اقتراحات رفع التقويم (تُبنى على الفرض والاختبار والتقويم)
+  raise: boolean; // اقتراحات رفع التقويم: تبقى ظاهرة دائماً بطلب الأستاذ (يُخفى فقط أثرها على المعدل)
 };
 
 export const PRIVACY_OPTIONS: { key: PrivacyKey; label: string }[] = [
@@ -53,7 +53,7 @@ export function hiddenView(state: PrivacyState): HiddenView {
     continuousMonitoring: test || cont,
     // المعدل = (المراقبة + 2×الاختبار)/3: يكشف الثلاثة
     termAverage: exam || test || cont,
-    raise: exam || test || cont,
+    raise: false,
   };
 }
 

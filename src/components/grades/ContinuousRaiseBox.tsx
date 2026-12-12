@@ -25,7 +25,8 @@ export default function ContinuousRaiseBox({
   trimester,
   floor,
   onFloorChange,
-  hidden,
+  hideAverage = false,
+  hideContinuous = false,
   busyBlocked,
   onApplied,
 }: {
@@ -33,7 +34,10 @@ export default function ContinuousRaiseBox({
   trimester: number;
   floor: number;
   onFloorChange: (f: number) => void;
-  hidden: boolean;
+  /** وضع التلاميذ: إخفاء أثر الرفع على المعدل (يكشف الاختبار) */
+  hideAverage?: boolean;
+  /** وضع التلاميذ: إخفاء قيمتي التقويم الحقيقي والمعتمد */
+  hideContinuous?: boolean;
   busyBlocked: boolean;
   onApplied: (value: number | null, mode?: string) => void;
 }) {
@@ -41,16 +45,9 @@ export default function ContinuousRaiseBox({
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
 
-  if (hidden) {
-    return (
-      <div className="p-2.5 rounded-2xl border border-violet-200 bg-violet-50 text-[11px] font-black text-violet-800">
-        🙈 رفع التقويم مخفي في وضع التلاميذ
-      </div>
-    );
-  }
-
   const c = raiseChoices(row, floor);
-  const avgAfter = (v: number | null) => (v === null ? null : impactOfContinuous(row, v).after.average);
+  const avgAfter = (v: number | null) => (v === null || hideAverage ? null : impactOfContinuous(row, v).after.average);
+  const shown = (v: number | null) => (hideContinuous ? "•••" : fmt(v));
 
   const apply = async (value: number | null, mode?: string) => {
     if (busyBlocked) {
@@ -120,11 +117,11 @@ export default function ContinuousRaiseBox({
         <div className="text-xs font-black text-slate-900">⬆️ رفع التقويم</div>
         <div className="flex items-center gap-2 text-[11px] font-bold text-slate-700 flex-wrap">
           <span>
-            الحقيقي: <b className="font-mono text-slate-900">{fmt(c.real)}</b>
+            الحقيقي: <b className="font-mono text-slate-900">{shown(c.real)}</b>
           </span>
           {c.approved !== null && (
             <span className="px-2 py-0.5 rounded-full bg-emerald-100 border border-emerald-300 text-emerald-900">
-              المعتمد: <b className="font-mono">{fmt(c.approved)}</b>
+              المعتمد: <b className="font-mono">{shown(c.approved)}</b>
               {row.continuousRaiseMode ? ` (${raiseModeLabel(row.continuousRaiseMode)})` : ""}
             </span>
           )}

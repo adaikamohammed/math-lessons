@@ -68,7 +68,8 @@ type LookupResult = {
     notebook2Score?: number | string;
     bonusScore?: number | string;
     continuousScore?: number | string;
-    continuousRaised?: boolean; // تقويم معتمد من الأستاذ: لا خانات تفصيلية
+    continuousRaised?: boolean; // تقويم مرفوع: continuousScore هو المعتمد
+    continuousReal?: number | null; // التقويم الحقيقي (مجموع الخانات) عند الرفع
     test1Score?: number | string;
     continuousMonitoring?: number | string;
     examScore?: number | string;
@@ -130,7 +131,12 @@ export default function GradesLookupPage() {
     const name = result.student.studentName;
     const cls = result.student.className;
     const tri = result.trimester;
-    const cont = calculatedSim.continuousScore !== null ? `${calculatedSim.continuousScore} / 20` : "قيد الرصد";
+    const cont =
+      calculatedSim.continuousScore === null
+        ? "قيد الرصد"
+        : calculatedSim.isRaised
+          ? `${calculatedSim.continuousScore} / 20 (المعتمد) — الحقيقي ${calculatedSim.continuousReal ?? "—"} / 20`
+          : `${calculatedSim.continuousScore} / 20`;
     const test = simScores.test1Score ? `${simScores.test1Score} / 20` : "قيد الرصد";
     const mon = calculatedSim.continuousMonitoring !== null ? `${calculatedSim.continuousMonitoring} / 20` : "قيد الرصد";
     const avg = calculatedSim.termAverage !== null ? `${calculatedSim.termAverage} / 20` : "معلق للاختبار";
@@ -425,6 +431,15 @@ export default function GradesLookupPage() {
     // التقويم المعتمد من الأستاذ (بلا خانات تفصيلية)
     const raisedContinuous = result.grade.continuousRaised ? parseNum(result.grade.continuousScore) : null;
 
+    // التقويم الحقيقي = مجموع الخانات (يتغير في المحاكي)، والمعتمد (إن رُفع) هو المحتسب في المعدل
+    let continuousReal: number | null = null;
+    if (hasAnyEval) {
+      const s = (b || 0) + (q1 || 0) + (hw1 || 0) + (q2 || 0) + (hw2 || 0) + (nb1 || 0) + (nb2 || 0) + bonus;
+      continuousReal = Number(Math.min(20, Math.max(0, s)).toFixed(2));
+    } else if (raisedContinuous !== null) {
+      continuousReal = parseNum(result.grade.continuousReal);
+    }
+
     let continuousScore: number | null = null;
     if (raisedContinuous !== null) {
       continuousScore = Math.min(20, Math.max(0, raisedContinuous));
@@ -508,6 +523,8 @@ export default function GradesLookupPage() {
 
     return {
       continuousScore,
+      continuousReal,
+      isRaised: raisedContinuous !== null,
       test1,
       continuousMonitoring,
       exam,
@@ -1106,15 +1123,6 @@ export default function GradesLookupPage() {
             </div>
           )}
 
-          {result.grade?.continuousRaised ? (
-            <div className="p-4 rounded-2xl border-2 border-emerald-200 bg-emerald-50/60 space-y-1">
-              <div className="text-xs sm:text-sm font-black text-emerald-900">✅ التقويم المستمر: {String(result.grade.continuousScore)} / 20</div>
-              <p className="text-[11px] font-bold text-slate-600 leading-relaxed">
-                هذه علامة التقويم النهائية التي اعتمدها الأستاذ لهذا الفصل، وهي المحتسبة في المراقبة المستمرة والمعدل.
-              </p>
-            </div>
-          ) : (
-          <>
           {/* ─── محدد نمط العرض للأولياء: بطاقات ذكية vs جدول مدمج ─── */}
           <div className="flex items-center justify-between gap-2 pt-2 border-t border-slate-100 print:hidden">
             <span className="text-xs font-black text-slate-700">طريقة عرض علامات التقويم:</span>
@@ -1552,7 +1560,7 @@ export default function GradesLookupPage() {
                       {/* مجموع التقويم المحسوب آلياً */}
                       <td className="py-2.5 px-3 bg-emerald-100/70 border-r border-emerald-300">
                         <span className="text-lg font-mono font-black text-emerald-950 block">
-                          {calculatedSim.continuousScore !== null ? calculatedSim.continuousScore : "-"}
+                          {calculatedSim.isRaised ? (calculatedSim.continuousReal ?? "-") : calculatedSim.continuousScore !== null ? calculatedSim.continuousScore : "-"}
                         </span>
                         <span className="text-[10px] text-emerald-700 block font-bold">من 20 نقطة</span>
                       </td>
@@ -1565,20 +1573,37 @@ export default function GradesLookupPage() {
               </p>
             </div>
           )}
-          </>
-          )}
 
           {/* ─── بطاقات الفرض والمراقبة والاختبار مع إمكانية التعديل ─── */}
           <div className="grid grid-cols-1 sm:grid-cols-4 gap-3 pt-2">
             {/* بطاقة التقويم الإجمالي */}
             <div className="p-4 rounded-2xl border border-emerald-200 bg-emerald-50/50 space-y-1.5">
-              <span className="text-xs font-black text-emerald-800 block">التقويم المستمر</span>
-              <div className="text-2xl font-mono font-black text-emerald-950">
-                {calculatedSim.continuousScore !== null ? `${calculatedSim.continuousScore} / 20` : "قيد الحساب"}
-              </div>
-              <span className="text-[10px] text-emerald-700 block font-bold">
-                {result.grade?.continuousRaised ? "التقويم المعتمد من الأستاذ" : "مجموع العناصر الـ 8 أعلاه"}
-              </span>
+              {calculatedSim.isRaised ? (
+                <>
+                  <span className="text-xs font-black text-emerald-800 block">التقويم المستمر</span>
+                  <div className="flex items-baseline justify-between gap-2">
+                    <span className="text-[10px] font-bold text-slate-600">الحقيقي</span>
+                    <span className="text-base font-mono font-black text-slate-700 whitespace-nowrap">
+                      {calculatedSim.continuousReal !== null ? `${calculatedSim.continuousReal} / 20` : "—"}
+                    </span>
+                  </div>
+                  <div className="flex items-baseline justify-between gap-2">
+                    <span className="text-[10px] font-black text-emerald-800">المعتمد</span>
+                    <span className="text-xl font-mono font-black text-emerald-950 whitespace-nowrap">{calculatedSim.continuousScore} / 20</span>
+                  </div>
+                  <span className="text-[10px] text-emerald-700 block font-bold">
+                    الحقيقي = مجموع العناصر أعلاه • المعتمد من الأستاذ هو المحتسب في المعدل
+                  </span>
+                </>
+              ) : (
+                <>
+                  <span className="text-xs font-black text-emerald-800 block">التقويم المستمر</span>
+                  <div className="text-2xl font-mono font-black text-emerald-950">
+                    {calculatedSim.continuousScore !== null ? `${calculatedSim.continuousScore} / 20` : "قيد الحساب"}
+                  </div>
+                  <span className="text-[10px] text-emerald-700 block font-bold">مجموع العناصر الـ 8 أعلاه</span>
+                </>
+              )}
             </div>
 
             {/* بطاقة الفرض المحروس */}

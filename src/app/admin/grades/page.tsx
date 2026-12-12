@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useRef, useCallback, useMemo } from "react";
+import { Fragment, useEffect, useState, useRef, useCallback, useMemo } from "react";
 import Link from "next/link";
 import ContinuousRaiseBox from "@/components/grades/ContinuousRaiseBox";
 import { DEFAULT_LENIENT_FLOOR, realContinuous, raiseModeLabel } from "@/lib/gradeInsights";
@@ -1625,7 +1625,8 @@ export default function AdminGradesExcelPage() {
                         trimester={trimester}
                         floor={lenientFloor}
                         onFloorChange={changeLenientFloor}
-                        hidden={hidden.raise}
+                        hideAverage={hidden.termAverage}
+                        hideContinuous={hidden.continuous}
                         busyBlocked={isDirty}
                         onApplied={(value, mode) => applyRaiseLocally(s.studentId, value, mode)}
                       />
@@ -1651,7 +1652,7 @@ export default function AdminGradesExcelPage() {
                             const isPending = !hide && (val === "—" || val === "-");
                             const chips = QUICK_CHIPS_MAP[colKey] || [];
 
-                            return (
+                            const cellBox = (
                               <div
                                 key={colKey}
                                 className="bg-white border-2 border-slate-200 rounded-2xl p-2.5 shadow-2xs flex flex-col justify-between transition hover:border-emerald-400"
@@ -1711,6 +1712,41 @@ export default function AdminGradesExcelPage() {
                                   })}
                                 </div>
                               </div>
+                            );
+                            if (colKey !== "test1Score") return cellBox;
+                            // مربعا التقويم قبل الفرض: الحقيقي (المرجع المحفوظ) والمعتمد (المرسل للإدارة)
+                            const real = realContinuous(s as any);
+                            const approved = s.continuousAdjusted !== undefined && s.continuousAdjusted !== "" ? Number(s.continuousAdjusted) : null;
+                            const contBox = (label: string, value: string, sub: string, tone: string) => (
+                              <div className={`border-2 rounded-2xl p-2.5 shadow-2xs flex flex-col justify-between ${tone}`}>
+                                <div className="flex items-center justify-between gap-1 mb-1.5">
+                                  <span className="text-xs font-black text-slate-800 truncate" style={{ fontFamily: "'Cairo', sans-serif" }}>{label}</span>
+                                  <span className="text-[10px] font-mono font-bold bg-white/80 text-slate-600 px-1.5 rounded">/ 20</span>
+                                </div>
+                                <div className="h-10 flex items-center justify-center rounded-xl bg-white/80 border border-white text-base sm:text-lg font-mono font-black text-slate-900">
+                                  {value}
+                                </div>
+                                <div className="text-[10px] font-bold text-slate-600 text-center mt-1.5 leading-tight">{sub}</div>
+                              </div>
+                            );
+                            return (
+                              <Fragment key={colKey}>
+                                {contBox(
+                                  "التقويم الحقيقي",
+                                  hidden.continuous ? HIDDEN_TEXT : real !== null ? String(real) : "—",
+                                  "مجموع الخانات (مرجع محفوظ)",
+                                  "border-emerald-300 bg-emerald-50"
+                                )}
+                                {contBox(
+                                  "التقويم المعتمد",
+                                  hidden.continuous ? HIDDEN_TEXT : approved !== null ? String(approved) : real !== null ? String(real) : "—",
+                                  approved !== null
+                                    ? (s.continuousRaiseMode ? raiseModeLabel(s.continuousRaiseMode) : "معتمد من الأستاذ") + " — يُرسل للإدارة"
+                                    : "= الحقيقي (لم يُرفع)",
+                                  approved !== null ? "border-amber-300 bg-amber-50" : "border-slate-200 bg-slate-50"
+                                )}
+                                {cellBox}
+                              </Fragment>
                             );
                           })}
                         </div>

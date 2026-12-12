@@ -70,18 +70,24 @@ describe("real vs approved continuous", () => {
 import { parentSafeGrade } from "../src/lib/gradeCalc";
 
 describe("parentSafeGrade", () => {
-  it("shows parents only the approved continuous when raised", () => {
+  it("shows parents both the real and the approved continuous when raised", () => {
     const g = parentSafeGrade({
-      studentName: "x", behaviorScore: 2, quiz1Score: 1, bonusScore: 0, continuousScore: 17.5,
+      studentName: "x", behaviorScore: 2, quiz1Score: 1, quiz2Score: 1, bonusScore: 0, continuousScore: 17.5,
       continuousAdjusted: 17.5, continuousBase: 4, continuousRaiseMode: "lenient:15", continuousSuggested: 17.5,
       test1Score: 15, examScore: 6.5, termAverage: 9.8,
     })!;
     expect(g.continuousRaised).toBe(true);
     expect(g.continuousScore).toBe(17.5);
-    for (const k of ["behaviorScore", "quiz1Score", "bonusScore", "continuousBase", "continuousRaiseMode", "continuousAdjusted", "continuousSuggested"]) {
+    expect(g.continuousReal).toBe(4);
+    expect(g.behaviorScore).toBe(2);
+    for (const k of ["continuousBase", "continuousRaiseMode", "continuousAdjusted", "continuousSuggested"]) {
       expect(k in g).toBe(false);
     }
-    expect(g.test1Score).toBe(15);
+  });
+
+  it("uses the pre-raise value as real when there are no cells", () => {
+    const g = parentSafeGrade({ studentName: "x", continuousScore: 16, continuousAdjusted: 16, continuousBase: 9 })!;
+    expect(g.continuousReal).toBe(9);
   });
 
   it("leaves a normal record's cells untouched", () => {

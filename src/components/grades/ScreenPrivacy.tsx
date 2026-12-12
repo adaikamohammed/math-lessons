@@ -81,7 +81,7 @@ export function ScreenPrivacyButton({
   const extra = [
     hidden.continuousMonitoring && "المراقبة",
     hidden.termAverage && "المعدل",
-    hidden.raise && "اقتراحات رفع التقويم",
+    hidden.termAverage && "أثر الرفع على المعدل",
   ].filter(Boolean);
 
   return (

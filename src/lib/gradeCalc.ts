@@ -103,30 +103,39 @@ const INTERNAL_CONTINUOUS_FIELDS = [
   "continuousRaiseMode",
 ] as const;
 
-const CONTINUOUS_COMPONENTS = [
-  "behaviorScore",
-  "quiz1Score",
-  "homework1Score",
-  "quiz2Score",
-  "homework2Score",
-  "notebook1Score",
-  "notebook2Score",
-  "bonusScore",
-] as const;
+const CONTINUOUS_CAPS: Record<string, number> = {
+  behaviorScore: 4, quiz1Score: 4, homework1Score: 2, quiz2Score: 4,
+  homework2Score: 2, notebook1Score: 2, notebook2Score: 2, bonusScore: 5,
+};
+
+/** مجموع الخانات (سقف 20)، أو null إن لم تُرصد أي خانة */
+function continuousFromCells(rec: Record<string, unknown>): number | null {
+  let any = false;
+  let sum = 0;
+  for (const [k, cap] of Object.entries(CONTINUOUS_CAPS)) {
+    const n = num(rec[k]);
+    if (n !== undefined) { any = true; sum += Math.min(cap, Math.max(0, n)); }
+  }
+  return any ? Math.round(Math.min(20, sum) * 100) / 100 : null;
+}
 
 /**
- * سجل النقاط كما يراه الولي. إن كان التقويم مرفوعاً (معتمداً) يرى المعتمد فقط:
- * تُحذف الخانات التفصيلية وكل ما يكشف التقويم الحقيقي، ويُعلَّم السجل continuousRaised.
+ * سجل النقاط كما يراه الولي. إن كان التقويم مرفوعاً يرى القيمتين:
+ * الخانات ومجموعها الحقيقي (continuousReal) والمعتمد (continuousScore، المحتسب في المعدل).
+ * تُحذف الحقول الداخلية فقط (المقترح، السبب، تاريخ الاعتماد...).
  */
-export function parentSafeGrade<T extends object>(rec: T | null | undefined): (T & { continuousRaised?: boolean }) | null {
+export function parentSafeGrade<T extends object>(
+  rec: T | null | undefined
+): (T & { continuousRaised?: boolean; continuousReal?: number | null }) | null {
   if (!rec) return null;
   const out = { ...rec } as Record<string, unknown>;
   const adj = adjustedContinuous(rec as Pick<StudentGradeRecord, "continuousAdjusted">);
   for (const k of INTERNAL_CONTINUOUS_FIELDS) delete out[k];
   if (adj !== undefined) {
-    for (const k of CONTINUOUS_COMPONENTS) delete out[k];
+    const base = num((rec as Record<string, unknown>).continuousBase);
+    out.continuousReal = continuousFromCells(out) ?? (base === undefined ? null : base);
     out.continuousScore = adj;
     out.continuousRaised = true;
   }
-  return out as T & { continuousRaised?: boolean };
+  return out as T & { continuousRaised?: boolean; continuousReal?: number | null };
 }

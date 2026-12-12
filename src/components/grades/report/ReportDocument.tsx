@@ -22,7 +22,8 @@ export type ReportOptions = {
   honorPooled: boolean;
 };
 
-export const DEFAULT_METRICS: MetricKey[] = ["test1Score", "examScore", "continuous", "termAverage"];
+// التقويم بقيمتيه: المعتمد (المرسل للإدارة) والحقيقي (مجموع الخانات)
+export const DEFAULT_METRICS: MetricKey[] = ["test1Score", "examScore", "continuousReal", "continuous", "termAverage"];
 
 export function defaultOptions(classes: string[], trimester: 1 | 2 | 3): ReportOptions {
   return {
