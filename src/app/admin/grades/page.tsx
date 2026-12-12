@@ -4,9 +4,12 @@ import { Fragment, useEffect, useState, useRef, useCallback, useMemo } from "rea
 import Link from "next/link";
 import ContinuousRaiseBox from "@/components/grades/ContinuousRaiseBox";
 import { DEFAULT_LENIENT_FLOOR, realContinuous, raiseModeLabel } from "@/lib/gradeInsights";
+import type { PrivacyKey } from "@/lib/screenPrivacy";
 import { ScreenPrivacyButton, useScreenPrivacy, MaskDots, MASKED_INPUT_STYLE, HIDDEN_TEXT } from "@/components/grades/ScreenPrivacy";
 import {
   ArrowRight,
+  Eye,
+  EyeOff,
   Save,
   SlidersHorizontal,
   ArrowLeft,
@@ -586,6 +589,30 @@ export default function AdminGradesExcelPage() {
     localStorage.setItem("grades_lenient_floor", String(f));
   };
   const hidden = privacy.hidden;
+  // مفتاح الإخفاء لكل عمود: الاختبار، الفرض، أو خانات التقويم
+  const privacyKeyOf = (colKey: string): PrivacyKey | null =>
+    colKey === "examScore" ? "examScore" : colKey === "test1Score" ? "test1Score" : COLUMN_DEFINITIONS[colKey as keyof typeof COLUMN_DEFINITIONS]?.category === "eval" ? "components" : null;
+  // زر العين: إخفاء/إظهار عنصر واحد بنقرة (يفعّل وضع التلاميذ عند الإخفاء)
+  const togglePrivacyKey = (k: PrivacyKey) => {
+    const st = privacy.state;
+    const isOn = st.enabled && st.keys.includes(k);
+    if (isOn) privacy.setState({ ...st, keys: st.keys.filter((x) => x !== k) });
+    else privacy.setState({ enabled: true, keys: st.keys.includes(k) ? st.keys : [...st.keys, k] });
+  };
+  const EyeToggle = ({ k, label }: { k: PrivacyKey; label: string }) => {
+    const on = privacy.state.enabled && privacy.state.keys.includes(k);
+    return (
+      <button
+        type="button"
+        onClick={() => togglePrivacyKey(k)}
+        className={`p-1 rounded-lg transition cursor-pointer active:scale-90 ${on ? "bg-violet-600 text-white" : "text-slate-400 hover:text-slate-800 hover:bg-slate-100"}`}
+        title={on ? `إظهار ${label}` : `إخفاء ${label} عن التلاميذ`}
+        aria-label={on ? `إظهار ${label}` : `إخفاء ${label}`}
+      >
+        {on ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
+      </button>
+    );
+  };
   const isColHidden = (colKey: string): boolean =>
     colKey === "examScore" ? hidden.examScore : colKey === "test1Score" ? hidden.test1Score : COLUMN_DEFINITIONS[colKey as keyof typeof COLUMN_DEFINITIONS]?.category === "eval" ? hidden.components : false;
   const [isSearchDropdownOpen, setIsSearchDropdownOpen] = useState(false);
@@ -1661,8 +1688,11 @@ export default function AdminGradesExcelPage() {
                                   <span className="text-xs font-black text-slate-800 truncate" style={{ fontFamily: "'Cairo', sans-serif" }}>
                                     {meta.title}
                                   </span>
-                                  <span className="text-[10px] font-mono font-bold bg-slate-100 text-slate-600 px-1.5 py-0.2 rounded">
-                                    {meta.subTitle}
+                                  <span className="flex items-center gap-0.5 shrink-0">
+                                    {privacyKeyOf(colKey) && <EyeToggle k={privacyKeyOf(colKey)!} label={meta.title} />}
+                                    <span className="text-[10px] font-mono font-bold bg-slate-100 text-slate-600 px-1.5 py-0.2 rounded whitespace-nowrap">
+                                      {meta.subTitle}
+                                    </span>
                                   </span>
                                 </div>
 
@@ -1720,8 +1750,11 @@ export default function AdminGradesExcelPage() {
                             const contBox = (label: string, value: string, sub: string, tone: string) => (
                               <div className={`border-2 rounded-2xl p-2.5 shadow-2xs flex flex-col justify-between ${tone}`}>
                                 <div className="flex items-center justify-between gap-1 mb-1.5">
-                                  <span className="text-xs font-black text-slate-800 truncate" style={{ fontFamily: "'Cairo', sans-serif" }}>{label}</span>
-                                  <span className="text-[10px] font-mono font-bold bg-white/80 text-slate-600 px-1.5 rounded">/ 20</span>
+                                  <span className="text-[11px] font-black text-slate-800 leading-tight" style={{ fontFamily: "'Cairo', sans-serif" }}>{label}</span>
+                                  <span className="flex items-center gap-0.5 shrink-0">
+                                    <EyeToggle k="continuous" label="التقويم" />
+                                    <span className="text-[10px] font-mono font-bold bg-white/80 text-slate-600 px-1 rounded whitespace-nowrap">/20</span>
+                                  </span>
                                 </div>
                                 <div className="h-10 flex items-center justify-center rounded-xl bg-white/80 border border-white text-base sm:text-lg font-mono font-black text-slate-900">
                                   {value}
@@ -1931,6 +1964,11 @@ export default function AdminGradesExcelPage() {
                         </div>
 
                         <div className="flex items-center gap-1">
+                          {privacyKeyOf(colKey) ? (
+                            <EyeToggle k={privacyKeyOf(colKey)!} label={meta.title} />
+                          ) : colKey === "continuousScore" ? (
+                            <EyeToggle k="continuous" label="التقويم" />
+                          ) : null}
                           <span className={`text-[10px] ${meta.textHeader} font-normal`}>
                             {meta.subTitle}
                           </span>
