@@ -2,6 +2,9 @@
 
 import { useEffect, useState, useRef, useCallback, useMemo } from "react";
 import Link from "next/link";
+import ContinuousRaiseBox from "@/components/grades/ContinuousRaiseBox";
+import { DEFAULT_LENIENT_FLOOR, realContinuous, raiseModeLabel } from "@/lib/gradeInsights";
+import { ScreenPrivacyButton, useScreenPrivacy, MaskDots, MASKED_INPUT_STYLE, HIDDEN_TEXT } from "@/components/grades/ScreenPrivacy";
 import {
   ArrowRight,
   Save,
@@ -230,6 +233,8 @@ export type StudentGradeRow = {
   bonusScore: string | number; // نقاط إضافية
   continuousScore: string | number; // مجموع التقويم (20)
   continuousAdjusted?: number | string; // التقويم المعتمد بقرار الأستاذ (يتقدم على المحسوب)
+  continuousBase?: number | string; // التقويم قبل الاعتماد
+  continuousRaiseMode?: string; // نظام الرفع المستعمل
 
   // الفرض، المراقبة، الاختبار والمعدل
   test1Score: string | number; // الفرض (20)
@@ -547,6 +552,42 @@ export default function AdminGradesExcelPage() {
   const [subgroupFilter, setSubgroupFilter] = useState<"all" | "فوج 1" | "فوج 2">("all");
   const [search, setSearch] = useState("");
   const [viewMode, setViewMode] = useState<"cards" | "table">("cards");
+  // وضع «أمام التلاميذ»: إخفاء نقاط مختارة على الشاشة
+  const privacy = useScreenPrivacy();
+  // حد نظام التساهل (محفوظ على هذا الجهاز)
+  const [lenientFloor, setLenientFloor] = useState<number>(DEFAULT_LENIENT_FLOOR);
+  useEffect(() => {
+    const v = Number(localStorage.getItem("grades_lenient_floor"));
+    if (v >= 0 && v <= 20 && localStorage.getItem("grades_lenient_floor") !== null) setLenientFloor(v);
+  }, []);
+  // بعد اعتماد/تراجع التقويم: تحديث سطر التلميذ في مكانه (دون إعادة تحميل تُفقد موضع التمرير)
+  const applyRaiseLocally = (studentId: string, value: number | null, mode?: string) => {
+    setStudents((prev) =>
+      prev.map((row) => {
+        if (row.studentId !== studentId) return row;
+        const next: StudentGradeRow = { ...row };
+        if (value === null) {
+          if (next.continuousBase !== undefined && next.continuousBase !== "") next.continuousScore = next.continuousBase;
+          delete next.continuousAdjusted;
+          delete next.continuousBase;
+          delete next.continuousRaiseMode;
+        } else {
+          if (next.continuousAdjusted === undefined || next.continuousAdjusted === "") next.continuousBase = row.continuousScore;
+          next.continuousAdjusted = value;
+          next.continuousRaiseMode = mode;
+        }
+        const calc = calculateRowScores(next);
+        return { ...next, continuousScore: calc.continuousScore, continuousMonitoring: calc.continuousMonitoring, termAverage: calc.termAverage };
+      })
+    );
+  };
+  const changeLenientFloor = (f: number) => {
+    setLenientFloor(f);
+    localStorage.setItem("grades_lenient_floor", String(f));
+  };
+  const hidden = privacy.hidden;
+  const isColHidden = (colKey: string): boolean =>
+    colKey === "examScore" ? hidden.examScore : colKey === "test1Score" ? hidden.test1Score : COLUMN_DEFINITIONS[colKey as keyof typeof COLUMN_DEFINITIONS]?.category === "eval" ? hidden.components : false;
   const [isSearchDropdownOpen, setIsSearchDropdownOpen] = useState(false);
 
   // اعتماد اقتراح التقويم مباشرة من الجدول (القرار للأستاذ دائماً)
@@ -622,6 +663,8 @@ export default function AdminGradesExcelPage() {
             bonusScore: s.bonusScore ?? "",
             continuousScore: calculated.continuousScore,
             continuousAdjusted: s.continuousAdjusted,
+            continuousBase: s.continuousBase,
+            continuousRaiseMode: s.continuousRaiseMode,
             test1Score: s.test1Score ?? "",
             continuousMonitoring: calculated.continuousMonitoring,
             examScore: s.examScore ?? "",
@@ -962,6 +1005,41 @@ export default function AdminGradesExcelPage() {
     XLSX.writeFile(workbook, `دفتر_تنقيط_${selectedClass}_الفصل_${trimester}.xlsx`);
   };
 
+  // نسخة المفتش: التقويم الحقيقي (الخانات) وما يترتب عليه، مع التقويم المعتمد ونظام الرفع للمقارنة
+  const handleExportInspector = () => {
+    if (students.length === 0) return;
+    const exportRows = students.map((s, idx) => {
+      const real = realContinuous(s as any);
+      const realCalc = calculateRowScores({ ...s, continuousAdjusted: undefined, continuousScore: real ?? "" });
+      const raised = s.continuousAdjusted !== undefined && s.continuousAdjusted !== "";
+      return {
+        "الرقم": idx + 1,
+        "اسم ولقب التلميذ": s.studentName,
+        "الفوج": s.className,
+        "المشاركة والسلوك (4)": s.behaviorScore,
+        "استجواب 1 (4)": s.quiz1Score,
+        "وظيفة 1 (2)": s.homework1Score,
+        "استجواب 2 (4)": s.quiz2Score,
+        "وظيفة 2 (2)": s.homework2Score,
+        "كراس 1 (2)": s.notebook1Score,
+        "كراس 2 (2)": s.notebook2Score,
+        "نقاط إضافية": s.bonusScore,
+        "التقويم الحقيقي (20)": real ?? "",
+        "الفرض (20)": s.test1Score,
+        "الاختبار (20)": s.examScore,
+        "المراقبة بالتقويم الحقيقي": realCalc.continuousMonitoring,
+        "المعدل بالتقويم الحقيقي": realCalc.termAverage,
+        "التقويم المعتمد (20)": raised ? s.continuousAdjusted : "",
+        "نظام الرفع": raised ? raiseModeLabel(s.continuousRaiseMode) || "معتمد" : "",
+        "المعدل الرسمي": s.termAverage,
+      };
+    });
+    const worksheet = XLSX.utils.json_to_sheet(exportRows);
+    const workbook = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(workbook, worksheet, `حقيقي_${selectedClass}`);
+    XLSX.writeFile(workbook, `نسخة_المفتش_${selectedClass}_الفصل_${trimester}.xlsx`);
+  };
+
   const filteredStudents = useMemo(() => {
     return students.filter((s) => {
       const matchSub = subgroupFilter === "all" || s.groupName === subgroupFilter;
@@ -1091,6 +1169,8 @@ export default function AdminGradesExcelPage() {
               )}
             </button>
 
+            <ScreenPrivacyButton state={privacy.state} setState={privacy.setState} hidden={hidden} />
+
             {/* زر التبديل بين وضع البطاقات (المربعات) بالهاتف ووضع جدول الإكسل */}
             <div className="flex items-center bg-slate-100 p-1 rounded-2xl border border-slate-200">
               <button
@@ -1140,6 +1220,17 @@ export default function AdminGradesExcelPage() {
             >
               <FileSpreadsheet className="w-3.5 h-3.5 text-teal-600" />
               <span>تصدير Excel</span>
+            </button>
+
+            {/* نسخة المفتش: التقويم الحقيقي بجانب المعتمد */}
+            <button
+              onClick={handleExportInspector}
+              type="button"
+              title="ملف Excel بالتقويم الحقيقي (مجموع الخانات) وما يترتب عليه، مع التقويم المعتمد ونظام الرفع"
+              className="px-3 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-bold transition flex items-center gap-1.5 active:scale-95 cursor-pointer"
+            >
+              <FileSpreadsheet className="w-3.5 h-3.5 text-slate-500" />
+              <span>نسخة المفتش (التقويم الحقيقي)</span>
             </button>
 
             {/* زر طباعة كشف الوزارة الرسمي (PDF) */}
@@ -1506,27 +1597,38 @@ export default function AdminGradesExcelPage() {
                         <div className="bg-emerald-100/60 p-2 rounded-xl border border-emerald-200/80">
                           <span className="text-[10px] font-bold text-emerald-800 block">مجموع التقويم</span>
                           <span className="text-sm sm:text-base font-black font-mono text-emerald-950">
-                            {s.continuousScore !== "" && s.continuousScore !== undefined ? s.continuousScore : "—"}
+                            {hidden.continuous ? HIDDEN_TEXT : s.continuousScore !== "" && s.continuousScore !== undefined ? s.continuousScore : "—"}
                           </span>
                           <span className="text-[9px] text-emerald-700 block font-bold">/ 20</span>
                         </div>
 
-                        <div className={`${s.continuousMonitoring === "غ" ? "bg-red-100/90 border-red-300 text-red-700" : "bg-blue-100/60 border-blue-200/80 text-blue-950"} p-2 rounded-xl border`}>
+                        <div className={`${!hidden.continuousMonitoring && s.continuousMonitoring === "غ" ? "bg-red-100/90 border-red-300 text-red-700" : "bg-blue-100/60 border-blue-200/80 text-blue-950"} p-2 rounded-xl border`}>
                           <span className="text-[10px] font-bold block">المراقبة المستمرة</span>
                           <span className="text-sm sm:text-base font-black font-mono">
-                            {s.continuousMonitoring === "غ" ? "غ (غائب)" : s.continuousMonitoring !== "" && s.continuousMonitoring !== undefined ? s.continuousMonitoring : "—"}
+                            {hidden.continuousMonitoring ? HIDDEN_TEXT : s.continuousMonitoring === "غ" ? "غ (غائب)" : s.continuousMonitoring !== "" && s.continuousMonitoring !== undefined ? s.continuousMonitoring : "—"}
                           </span>
                           <span className="text-[9px] block font-bold">(ف+ت)/2</span>
                         </div>
 
-                        <div className={`${s.termAverage === "غ" ? "bg-red-100/90 border-red-300 text-red-700" : "bg-amber-100/60 border-amber-200/80 text-amber-950"} p-2 rounded-xl border`}>
+                        <div className={`${!hidden.termAverage && s.termAverage === "غ" ? "bg-red-100/90 border-red-300 text-red-700" : "bg-amber-100/60 border-amber-200/80 text-amber-950"} p-2 rounded-xl border`}>
                           <span className="text-[10px] font-bold block">المعدل الفصلي</span>
                           <span className="text-sm sm:text-base font-black font-mono">
-                            {s.termAverage === "غ" ? "غ (غائب)" : s.termAverage !== "" && s.termAverage !== undefined ? s.termAverage : "—"}
+                            {hidden.termAverage ? HIDDEN_TEXT : s.termAverage === "غ" ? "غ (غائب)" : s.termAverage !== "" && s.termAverage !== undefined ? s.termAverage : "—"}
                           </span>
                           <span className="text-[9px] block font-bold">معامل 3</span>
                         </div>
                       </div>
+
+                      {/* ─── رفع التقويم: الحقيقي، نظام الأداء، نظام التساهل ─── */}
+                      <ContinuousRaiseBox
+                        row={s as any}
+                        trimester={trimester}
+                        floor={lenientFloor}
+                        onFloorChange={changeLenientFloor}
+                        hidden={hidden.raise}
+                        busyBlocked={isDirty}
+                        onApplied={(value, mode) => applyRaiseLocally(s.studentId, value, mode)}
+                      />
 
                       {/* ─── شبكة المربعات العشرة للتنقيط باللمس السريع ─── */}
                       <div className="space-y-1.5">
@@ -1544,8 +1646,9 @@ export default function AdminGradesExcelPage() {
                             if (!meta || meta.category === "calc" || colKey === "appreciation") return null;
 
                             const val = (s as any)[colKey] ?? "";
-                            const isAbsent = val === "غ";
-                            const isPending = val === "—" || val === "-";
+                            const hide = isColHidden(colKey);
+                            const isAbsent = !hide && val === "غ";
+                            const isPending = !hide && (val === "—" || val === "-");
                             const chips = QUICK_CHIPS_MAP[colKey] || [];
 
                             return (
@@ -1571,8 +1674,11 @@ export default function AdminGradesExcelPage() {
                                     onChange={(e) => handleCellChange(s.studentId, colKey as EvalColKey, e.target.value)}
                                     onBlur={handleCellBlur}
                                     placeholder="—"
+                                    style={hide ? MASKED_INPUT_STYLE : undefined}
                                     className={`w-full h-10 text-center text-base sm:text-lg font-mono font-black rounded-xl border transition outline-none ${
-                                      isAbsent
+                                      hide
+                                        ? "bg-slate-100 border-slate-300"
+                                        : isAbsent
                                         ? "bg-red-50 text-red-700 border-red-300 font-sans font-black"
                                         : isPending
                                         ? "bg-slate-100 text-slate-400 border-slate-200 font-bold"
@@ -1581,12 +1687,13 @@ export default function AdminGradesExcelPage() {
                                         : "bg-slate-50 text-slate-400 border-slate-200 focus:bg-white focus:border-emerald-500"
                                     }`}
                                   />
+                                  <MaskDots show={hide && val !== ""} />
                                 </div>
 
                                 {/* أزرار الاختيار السريع للأستاذ المتنقل */}
                                 <div className="flex items-center justify-center gap-1 flex-wrap">
                                   {chips.map((chip) => {
-                                    const isChipSelected = String(val) === chip.val;
+                                    const isChipSelected = !hide && String(val) === chip.val;
                                     return (
                                       <button
                                         key={chip.label}
@@ -1887,11 +1994,13 @@ export default function AdminGradesExcelPage() {
                         // 1. أعمدة التقويم المستمر المفصلة القابلة للإدخال
                         if (meta.category === "eval") {
                           const val = (s as any)[colKey] ?? "";
-                          const isAbsent = val === "غ";
-                          const isPending = val === "—" || val === "-";
+                          const hide = isColHidden(colKey);
+                          const isAbsent = !hide && val === "غ";
+                          const isPending = !hide && (val === "—" || val === "-");
 
                           return (
-                            <td key={colKey} className="p-0.5 bg-emerald-50/20">
+                            <td key={colKey} className="p-0.5 bg-emerald-50/20 relative">
+                              <MaskDots show={hide && val !== ""} className="text-xs" />
                               <input
                                 ref={(el) => {
                                   inputRefs.current[cellKey] = el;
@@ -1902,6 +2011,7 @@ export default function AdminGradesExcelPage() {
                                 onChange={(e) => handleCellChange(s.studentId, colKey as EvalColKey, e.target.value)}
                                 onKeyDown={(e) => handleKeyDown(e, rowIdx, colIdx)}
                                 onBlur={handleCellBlur}
+                                style={hide ? MASKED_INPUT_STYLE : undefined}
                                 className={`w-full h-8 text-center text-xs font-mono font-bold rounded-lg transition outline-none border focus:ring-2 focus:ring-emerald-500/30 ${
                                   isAbsent
                                     ? "bg-red-50 text-red-700 border-red-300 font-sans font-black"
@@ -1919,9 +2029,10 @@ export default function AdminGradesExcelPage() {
                         // 2. علامة الفرض (20)
                         if (colKey === "test1Score") {
                           const val = s.test1Score ?? "";
-                          const isAbsent = val === "غ" || val === "غياب";
+                          const hide = isColHidden("test1Score");
+                          const isAbsent = !hide && (val === "غ" || val === "غياب");
                           return (
-                            <td key={colKey} className={`p-0.5 ${isAbsent ? "bg-red-50/80" : "bg-blue-50/20"}`}>
+                            <td key={colKey} className={`p-0.5 relative ${isAbsent ? "bg-red-50/80" : "bg-blue-50/20"}`}>
                               <input
                                 ref={(el) => {
                                   inputRefs.current[cellKey] = el;
@@ -1933,6 +2044,7 @@ export default function AdminGradesExcelPage() {
                                 onKeyDown={(e) => handleKeyDown(e, rowIdx, colIdx)}
                                 onBlur={handleCellBlur}
                                 placeholder="الفرض"
+                                style={hide ? MASKED_INPUT_STYLE : undefined}
                                 className={`w-full h-8 text-center text-xs font-mono rounded-lg outline-none transition ${
                                   isAbsent
                                     ? "bg-red-100/90 text-red-700 border-2 border-red-400 font-sans font-black shadow-xs ring-1 ring-red-400"
@@ -1941,6 +2053,7 @@ export default function AdminGradesExcelPage() {
                                     : "text-blue-900/40 bg-white/70 border border-blue-100 hover:border-blue-300 focus:bg-white focus:ring-2 focus:ring-blue-500/30 font-medium"
                                 }`}
                               />
+                              <MaskDots show={hide && val !== ""} className="text-xs" />
                             </td>
                           );
                         }
@@ -1948,9 +2061,10 @@ export default function AdminGradesExcelPage() {
                         // 3. علامة الاختبار (20)
                         if (colKey === "examScore") {
                           const val = s.examScore ?? "";
-                          const isAbsent = val === "غ" || val === "غياب";
+                          const hide = isColHidden("examScore");
+                          const isAbsent = !hide && (val === "غ" || val === "غياب");
                           return (
-                            <td key={colKey} className={`p-0.5 ${isAbsent ? "bg-red-50/80" : "bg-indigo-50/20"}`}>
+                            <td key={colKey} className={`p-0.5 relative ${isAbsent ? "bg-red-50/80" : "bg-indigo-50/20"}`}>
                               <input
                                 ref={(el) => {
                                   inputRefs.current[cellKey] = el;
@@ -1962,6 +2076,7 @@ export default function AdminGradesExcelPage() {
                                 onKeyDown={(e) => handleKeyDown(e, rowIdx, colIdx)}
                                 onBlur={handleCellBlur}
                                 placeholder="اختبار"
+                                style={hide ? MASKED_INPUT_STYLE : undefined}
                                 className={`w-full h-8 text-center text-xs font-mono rounded-lg outline-none transition ${
                                   isAbsent
                                     ? "bg-red-100/90 text-red-700 border-2 border-red-400 font-sans font-black shadow-xs ring-1 ring-red-400"
@@ -1970,6 +2085,7 @@ export default function AdminGradesExcelPage() {
                                     : "text-indigo-900/40 bg-white/70 border border-indigo-100 hover:border-indigo-300 focus:bg-white focus:ring-2 focus:ring-indigo-500/30 font-medium"
                                 }`}
                               />
+                              <MaskDots show={hide && val !== ""} className="text-xs" />
                             </td>
                           );
                         }
@@ -1978,8 +2094,9 @@ export default function AdminGradesExcelPage() {
                         if (colKey === "continuousScore") {
                           return (
                             <td key={colKey} className="py-1.5 px-2 border-l border-emerald-300 bg-emerald-100/70 text-emerald-950 font-black text-xs font-mono">
-                              {s.continuousScore !== "" ? s.continuousScore : <span className="text-slate-300">-</span>}
+                              {hidden.continuous ? HIDDEN_TEXT : s.continuousScore !== "" ? s.continuousScore : <span className="text-slate-300">-</span>}
                               {(() => {
+                                if (hidden.raise) return null;
                                 const sg = suggestContinuous(s as any);
                                 if (sg.suggested === null || (s.continuousAdjusted !== undefined && s.continuousAdjusted !== "")) return null;
                                 return (
@@ -1993,14 +2110,22 @@ export default function AdminGradesExcelPage() {
                                   </button>
                                 );
                               })()}
-                              {s.continuousAdjusted !== undefined && s.continuousAdjusted !== "" && <span className="mr-1 text-[9px] text-emerald-700" title="تقويم معتمد بقرار الأستاذ">✎</span>}
+                              {s.continuousAdjusted !== undefined && s.continuousAdjusted !== "" && <span className="mr-1 text-[9px] text-emerald-700" title={`تقويم معتمد بقرار الأستاذ${s.continuousRaiseMode ? " — " + raiseModeLabel(s.continuousRaiseMode) : ""}`}>✎</span>}
+                              {!hidden.continuous && s.continuousAdjusted !== undefined && s.continuousAdjusted !== "" && (
+                                <span className="block text-[9px] font-bold text-slate-500" title="التقويم الحقيقي (مجموع الخانات)">
+                                  حقيقي {realContinuous(s as any) ?? "—"}
+                                </span>
+                              )}
                             </td>
                           );
                         }
 
                         // 5. المراقبة المستمرة = (الفرض + التقويم) / 2
                         if (colKey === "continuousMonitoring") {
-                          const isAbsent = s.continuousMonitoring === "غ" || s.continuousMonitoring === "غياب";
+                          const isAbsent = !hidden.continuousMonitoring && (s.continuousMonitoring === "غ" || s.continuousMonitoring === "غياب");
+                          if (hidden.continuousMonitoring) {
+                            return <td key={colKey} className="py-1.5 px-2 font-black text-xs bg-slate-100 text-slate-500">{HIDDEN_TEXT}</td>;
+                          }
                           return (
                             <td key={colKey} className={`py-1.5 px-2 font-black text-xs font-mono ${isAbsent ? "bg-red-50 text-red-700" : "bg-blue-100/70 text-blue-950"}`}>
                               {isAbsent ? (
@@ -2016,7 +2141,10 @@ export default function AdminGradesExcelPage() {
 
                         // 6. المعدل الفصلي المحسوب تلقائياً
                         if (colKey === "termAverage") {
-                          const isAbsent = s.termAverage === "غ" || s.termAverage === "غياب";
+                          const isAbsent = !hidden.termAverage && (s.termAverage === "غ" || s.termAverage === "غياب");
+                          if (hidden.termAverage) {
+                            return <td key={colKey} className="py-1.5 px-2 font-black text-sm bg-slate-100 text-slate-500">{HIDDEN_TEXT}</td>;
+                          }
                           return (
                             <td key={colKey} className={`py-1.5 px-2 font-black text-sm font-mono ${isAbsent ? "bg-red-50 text-red-700" : "bg-gradient-to-b from-amber-50 to-amber-100 text-amber-950"}`}>
                               {isAbsent ? (

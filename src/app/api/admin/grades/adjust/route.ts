@@ -8,7 +8,9 @@ import type { StudentGradeRecord } from "@/lib/types";
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
 
-type Item = { studentId?: string; studentName?: string; className?: string; value: number | null; suggested?: number; reason?: string };
+type Item = { studentId?: string; studentName?: string; className?: string; value: number | null; suggested?: number; reason?: string; mode?: string };
+
+const MODE_RE = /^(performance|manual|lenient:\d{1,2})$/;
 
 const norm = (c?: string) => (c || "").replace(/\s+/g, "").trim();
 
@@ -52,6 +54,7 @@ export async function POST(req: NextRequest) {
       delete rec.continuousAdjusted;
       delete rec.continuousSuggested;
       delete rec.continuousAdjustReason;
+      delete rec.continuousRaiseMode;
       delete rec.continuousAdjustedAt;
       delete rec.continuousBase;
       if (base !== undefined && base !== "") rec.continuousScore = base;
@@ -68,6 +71,8 @@ export async function POST(req: NextRequest) {
       rec.continuousScore = value; // الرسمي الظاهر في الكشوف
       if (typeof it.suggested === "number") rec.continuousSuggested = it.suggested;
       if (typeof it.reason === "string") rec.continuousAdjustReason = it.reason.slice(0, 120);
+      if (typeof it.mode === "string" && MODE_RE.test(it.mode)) rec.continuousRaiseMode = it.mode;
+      else delete rec.continuousRaiseMode;
       rec.continuousAdjustedAt = now;
     }
     rec = recomputeRecord(rec);

@@ -68,6 +68,7 @@ type LookupResult = {
     notebook2Score?: number | string;
     bonusScore?: number | string;
     continuousScore?: number | string;
+    continuousRaised?: boolean; // تقويم معتمد من الأستاذ: لا خانات تفصيلية
     test1Score?: number | string;
     continuousMonitoring?: number | string;
     examScore?: number | string;
@@ -421,8 +422,13 @@ export default function GradesLookupPage() {
     const evalItems = [b, q1, hw1, q2, hw2, nb1, nb2];
     const hasAnyEval = evalItems.some((x) => x !== null) || bonus > 0;
 
+    // التقويم المعتمد من الأستاذ (بلا خانات تفصيلية)
+    const raisedContinuous = result.grade.continuousRaised ? parseNum(result.grade.continuousScore) : null;
+
     let continuousScore: number | null = null;
-    if (hasAnyEval) {
+    if (raisedContinuous !== null) {
+      continuousScore = Math.min(20, Math.max(0, raisedContinuous));
+    } else if (hasAnyEval) {
       const sum = (b || 0) + (q1 || 0) + (hw1 || 0) + (q2 || 0) + (hw2 || 0) + (nb1 || 0) + (nb2 || 0) + bonus;
       continuousScore = Number(Math.min(20, Math.max(0, sum)).toFixed(2));
     }
@@ -1100,6 +1106,15 @@ export default function GradesLookupPage() {
             </div>
           )}
 
+          {result.grade?.continuousRaised ? (
+            <div className="p-4 rounded-2xl border-2 border-emerald-200 bg-emerald-50/60 space-y-1">
+              <div className="text-xs sm:text-sm font-black text-emerald-900">✅ التقويم المستمر: {String(result.grade.continuousScore)} / 20</div>
+              <p className="text-[11px] font-bold text-slate-600 leading-relaxed">
+                هذه علامة التقويم النهائية التي اعتمدها الأستاذ لهذا الفصل، وهي المحتسبة في المراقبة المستمرة والمعدل.
+              </p>
+            </div>
+          ) : (
+          <>
           {/* ─── محدد نمط العرض للأولياء: بطاقات ذكية vs جدول مدمج ─── */}
           <div className="flex items-center justify-between gap-2 pt-2 border-t border-slate-100 print:hidden">
             <span className="text-xs font-black text-slate-700">طريقة عرض علامات التقويم:</span>
@@ -1550,6 +1565,8 @@ export default function GradesLookupPage() {
               </p>
             </div>
           )}
+          </>
+          )}
 
           {/* ─── بطاقات الفرض والمراقبة والاختبار مع إمكانية التعديل ─── */}
           <div className="grid grid-cols-1 sm:grid-cols-4 gap-3 pt-2">
@@ -1560,7 +1577,7 @@ export default function GradesLookupPage() {
                 {calculatedSim.continuousScore !== null ? `${calculatedSim.continuousScore} / 20` : "قيد الحساب"}
               </div>
               <span className="text-[10px] text-emerald-700 block font-bold">
-                مجموع العناصر الـ 8 أعلاه
+                {result.grade?.continuousRaised ? "التقويم المعتمد من الأستاذ" : "مجموع العناصر الـ 8 أعلاه"}
               </span>
             </div>
 

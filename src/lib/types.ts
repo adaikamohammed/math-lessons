@@ -185,6 +185,7 @@ export type StudentGradeRecord = {
   continuousBase?: number | string; // التقويم قبل الاعتماد (للتراجع)
   continuousSuggested?: number; // ما اقترحه النظام وقت الاعتماد
   continuousAdjustReason?: string;
+  continuousRaiseMode?: string; // نظام الرفع: performance | lenient:15 | manual
   continuousAdjustedAt?: string;
   customScores?: Record<string, any>;
   evaluatedColumns?: Record<string, boolean>;
