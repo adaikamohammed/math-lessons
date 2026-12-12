@@ -1,5 +1,7 @@
-import { NextRequest, NextResponse } from "next/server";
-import { getLessonsData } from "@/lib/storage";
+import { NextRequest, NextResponse, after } from "next/server";
+import { getLessonsData, saveLessonsData } from "@/lib/storage";
+import { verifyAdminSession } from "@/lib/auth";
+import { cleanDeviceId, deviceHash, recordView } from "@/lib/gradesViews";
 import { getClientIp, isLimited, recordHit } from "@/lib/rateLimit";
 import { getGradesPortal, closedMessage } from "@/lib/gradesPortal";
 import { parentComparison } from "@/lib/gradeComparison";
@@ -74,7 +76,7 @@ export async function POST(req: NextRequest) {
 
   try {
     const body = await req.json();
-    const { className, studentName, studentId, birthDate, trimester = 1 } = body;
+    const { className, studentName, studentId, birthDate, trimester = 1, deviceId } = body;
 
     if (!birthDate) {
       return NextResponse.json(
@@ -169,6 +171,28 @@ export async function POST(req: NextRequest) {
       lowestAvg = Math.min(...validAverages);
       classAvg = Number((validAverages.reduce((a, b) => a + b, 0) / validAverages.length).toFixed(2));
     }
+
+    // عدّاد الاطلاع (بلا أسماء): بعد إرسال الرد حتى لا يتأخر الولي. لا نعدّ الأستاذ المسجّل.
+    const source = req.nextUrl.pathname.includes("/api/v1/") ? "app" : "web";
+    const rawDevice =
+      cleanDeviceId(deviceId) ?? `${getClientIp(req)}|${req.headers.get("user-agent") || ""}`;
+    const isTeacher = await verifyAdminSession().catch(() => false);
+    after(async () => {
+      try {
+        if (isTeacher) return;
+        const fresh = await getLessonsData();
+        const added = recordView(fresh, {
+          trimester: Number(trimester),
+          className: student.className,
+          studentId: student.id,
+          device: deviceHash(rawDevice, process.env.ADMIN_PASSWORD || ""),
+          source,
+        });
+        if (added) await saveLessonsData(fresh);
+      } catch (e) {
+        console.warn("[GradesViews] could not record view:", e);
+      }
+    });
 
     // مقارنة الفرض ↔ الاختبار: تُرسل فقط إذا أظهرها الأستاذ (لا تصل للهاتف أو المتصفح قبل ذلك)
     const comparison = getGradesPortal(data).showComparison

@@ -318,6 +318,8 @@ export default function GradesLookupPage() {
           studentName: studentName.trim(),
           birthDate: birthDate.trim(),
           trimester,
+          // معرّف الجهاز المحلي لعدّاد الاطلاع (بلا أسماء): لا يُعاد عدّ نفس الجهاز
+          deviceId: typeof window !== "undefined" ? localStorage.getItem("dz_math_device_id") : null,
         }),
       });
 

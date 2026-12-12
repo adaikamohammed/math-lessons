@@ -382,6 +382,7 @@ export type LessonsData = {
   rewardSubmissions?: RewardProofSubmission[];
   examReviews?: ExamReview[];
   gradesPortal?: GradesPortalState; // فتح/غلق فضاء استعلام الأولياء عن النقاط
+  gradesViews?: import("./gradesViews").GradesViewsState; // عدّاد اطلاع الأولياء (بلا أسماء)
 };
 
 /** حالة فضاء استعلام الأولياء (/grades): يغلقه الأستاذ مع ملاحظة يكتبها بنفسه */

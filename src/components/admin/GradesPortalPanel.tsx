@@ -1,8 +1,11 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { PUSH_LIMITS } from "@/lib/pushLimits";
 
 const MAX = 600;
+const DEFAULT_PUSH_TITLE = "📊 نتائج الرياضيات متاحة";
+const DEFAULT_PUSH_BODY = "يمكنكم الآن الاطلاع على كشف نقاط أبنائكم في مادة الرياضيات.";
 
 /** فتح/غلق فضاء استعلام الأولياء (/grades) مع ملاحظة يكتبها الأستاذ */
 export default function GradesPortalPanel() {
@@ -10,6 +13,10 @@ export default function GradesPortalPanel() {
   const [message, setMessage] = useState("");
   const [savedMessage, setSavedMessage] = useState("");
   const [showComparison, setShowComparison] = useState(false);
+  const [pushConfigured, setPushConfigured] = useState(false);
+  const [notify, setNotify] = useState(true);
+  const [pushTitle, setPushTitle] = useState(DEFAULT_PUSH_TITLE);
+  const [pushBody, setPushBody] = useState(DEFAULT_PUSH_BODY);
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState<{ ok: boolean; text: string } | null>(null);
 
@@ -21,6 +28,7 @@ export default function GradesPortalPanel() {
         setMessage(d.message || "");
         setSavedMessage(d.message || "");
         setShowComparison(d.showComparison === true);
+        setPushConfigured(d.pushConfigured === true);
       })
       .catch(() => setNote({ ok: false, text: "تعذر قراءة حالة الفضاء" }));
   }, []);
@@ -32,7 +40,13 @@ export default function GradesPortalPanel() {
       const res = await fetch("/api/grades/portal", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ open: nextOpen, message, showComparison: nextShow }),
+        body: JSON.stringify({
+          open: nextOpen,
+          message,
+          showComparison: nextShow,
+          // إشعار التطبيق: فقط عند الفتح وإذا اختاره الأستاذ
+          notify: nextOpen && !open && notify && pushConfigured ? { title: pushTitle, body: pushBody } : undefined,
+        }),
       });
       const d = await res.json();
       if (!res.ok) throw new Error(d.error || "تعذر الحفظ");
@@ -40,15 +54,16 @@ export default function GradesPortalPanel() {
       setSavedMessage(d.message || "");
       const showChanged = d.showComparison !== showComparison;
       setShowComparison(d.showComparison === true);
+      const pushText = d.push?.message ? ` — ${d.push.message}` : "";
       setNote({
-        ok: true,
-        text: showChanged
+        ok: d.push ? d.push.status === "sent" : true,
+        text: (showChanged
           ? d.showComparison
             ? "📊 مقارنة الفرض ↔ الاختبار ظاهرة الآن لكل ولي (لابنه فقط)"
             : "🙈 مقارنة الفرض ↔ الاختبار مخفية عن الأولياء"
           : d.open
             ? "✅ الفضاء مفتوح للأولياء"
-            : "🔒 الفضاء مغلق، وتظهر ملاحظتك للأولياء",
+            : "🔒 الفضاء مغلق، وتظهر ملاحظتك للأولياء") + pushText,
       });
     } catch (e: any) {
       setNote({ ok: false, text: e.message || "تعذر الحفظ" });
@@ -90,6 +105,49 @@ export default function GradesPortalPanel() {
           {busy ? "جارٍ الحفظ…" : open ? "🔒 غلق الفضاء" : "🔓 فتح الفضاء"}
         </button>
       </div>
+
+      {!open && (
+        <div className="p-2.5 rounded-xl bg-white/80 border border-emerald-200 space-y-2">
+          <label className={`flex items-center gap-2 text-[11px] font-black ${pushConfigured ? "text-slate-800" : "text-slate-400"}`}>
+            <input
+              type="checkbox"
+              checked={notify && pushConfigured}
+              disabled={!pushConfigured}
+              onChange={(e) => setNotify(e.target.checked)}
+              className="w-4 h-4 accent-emerald-600"
+            />
+            📲 إرسال إشعار لتطبيق الهاتف عند فتح الفضاء
+          </label>
+          {!pushConfigured ? (
+            <p className="text-[10px] text-slate-500 font-bold">
+              الإشعارات غير مُعدّة على الخادم بعد (Firebase)، فسيُفتح الفضاء دون إشعار.
+            </p>
+          ) : (
+            notify && (
+              <div className="space-y-1.5">
+                <input
+                  value={pushTitle}
+                  maxLength={PUSH_LIMITS.maxTitle}
+                  onChange={(e) => setPushTitle(e.target.value)}
+                  className="w-full rounded-lg border border-slate-300 bg-white p-2 text-xs font-black text-slate-800"
+                  placeholder="عنوان الإشعار"
+                />
+                <textarea
+                  value={pushBody}
+                  maxLength={PUSH_LIMITS.maxBody}
+                  rows={2}
+                  onChange={(e) => setPushBody(e.target.value)}
+                  className="w-full rounded-lg border border-slate-300 bg-white p-2 text-xs font-bold text-slate-800"
+                  placeholder="نص الإشعار"
+                />
+                <p className="text-[10px] text-slate-500 font-bold">
+                  يصل لمن فعّل الإشعارات في التطبيق، ويفتح صفحة النقاط عند الضغط عليه. (حد {PUSH_LIMITS.maxPerDay} إشعارات يومياً)
+                </p>
+              </div>
+            )
+          )}
+        </div>
+      )}
 
       <div className="flex items-center justify-between gap-2 flex-wrap p-2.5 rounded-xl bg-white/80 border border-slate-200">
         <div>
