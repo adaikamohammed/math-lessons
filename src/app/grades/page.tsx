@@ -120,10 +120,7 @@ export default function GradesLookupPage() {
   // حالة محاكي وتجربة النقاط التفاعلية للتلميذ والولي
   const [simScores, setSimScores] = useState<Record<string, string | number>>({});
   const [showExplanation, setShowExplanation] = useState(false);
-  const [parentViewMode, setParentViewMode] = useState<"cards" | "table">("cards");
 
-  // مرجع حقل التاريخ المخفي للرزنامة البديلة
-  const hiddenDateInputRef = useRef<HTMLInputElement | null>(null);
 
   // مشاركة كشف النقاط عبر واتساب
   const handleShareWhatsApp = () => {
@@ -146,80 +143,6 @@ export default function GradesLookupPage() {
 
     const url = `https://api.whatsapp.com/send?text=${encodeURIComponent(text)}`;
     window.open(url, "_blank");
-  };
-
-  // معالجة وتنسيق كتابة تاريخ الميلاد تلقائياً (الكتابة السريعة الفورية 8 أرقام متتالية)
-  const handleBirthDateChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const raw = e.target.value;
-    if (!raw.trim()) {
-      setBirthDate("");
-      return;
-    }
-
-    // استخراج الأرقام فقط (حد أقصى 8 أرقام: يومان + شهران + 4 للعام)
-    const digits = raw.replace(/\D/g, "").slice(0, 8);
-    if (!digits) {
-      setBirthDate("");
-      return;
-    }
-
-    let formatted = "";
-    if (digits.length <= 2) {
-      formatted = digits;
-    } else if (digits.length <= 4) {
-      formatted = `${digits.slice(0, 2)} / ${digits.slice(2)}`;
-    } else {
-      formatted = `${digits.slice(0, 2)} / ${digits.slice(2, 4)} / ${digits.slice(4)}`;
-    }
-
-    setBirthDate(formatted);
-  };
-
-  // دعم مسح السلاش بسلاسة عند الضغط على Backspace
-  const handleBirthDateKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
-    if (e.key === "Backspace") {
-      const input = e.currentTarget;
-      const selStart = input.selectionStart;
-      const selEnd = input.selectionEnd;
-      if (selStart === selEnd && selStart === birthDate.length) {
-        if (birthDate.endsWith(" / ")) {
-          e.preventDefault();
-          const digits = birthDate.replace(/\D/g, "");
-          const nextDigits = digits.slice(0, -1);
-          let formatted = "";
-          if (nextDigits.length <= 2) formatted = nextDigits;
-          else if (nextDigits.length <= 4) formatted = `${nextDigits.slice(0, 2)} / ${nextDigits.slice(2)}`;
-          else formatted = `${nextDigits.slice(0, 2)} / ${nextDigits.slice(2, 4)} / ${nextDigits.slice(4)}`;
-          setBirthDate(formatted);
-        }
-      }
-    }
-  };
-
-  // دعم اللصق الذكي (إذا كان المنسوخ YYYY-MM-DD أو DD-MM-YYYY)
-  const handleBirthDatePaste = (e: React.ClipboardEvent<HTMLInputElement>) => {
-    const text = e.clipboardData.getData("text").trim();
-    const isoMatch = text.match(/^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})$/);
-    if (isoMatch) {
-      e.preventDefault();
-      const [_, y, m, d] = isoMatch;
-      setBirthDate(`${d.padStart(2, "0")} / ${m.padStart(2, "0")} / ${y}`);
-      return;
-    }
-  };
-
-  // أزرار سريعة للأعوام الأكثر شيوعاً في المتوسط
-  const handleQuickYear = (year: string) => {
-    const digits = birthDate.replace(/\D/g, "");
-    if (digits.length >= 4) {
-      const day = digits.slice(0, 2);
-      const month = digits.slice(2, 4);
-      setBirthDate(`${day} / ${month} / ${year}`);
-    } else if (digits.length >= 2) {
-      setBirthDate(`${digits.slice(0, 2)} / 01 / ${year}`);
-    } else {
-      setBirthDate(`01 / 01 / ${year}`);
-    }
   };
 
   // عند تغيير القسم نصفّر الاختيار
@@ -263,6 +186,7 @@ export default function GradesLookupPage() {
   const normalizeArabicSearch = (text: string) => {
     return text
       .trim()
+      .replace(/[\u064B-\u0652\u0640]/g, "")
       .replace(/[إأآا]/g, "ا")
       .replace(/ة/g, "ه")
       .replace(/ى/g, "ي")
@@ -273,9 +197,11 @@ export default function GradesLookupPage() {
   const filteredStudents = useMemo(() => {
     if (!studentName.trim()) return classStudents;
     const query = normalizeArabicSearch(studentName);
-    return classStudents.filter((name) =>
-      normalizeArabicSearch(name).includes(query)
-    );
+    const words = query.split(" ").filter(Boolean);
+    return classStudents.filter((name) => {
+      const n = normalizeArabicSearch(name);
+      return words.every((w) => n.includes(w));
+    });
   }, [classStudents, studentName]);
 
   // تعبئة بيانات المحاكي فور تحميل نتائج التلميذ
@@ -636,24 +562,20 @@ export default function GradesLookupPage() {
         <div className="flex items-center justify-between gap-2 border-b border-slate-100 pb-3">
           <div className="flex items-center gap-2">
             <Search className="w-4 h-4 text-emerald-600" />
-            <h2 className="text-sm font-black text-slate-900">
-              أدخل معلومات التلميذ للاطلاع على كشف النقاط:
-            </h2>
+            <h2 className="text-sm font-black text-slate-900">الاطلاع على كشف النقاط</h2>
           </div>
-          <span className="text-[11px] font-bold text-slate-400">
-            تاريخ الميلاد مطلوب لحماية خصوصية التلاميذ 🔒
-          </span>
+          <span className="text-[11px] font-bold text-slate-400">🔒 محمي بتاريخ الميلاد</span>
         </div>
 
         <form onSubmit={handleLookup} className="space-y-4">
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             {/* اختيار القسم */}
             <div className="space-y-1.5">
-              <label className="text-xs font-black text-slate-700 block">1. القسم (الفوج):</label>
+              <label className="text-xs font-black text-slate-700 block">1. القسم</label>
               <select
                 value={selectedClass}
                 onChange={(e) => setSelectedClass(e.target.value)}
-                className="w-full h-11 px-3 text-xs font-black bg-slate-50 border border-slate-200 rounded-xl focus:border-emerald-500 outline-none"
+                className="w-full h-12 px-3 text-sm font-black bg-slate-50 border border-slate-200 rounded-xl focus:border-emerald-500 outline-none"
               >
                 {CLASSES.map((cls) => (
                   <option key={cls} value={cls}>
@@ -664,13 +586,8 @@ export default function GradesLookupPage() {
             </div>
 
             {/* اسم التلميذ - يدعم البحث المباشر بالكتابة والاقتراحات الفورية والقائمة المنسدلة */}
-            <div className="space-y-1.5 relative">
-              <div className="flex items-center justify-between">
-                <label className="text-xs font-black text-slate-700 block">2. اسم ولقب التلميذ:</label>
-                <span className="text-[10px] text-emerald-700 font-bold">
-                  اكتب 3 أحرف من اسمك ⚡ وستظهر الاقتراحات
-                </span>
-              </div>
+            <div className="space-y-1.5 relative sm:col-span-2">
+              <label className="text-xs font-black text-slate-700 block">2. الاسم واللقب</label>
 
               <div className="relative">
                 <input
@@ -682,8 +599,8 @@ export default function GradesLookupPage() {
                     setIsStudentListOpen(true);
                   }}
                   onFocus={() => setIsStudentListOpen(true)}
-                  placeholder="اكتب 3 أحرف من الاسم واللقب لتظهر الاقتراحات..."
-                  className="w-full h-11 pr-9 pl-16 text-xs font-black bg-slate-50 border border-slate-200 rounded-xl focus:border-emerald-500 focus:bg-white outline-none transition"
+                  placeholder="اكتب 3 أحرف من الاسم أو اللقب ثم اختر"
+                  className="w-full h-12 pr-9 pl-16 text-sm font-black bg-slate-50 border border-slate-200 rounded-xl focus:border-emerald-500 focus:bg-white outline-none transition"
                   autoComplete="off"
                 />
 
@@ -723,6 +640,16 @@ export default function GradesLookupPage() {
                 </datalist>
 
                 {/* القائمة المقترحة المنسدلة التفاعلية */}
+                {isStudentListOpen && studentName.trim().length > 0 && studentName.trim().length < 3 && (
+                  <div className="absolute top-full mt-1.5 right-0 left-0 bg-white border border-slate-200 rounded-2xl shadow-lg z-30 p-3 text-center text-xs font-bold text-slate-500">
+                    اكتب {3 - studentName.trim().length} {3 - studentName.trim().length === 1 ? "حرفاً آخر" : "أحرف أخرى"}…
+                  </div>
+                )}
+                {isStudentListOpen && studentName.trim().length >= 3 && loadingStudents && classStudents.length === 0 && (
+                  <div className="absolute top-full mt-1.5 right-0 left-0 bg-white border border-slate-200 rounded-2xl shadow-lg z-30 p-3 text-center text-xs font-bold text-slate-500">
+                    جاري البحث…
+                  </div>
+                )}
                 {isStudentListOpen && classStudents.length > 0 && (
                   <>
                     <div
@@ -750,7 +677,7 @@ export default function GradesLookupPage() {
                                 setStudentName(name);
                                 setIsStudentListOpen(false);
                               }}
-                              className={`w-full text-right px-3.5 py-2 text-xs font-black flex items-center justify-between transition cursor-pointer ${
+                              className={`w-full text-right px-3.5 py-3 text-sm font-black flex items-center justify-between transition cursor-pointer ${
                                 isSelected
                                   ? "bg-emerald-50 text-emerald-900"
                                   : "text-slate-800 hover:bg-slate-50"
@@ -777,92 +704,10 @@ export default function GradesLookupPage() {
               </div>
             </div>
 
-            {/* تاريخ الميلاد الذكي والفوري */}
-            <div className="space-y-1.5">
-              <div className="flex items-center justify-between">
-                <label className="text-xs font-black text-slate-700 block">
-                  3. تاريخ الميلاد (الرمز السري):
-                </label>
-                <span className="text-[10px] text-emerald-700 font-bold bg-emerald-50 px-1.5 py-0.5 rounded">
-                  اكتب 8 أرقام متتالية ⚡
-                </span>
-              </div>
-
-              {/* حقل إدخال التاريخ الذكي التلقائي */}
-              <div className="relative">
-                <input
-                  type="text"
-                  inputMode="numeric"
-                  value={birthDate}
-                  onChange={handleBirthDateChange}
-                  onKeyDown={handleBirthDateKeyDown}
-                  onPaste={handleBirthDatePaste}
-                  placeholder="مثال: 30 / 09 / 2012"
-                  maxLength={14}
-                  className="w-full h-11 pr-3 pl-16 text-xs font-black bg-slate-50 border border-slate-200 rounded-xl focus:border-emerald-500 focus:bg-white outline-none font-mono tracking-wider transition"
-                />
-
-                {/* زر التقويم ومسح الحقل في يسار الحقل */}
-                <div className="absolute left-2 top-2 flex items-center gap-1">
-                  {birthDate && (
-                    <button
-                      type="button"
-                      onClick={() => setBirthDate("")}
-                      className="p-1 rounded-lg hover:bg-slate-200 text-slate-400 hover:text-slate-700 transition cursor-pointer"
-                      title="مسح التاريخ"
-                    >
-                      <X className="w-3.5 h-3.5" />
-                    </button>
-                  )}
-                  <button
-                    type="button"
-                    onClick={() => {
-                      if (hiddenDateInputRef.current) {
-                        if ("showPicker" in HTMLInputElement.prototype) {
-                          hiddenDateInputRef.current.showPicker();
-                        } else {
-                          hiddenDateInputRef.current.click();
-                        }
-                      }
-                    }}
-                    className="p-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 transition cursor-pointer shadow-2xs"
-                    title="فتح الرزنامة لاختيار التاريخ"
-                  >
-                    <Calendar className="w-3.5 h-3.5" />
-                  </button>
-                </div>
-
-                {/* حقل تاريخ مخفي لدعم الرزنامة الأصلية لمن يرغب بها */}
-                <input
-                  ref={hiddenDateInputRef}
-                  type="date"
-                  tabIndex={-1}
-                  className="sr-only"
-                  onChange={(e) => {
-                    const val = e.target.value;
-                    if (val) {
-                      const [y, m, d] = val.split("-");
-                      setBirthDate(`${d} / ${m} / ${y}`);
-                    }
-                  }}
-                />
-              </div>
-
-              {/* أزرار سريعة للأعوام الأكثر شيوعاً في المتوسط */}
-              <div className="flex items-center gap-1 pt-0.5 flex-wrap">
-                <span className="text-[10px] text-slate-400 font-bold ml-1">سنوات سريعة:</span>
-                {["2012", "2013", "2014", "2011", "2010"].map((yr) => (
-                  <button
-                    key={yr}
-                    type="button"
-                    onClick={() => handleQuickYear(yr)}
-                    className="px-1.5 py-0.5 rounded-md bg-slate-100 hover:bg-emerald-50 hover:text-emerald-700 text-slate-600 font-mono text-[10px] font-bold transition cursor-pointer border border-slate-200/60 active:scale-95"
-                    title={`اختيار سنة ${yr}`}
-                  >
-                    {yr}
-                  </button>
-                ))}
-              </div>
+            {/* تاريخ الميلاد: يوم / شهر / سنة */}
+            <div className="space-y-1.5 sm:col-span-3">
+              <label className="text-xs font-black text-slate-700 block">3. تاريخ الميلاد (الرمز السري)</label>
+              <BirthDateInput value={birthDate} onChange={setBirthDate} />
             </div>
           </div>
 
@@ -907,74 +752,19 @@ export default function GradesLookupPage() {
             ) : (
               <>
                 <Search className="w-4 h-4" />
-                <span>استعلام وعرض كشف النقاط والتقويم المفصل</span>
+                <span>عرض كشف النقاط</span>
               </>
             )}
           </button>
         </form>
 
-        <div className="flex items-start gap-2 rounded-2xl bg-slate-50 border border-slate-200 p-3 text-xs text-slate-700 font-bold leading-relaxed">
-          <ShieldCheck className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
-          <p>
-            خصوصية بيانات التلميذ: لا تُعرض النقاط إلا لمن يعرف اسم التلميذ وتاريخ ميلاده معاً، ولا نحفظ على جهازك شيئاً مما تكتبه هنا،
-            وعدد المحاولات محدود للحماية. يُشرف على هذه المنصة الأستاذ محمد عدايكة — متوسطة المجاهد باهي علي بالوادي.
-          </p>
-        </div>
+        <p className="flex items-center gap-1.5 text-[11px] text-slate-500 font-bold">
+          <ShieldCheck className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+          لا تظهر النقاط إلا لمن يعرف الاسم وتاريخ الميلاد معاً، ولا يُحفظ شيء على جهازك.
+        </p>
       </div>
       </>
       )}
-
-      {/* ─── رسالة توضيحية وطمأنة لأولياء الأمور الكرام ─── */}
-      <div className="bg-gradient-to-br from-emerald-50/90 via-teal-50/70 to-white rounded-3xl p-5 sm:p-6 border border-emerald-200/90 shadow-sm space-y-4 print:hidden">
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-2xl bg-emerald-700 text-white flex items-center justify-center shrink-0 shadow-sm shadow-emerald-700/20">
-            <HeartHandshake className="w-5 h-5" />
-          </div>
-          <div>
-            <h3 className="text-sm sm:text-base font-black text-emerald-950" style={{ fontFamily: "'Cairo', sans-serif" }}>
-              توضيح ورسالة طمأنة لأولياء الأمور الكرام 🌸
-            </h3>
-            <p className="text-xs text-emerald-800 font-bold">
-              حرصاً منا على الشفافية والراحة النفسية لأبنائنا التلاميذ وأوليائهم الأفاضل:
-            </p>
-          </div>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-3 pt-1">
-          {/* بطاقة 1: معنى رمز غ */}
-          <div className="bg-white/95 rounded-2xl p-4 border border-emerald-100 shadow-2xs space-y-2">
-            <div className="flex items-center gap-2">
-              <span className="w-7 h-7 rounded-xl bg-red-100 border border-red-200 text-red-700 font-black text-xs flex items-center justify-center font-sans">غ</span>
-              <h4 className="text-xs font-black text-slate-900">ماذا يعني رمز (غ)؟</h4>
-            </div>
-            <p className="text-[11px] text-slate-600 font-bold leading-relaxed">
-              رمز <span className="text-red-700 font-black">(غ)</span> يعني أن التلميذ كان غائباً أثناء إجراء الاستجواب أو لم يتمكن من تسليم الوظيفة في موعدها.
-            </p>
-          </div>
-
-          {/* بطاقة 2: الطمأنة بالتعويض */}
-          <div className="bg-white/95 rounded-2xl p-4 border border-teal-100 shadow-2xs space-y-2">
-            <div className="flex items-center gap-2">
-              <span className="w-7 h-7 rounded-xl bg-teal-100 border border-teal-200 text-teal-800 font-black text-xs flex items-center justify-center">🔄</span>
-              <h4 className="text-xs font-black text-slate-900">لا تقلقوا (التعويض مضمون)</h4>
-            </div>
-            <p className="text-[11px] text-slate-600 font-bold leading-relaxed">
-              تطميناً للأولياء، سيتم تلقائياً وضع علامة <strong>استجواب 2</strong> نفسها كعلامة لـ <strong>استجواب 1</strong>، وكذلك علامة <strong>وظيفة 2</strong> نفسها لـ <strong>وظيفة 1</strong>.
-            </p>
-          </div>
-
-          {/* بطاقة 3: اكتمال التقويم */}
-          <div className="bg-white/95 rounded-2xl p-4 border border-emerald-100 shadow-2xs space-y-2">
-            <div className="flex items-center gap-2">
-              <span className="w-7 h-7 rounded-xl bg-emerald-100 border border-emerald-200 text-emerald-800 font-black text-xs flex items-center justify-center">📅</span>
-              <h4 className="text-xs font-black text-slate-900">جاهزية التقويم قبل الاختبارات</h4>
-            </div>
-            <p className="text-[11px] text-slate-600 font-bold leading-relaxed">
-              كامل نقاط التقويم المستمر ستكون جاهزة ومرصودة بنسبة 100% قبل انطلاق الاختبارات، بما في ذلك علامة الكراس والمشاركة والسلوك.
-            </p>
-          </div>
-        </div>
-      </div>
 
       {/* ─── كشف النقاط الرسمي والمحاكي التفاعلي للتلميذ ─── */}
       {result && calculatedSim && (
@@ -1069,611 +859,67 @@ export default function GradesLookupPage() {
           {/* ─── مقارنة الفرض ↔ الاختبار (تظهر فقط إذا فعّلها الأستاذ) ─── */}
           {result.comparison && <ParentComparisonCard c={result.comparison} />}
 
-          {/* ─── شريط المحاكي التفاعلي والتلميح للتلميذ والولي ─── */}
-          <div className="p-3.5 rounded-2xl bg-gradient-to-r from-emerald-500/10 via-teal-500/10 to-indigo-500/10 border border-emerald-300/80 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 print:hidden">
-            <div className="flex items-center gap-2.5">
-              <div className="w-9 h-9 rounded-xl bg-emerald-600 text-white flex items-center justify-center font-black shadow-xs shrink-0">
-                <Calculator className="w-5 h-5" />
-              </div>
-              <div>
-                <div className="flex items-center gap-2">
-                  <h4 className="text-xs sm:text-sm font-black text-slate-900">
-                    محاكي وتجربة العلامات المتوقعة (تفاعلي ⚡)
-                  </h4>
-                  {calculatedSim.isModified ? (
-                    <span className="text-[10px] bg-amber-100 text-amber-900 border border-amber-300 font-black px-2 py-0.5 rounded-full animate-pulse">
-                      وضع التجربة نشط
-                    </span>
-                  ) : (
-                    <span className="text-[10px] bg-emerald-100 text-emerald-800 border border-emerald-200 font-bold px-2 py-0.5 rounded-full">
-                      العلامات الرسمية الحالية
-                    </span>
-                  )}
-                </div>
-                <p className="text-[11px] text-slate-600 font-bold">
-                  اكتب أي علامة في الخانات أدناه لتشاهد فوراً كيف ستتغير المراقبة المستمرة ومعدلك الفصلي!
-                </p>
-              </div>
-            </div>
-
-            {calculatedSim.isModified && (
-              <button
-                type="button"
-                onClick={handleResetToOfficial}
-                className="px-3 py-1.5 rounded-xl bg-white border border-slate-300 hover:bg-slate-50 text-slate-800 text-xs font-black transition flex items-center gap-1.5 cursor-pointer shadow-xs active:scale-95 shrink-0"
-              >
-                <RotateCcw className="w-3.5 h-3.5 text-slate-600" />
-                <span>استرجاع علامات الأستاذ ↺</span>
-              </button>
-            )}
-          </div>
-
-          {/* ─── تنبيه خاص للتلميذ والولي في حال وجود غياب (غ) ─── */}
-          {calculatedSim.hasAnyAbsent && (
-            <div className="p-4 rounded-2xl bg-amber-50/90 border border-amber-300 text-amber-950 text-xs font-bold flex items-start gap-3 animate-in fade-in">
-              <AlertCircle className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
-              <div className="space-y-1">
-                <span className="font-black text-amber-900 block text-xs sm:text-sm">
-                  ملاحظة طمأنة لولي أمر التلميذ(ة):
-                </span>
-                <p className="text-[11px] text-amber-900/90 leading-relaxed font-bold">
-                  يظهر رمز <span className="px-1.5 py-0.5 bg-red-100 text-red-700 rounded font-black border border-red-200 font-sans">غ</span> في إحدى خانات التقييم أدناه؛ لا داعي للقلق إطلاقاً، حيث سيتم تلقائياً احتساب علامة الاستجواب الثاني كبديل ونفس علامة الاستجواب الأول، وكذلك الوظيفة الثانية كبديل للوظيفة الأولى لمن تغيب عنها، وستكون كامل نقاط التقويم المستمر مكتملة 100% بحول الله قبل أسبوع الاختبارات الرسمية.
-                </p>
-              </div>
-            </div>
-          )}
-
-          {/* ─── محدد نمط العرض للأولياء: بطاقات ذكية vs جدول مدمج ─── */}
-          <div className="flex items-center justify-between gap-2 pt-2 border-t border-slate-100 print:hidden">
-            <span className="text-xs font-black text-slate-700">طريقة عرض علامات التقويم:</span>
-            <div className="flex items-center bg-slate-100 p-1 rounded-2xl border border-slate-200">
-              <button
-                type="button"
-                onClick={() => setParentViewMode("cards")}
-                className={`px-3 py-1.5 rounded-xl text-xs font-black transition flex items-center gap-1.5 cursor-pointer ${
-                  parentViewMode === "cards"
-                    ? "bg-emerald-700 text-white shadow-xs"
-                    : "text-slate-600 hover:text-slate-900"
-                }`}
-              >
-                <LayoutGrid className="w-3.5 h-3.5" />
-                <span>بطاقات ذكية 📱</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => setParentViewMode("table")}
-                className={`px-3 py-1.5 rounded-xl text-xs font-black transition flex items-center gap-1.5 cursor-pointer ${
-                  parentViewMode === "table"
-                    ? "bg-slate-900 text-white shadow-xs"
-                    : "text-slate-600 hover:text-slate-900"
-                }`}
-              >
-                <TableIcon className="w-3.5 h-3.5" />
-                <span>جدول مدمج 📊</span>
-              </button>
-            </div>
-          </div>
-
-          {/* 1. نمط البطاقات الذكية الواضحة للجوال */}
-          {parentViewMode === "cards" ? (
-            <div className="space-y-3">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <Sparkles className="w-4 h-4 text-emerald-700" />
-                  <h3 className="text-xs sm:text-sm font-black text-slate-900">
-                    بطاقات عناصر التقويم المستمر (8 عناصر تفصيلية):
-                  </h3>
-                </div>
-                <span className="text-[11px] text-slate-400 font-bold hidden sm:inline">
-                  اضغط على أي خانة لتجربة الحساب
-                </span>
-              </div>
-
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-                {/* 1. المشاركة والسلوك */}
-                <div className="bg-white p-3.5 rounded-2xl border-2 border-emerald-100 hover:border-emerald-300 transition shadow-2xs space-y-2">
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-black text-slate-800">المشاركة والسلوك</span>
-                    <span className="text-[10px] font-mono font-bold bg-emerald-50 text-emerald-800 px-1.5 py-0.2 rounded">/ 4</span>
-                  </div>
-                  <div className="flex items-center justify-center">
-                    <input
-                      type="text"
-                      inputMode="decimal"
-                      value={simScores.behaviorScore ?? ""}
-                      onChange={(e) => handleSimChange("behaviorScore", e.target.value)}
-                      placeholder="قيد الرصد"
-                      className={`w-full h-10 text-center text-base font-mono font-black rounded-xl border transition outline-none ${
-                        simScores.behaviorScore === "غ"
-                          ? "bg-red-50 text-red-700 border-red-300 font-sans"
-                          : "bg-slate-50 border-slate-200 focus:bg-white focus:border-emerald-500"
-                      }`}
-                    />
-                  </div>
-                  <span className="text-[10px] text-slate-400 font-bold block text-center">الانضباط والتفاعل بالقسم</span>
-                </div>
-
-                {/* 2. استجواب 1 */}
-                <div className="bg-white p-3.5 rounded-2xl border-2 border-emerald-100 hover:border-emerald-300 transition shadow-2xs space-y-2">
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-black text-slate-800">استجواب 1</span>
-                    <span className="text-[10px] font-mono font-bold bg-emerald-50 text-emerald-800 px-1.5 py-0.2 rounded">/ 4</span>
-                  </div>
-                  <div className="flex items-center justify-center">
-                    <input
-                      type="text"
-                      inputMode="decimal"
-                      value={simScores.quiz1Score ?? ""}
-                      onChange={(e) => handleSimChange("quiz1Score", e.target.value)}
-                      placeholder="قيد الرصد"
-                      className={`w-full h-10 text-center text-base font-mono font-black rounded-xl border transition outline-none ${
-                        simScores.quiz1Score === "غ"
-                          ? "bg-red-50 text-red-700 border-red-300 font-sans"
-                          : "bg-slate-50 border-slate-200 focus:bg-white focus:border-emerald-500"
-                      }`}
-                    />
-                  </div>
-                  <span className="text-[10px] text-slate-400 font-bold block text-center">استجواب كتابي فجائي 1</span>
-                </div>
-
-                {/* 3. وظيفة 1 */}
-                <div className="bg-white p-3.5 rounded-2xl border-2 border-emerald-100 hover:border-emerald-300 transition shadow-2xs space-y-2">
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-black text-slate-800">وظيفة 1</span>
-                    <span className="text-[10px] font-mono font-bold bg-emerald-50 text-emerald-800 px-1.5 py-0.2 rounded">/ 2</span>
-                  </div>
-                  <div className="flex items-center justify-center">
-                    <input
-                      type="text"
-                      inputMode="decimal"
-                      value={simScores.homework1Score ?? ""}
-                      onChange={(e) => handleSimChange("homework1Score", e.target.value)}
-                      placeholder="قيد الرصد"
-                      className={`w-full h-10 text-center text-base font-mono font-black rounded-xl border transition outline-none ${
-                        simScores.homework1Score === "غ"
-                          ? "bg-red-50 text-red-700 border-red-300 font-sans"
-                          : "bg-slate-50 border-slate-200 focus:bg-white focus:border-emerald-500"
-                      }`}
-                    />
-                  </div>
-                  <span className="text-[10px] text-slate-400 font-bold block text-center">وظيفة منزلية أولى</span>
-                </div>
-
-                {/* 4. استجواب 2 */}
-                <div className="bg-white p-3.5 rounded-2xl border-2 border-emerald-100 hover:border-emerald-300 transition shadow-2xs space-y-2">
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-black text-slate-800">استجواب 2</span>
-                    <span className="text-[10px] font-mono font-bold bg-emerald-50 text-emerald-800 px-1.5 py-0.2 rounded">/ 4</span>
-                  </div>
-                  <div className="flex items-center justify-center">
-                    <input
-                      type="text"
-                      inputMode="decimal"
-                      value={simScores.quiz2Score ?? ""}
-                      onChange={(e) => handleSimChange("quiz2Score", e.target.value)}
-                      placeholder="لم يقوّم بعد"
-                      className={`w-full h-10 text-center text-base font-mono font-black rounded-xl border transition outline-none ${
-                        simScores.quiz2Score === "غ"
-                          ? "bg-red-50 text-red-700 border-red-300 font-sans"
-                          : "bg-slate-50 border-slate-200 focus:bg-white focus:border-emerald-500"
-                      }`}
-                    />
-                  </div>
-                  <span className="text-[10px] text-slate-400 font-bold block text-center">استجواب كتابي ثانٍ</span>
-                </div>
-
-                {/* 5. وظيفة 2 */}
-                <div className="bg-white p-3.5 rounded-2xl border-2 border-emerald-100 hover:border-emerald-300 transition shadow-2xs space-y-2">
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-black text-slate-800">وظيفة 2</span>
-                    <span className="text-[10px] font-mono font-bold bg-emerald-50 text-emerald-800 px-1.5 py-0.2 rounded">/ 2</span>
-                  </div>
-                  <div className="flex items-center justify-center">
-                    <input
-                      type="text"
-                      inputMode="decimal"
-                      value={simScores.homework2Score ?? ""}
-                      onChange={(e) => handleSimChange("homework2Score", e.target.value)}
-                      placeholder="لم يقوّم بعد"
-                      className={`w-full h-10 text-center text-base font-mono font-black rounded-xl border transition outline-none ${
-                        simScores.homework2Score === "غ"
-                          ? "bg-red-50 text-red-700 border-red-300 font-sans"
-                          : "bg-slate-50 border-slate-200 focus:bg-white focus:border-emerald-500"
-                      }`}
-                    />
-                  </div>
-                  <span className="text-[10px] text-slate-400 font-bold block text-center">وظيفة منزلية ثانية</span>
-                </div>
-
-                {/* 6. كراس 1 */}
-                <div className="bg-white p-3.5 rounded-2xl border-2 border-emerald-100 hover:border-emerald-300 transition shadow-2xs space-y-2">
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-black text-slate-800">كراس 1</span>
-                    <span className="text-[10px] font-mono font-bold bg-emerald-50 text-emerald-800 px-1.5 py-0.2 rounded">/ 2</span>
-                  </div>
-                  <div className="flex items-center justify-center">
-                    <input
-                      type="text"
-                      inputMode="decimal"
-                      value={simScores.notebook1Score ?? ""}
-                      onChange={(e) => handleSimChange("notebook1Score", e.target.value)}
-                      placeholder="لم يقوّم بعد"
-                      className={`w-full h-10 text-center text-base font-mono font-black rounded-xl border transition outline-none ${
-                        simScores.notebook1Score === "غ"
-                          ? "bg-red-50 text-red-700 border-red-300 font-sans"
-                          : "bg-slate-50 border-slate-200 focus:bg-white focus:border-emerald-500"
-                      }`}
-                    />
-                  </div>
-                  <span className="text-[10px] text-slate-400 font-bold block text-center">مراقبة الكراس الأولى</span>
-                </div>
-
-                {/* 7. كراس 2 */}
-                <div className="bg-white p-3.5 rounded-2xl border-2 border-emerald-100 hover:border-emerald-300 transition shadow-2xs space-y-2">
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-black text-slate-800">كراس 2</span>
-                    <span className="text-[10px] font-mono font-bold bg-emerald-50 text-emerald-800 px-1.5 py-0.2 rounded">/ 2</span>
-                  </div>
-                  <div className="flex items-center justify-center">
-                    <input
-                      type="text"
-                      inputMode="decimal"
-                      value={simScores.notebook2Score ?? ""}
-                      onChange={(e) => handleSimChange("notebook2Score", e.target.value)}
-                      placeholder="لم يقوّم بعد"
-                      className={`w-full h-10 text-center text-base font-mono font-black rounded-xl border transition outline-none ${
-                        simScores.notebook2Score === "غ"
-                          ? "bg-red-50 text-red-700 border-red-300 font-sans"
-                          : "bg-slate-50 border-slate-200 focus:bg-white focus:border-emerald-500"
-                      }`}
-                    />
-                  </div>
-                  <span className="text-[10px] text-slate-400 font-bold block text-center">مراقبة الكراس الثانية</span>
-                </div>
-
-                {/* 8. نقاط إضافية (بونص) */}
-                <div className="bg-purple-50/50 p-3.5 rounded-2xl border-2 border-purple-200 hover:border-purple-300 transition shadow-2xs space-y-2">
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-black text-purple-950">نقاط إضافية</span>
-                    <span className="text-[10px] font-mono font-bold bg-purple-100 text-purple-800 px-1.5 py-0.2 rounded">(+)</span>
-                  </div>
-                  <div className="flex items-center justify-center">
-                    <input
-                      type="text"
-                      inputMode="decimal"
-                      value={simScores.bonusScore ?? ""}
-                      onChange={(e) => handleSimChange("bonusScore", e.target.value)}
-                      placeholder="+"
-                      className="w-full h-10 text-center text-base font-mono font-black rounded-xl border border-purple-200 bg-white text-purple-900 outline-none focus:border-purple-500 transition"
-                    />
-                  </div>
-                  <span className="text-[10px] text-purple-700 font-bold block text-center">بونص الواجبات والمبادرة</span>
-                </div>
-              </div>
-            </div>
-          ) : (
-            /* 2. نمط الجدول المدمج مع المعايير */
-            <div className="space-y-2">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <FileSpreadsheet className="w-4 h-4 text-emerald-700" />
-                  <h3 className="text-xs sm:text-sm font-black text-slate-900">
-                    تفاصيل بطاقة التقويم المستمر (المجموع من 20 نقطة):
-                  </h3>
-                </div>
-                <span className="text-[11px] text-slate-400 font-bold hidden sm:inline">
-                  يمكنك الضغط وتعديل أي خانة لتجربة الحساب
-                </span>
-              </div>
-
-              <div className="overflow-x-auto border border-emerald-200 rounded-2xl shadow-2xs">
-                <table className="w-full text-center text-xs">
-                  <thead className="bg-emerald-50 text-emerald-950 font-black border-b border-emerald-200 text-[11px]" style={{ fontFamily: "'Cairo', sans-serif" }}>
-                    <tr>
-                      <th className="py-2.5 px-2">المشاركة والسلوك</th>
-                      <th className="py-2.5 px-2">استجواب 1</th>
-                      <th className="py-2.5 px-2">وظيفة 1</th>
-                      <th className="py-2.5 px-2">استجواب 2</th>
-                      <th className="py-2.5 px-2">وظيفة 2</th>
-                      <th className="py-2.5 px-2">كراس 1</th>
-                      <th className="py-2.5 px-2">كراس 2</th>
-                      <th className="py-2.5 px-2 text-purple-900">نقاط إضافية (+)</th>
-                      <th className="py-2.5 px-3 bg-emerald-200/90 text-emerald-950 font-black border-r border-emerald-300">
-                        مجموع التقويم
-                      </th>
-                    </tr>
-                  </thead>
-                  <tbody className="bg-white divide-y divide-emerald-50 font-bold">
-                    <tr>
-                      {/* المشاركة (4) */}
-                      <td className="p-1.5">
-                        <div className="flex flex-col items-center gap-0.5">
-                          <input
-                            type="text"
-                            inputMode="decimal"
-                            value={simScores.behaviorScore ?? ""}
-                            onChange={(e) => handleSimChange("behaviorScore", e.target.value)}
-                            min="0"
-                            max={COLUMN_MAX_LIMITS.behaviorScore}
-                            title="الحد الأقصى: 4 نقاط"
-                            placeholder="قيد الرصد"
-                            className={`w-14 h-8 text-center text-xs font-mono font-black rounded-lg outline-none transition ${
-                              simScores.behaviorScore === "غ" || simScores.behaviorScore === "غياب"
-                                ? "bg-red-100 text-red-700 border-2 border-red-400 font-sans font-black shadow-xs ring-1 ring-red-400"
-                                : "text-slate-900 bg-slate-50 hover:bg-white focus:bg-white border border-slate-200 focus:ring-2 focus:ring-emerald-500/30"
-                            }`}
-                          />
-                          <span className="text-[10px] text-slate-400 font-mono">/ 4</span>
-                        </div>
-                      </td>
-
-                      {/* استجواب 1 (4) */}
-                      <td className="p-1.5">
-                        <div className="flex flex-col items-center gap-0.5">
-                          <input
-                            type="text"
-                            inputMode="decimal"
-                            value={simScores.quiz1Score ?? ""}
-                            onChange={(e) => handleSimChange("quiz1Score", e.target.value)}
-                            min="0"
-                            max={COLUMN_MAX_LIMITS.quiz1Score}
-                            title="الحد الأقصى: 4 نقاط"
-                            placeholder="قيد الرصد"
-                            className={`w-14 h-8 text-center text-xs font-mono font-black rounded-lg outline-none transition ${
-                              simScores.quiz1Score === "غ" || simScores.quiz1Score === "غياب"
-                                ? "bg-red-100 text-red-700 border-2 border-red-400 font-sans font-black shadow-xs ring-1 ring-red-400"
-                                : "text-slate-900 bg-slate-50 hover:bg-white focus:bg-white border border-slate-200 focus:ring-2 focus:ring-emerald-500/30"
-                            }`}
-                          />
-                          <span className="text-[10px] text-slate-400 font-mono">/ 4</span>
-                        </div>
-                      </td>
-
-                      {/* وظيفة 1 (2) */}
-                      <td className="p-1.5">
-                        <div className="flex flex-col items-center gap-0.5">
-                          <input
-                            type="text"
-                            inputMode="decimal"
-                            value={simScores.homework1Score ?? ""}
-                            onChange={(e) => handleSimChange("homework1Score", e.target.value)}
-                            min="0"
-                            max={COLUMN_MAX_LIMITS.homework1Score}
-                            title="الحد الأقصى: نقطتان"
-                            placeholder="قيد الرصد"
-                            className={`w-14 h-8 text-center text-xs font-mono font-black rounded-lg outline-none transition ${
-                              simScores.homework1Score === "غ" || simScores.homework1Score === "غياب"
-                                ? "bg-red-100 text-red-700 border-2 border-red-400 font-sans font-black shadow-xs ring-1 ring-red-400"
-                                : "text-slate-900 bg-slate-50 hover:bg-white focus:bg-white border border-slate-200 focus:ring-2 focus:ring-emerald-500/30"
-                            }`}
-                          />
-                          <span className="text-[10px] text-slate-400 font-mono">/ 2</span>
-                        </div>
-                      </td>
-
-                      {/* استجواب 2 (4) */}
-                      <td className="p-1.5">
-                        <div className="flex flex-col items-center gap-0.5">
-                          <input
-                            type="text"
-                            inputMode="decimal"
-                            value={simScores.quiz2Score ?? ""}
-                            onChange={(e) => handleSimChange("quiz2Score", e.target.value)}
-                            min="0"
-                            max={COLUMN_MAX_LIMITS.quiz2Score}
-                            title="الحد الأقصى: 4 نقاط"
-                            placeholder="لم يقوّم بعد"
-                            className={`w-16 h-8 text-center text-xs font-mono font-black rounded-lg outline-none transition ${
-                              simScores.quiz2Score === "غ" || simScores.quiz2Score === "غياب"
-                                ? "bg-red-100 text-red-700 border-2 border-red-400 font-sans font-black shadow-xs ring-1 ring-red-400"
-                                : "text-slate-900 bg-slate-50 hover:bg-white focus:bg-white border border-slate-200 focus:ring-2 focus:ring-emerald-500/30"
-                            }`}
-                          />
-                          <span className="text-[10px] text-slate-400 font-mono">/ 4</span>
-                        </div>
-                      </td>
-
-                      {/* وظيفة 2 (2) */}
-                      <td className="p-1.5">
-                        <div className="flex flex-col items-center gap-0.5">
-                          <input
-                            type="text"
-                            inputMode="decimal"
-                            value={simScores.homework2Score ?? ""}
-                            onChange={(e) => handleSimChange("homework2Score", e.target.value)}
-                            min="0"
-                            max={COLUMN_MAX_LIMITS.homework2Score}
-                            title="الحد الأقصى: نقطتان"
-                            placeholder="لم يقوّم بعد"
-                            className={`w-16 h-8 text-center text-xs font-mono font-black rounded-lg outline-none transition ${
-                              simScores.homework2Score === "غ" || simScores.homework2Score === "غياب"
-                                ? "bg-red-100 text-red-700 border-2 border-red-400 font-sans font-black shadow-xs ring-1 ring-red-400"
-                                : "text-slate-900 bg-slate-50 hover:bg-white focus:bg-white border border-slate-200 focus:ring-2 focus:ring-emerald-500/30"
-                            }`}
-                          />
-                          <span className="text-[10px] text-slate-400 font-mono">/ 2</span>
-                        </div>
-                      </td>
-
-                      {/* كراس 1 (2) */}
-                      <td className="p-1.5">
-                        <div className="flex flex-col items-center gap-0.5">
-                          <input
-                            type="text"
-                            inputMode="decimal"
-                            value={simScores.notebook1Score ?? ""}
-                            onChange={(e) => handleSimChange("notebook1Score", e.target.value)}
-                            min="0"
-                            max={COLUMN_MAX_LIMITS.notebook1Score}
-                            title="الحد الأقصى: نقطتان"
-                            placeholder="لم يقوّم بعد"
-                            className={`w-16 h-8 text-center text-xs font-mono font-black rounded-lg outline-none transition ${
-                              simScores.notebook1Score === "غ" || simScores.notebook1Score === "غياب"
-                                ? "bg-red-100 text-red-700 border-2 border-red-400 font-sans font-black shadow-xs ring-1 ring-red-400"
-                                : "text-slate-900 bg-slate-50 hover:bg-white focus:bg-white border border-slate-200 focus:ring-2 focus:ring-emerald-500/30"
-                            }`}
-                          />
-                          <span className="text-[10px] text-slate-400 font-mono">/ 2</span>
-                        </div>
-                      </td>
-
-                      {/* كراس 2 (2) */}
-                      <td className="p-1.5">
-                        <div className="flex flex-col items-center gap-0.5">
-                          <input
-                            type="text"
-                            inputMode="decimal"
-                            value={simScores.notebook2Score ?? ""}
-                            onChange={(e) => handleSimChange("notebook2Score", e.target.value)}
-                            min="0"
-                            max={COLUMN_MAX_LIMITS.notebook2Score}
-                            title="الحد الأقصى: نقطتان"
-                            placeholder="لم يقوّم بعد"
-                            className={`w-16 h-8 text-center text-xs font-mono font-black rounded-lg outline-none transition ${
-                              simScores.notebook2Score === "غ" || simScores.notebook2Score === "غياب"
-                                ? "bg-red-100 text-red-700 border-2 border-red-400 font-sans font-black shadow-xs ring-1 ring-red-400"
-                                : "text-slate-900 bg-slate-50 hover:bg-white focus:bg-white border border-slate-200 focus:ring-2 focus:ring-emerald-500/30"
-                            }`}
-                          />
-                          <span className="text-[10px] text-slate-400 font-mono">/ 2</span>
-                        </div>
-                      </td>
-
-                      {/* نقاط إضافية (+) */}
-                      <td className="p-1.5">
-                        <div className="flex flex-col items-center gap-0.5">
-                          <input
-                            type="text"
-                            inputMode="decimal"
-                            value={simScores.bonusScore ?? ""}
-                            onChange={(e) => handleSimChange("bonusScore", e.target.value)}
-                            min="0"
-                            max={COLUMN_MAX_LIMITS.bonusScore}
-                            title="الحد الأقصى: 5 نقاط"
-                            placeholder="+"
-                            className="w-12 h-8 text-center text-xs font-mono font-black text-purple-700 bg-purple-50/60 hover:bg-white focus:bg-white border border-purple-200 rounded-lg focus:ring-2 focus:ring-purple-500/30 outline-none transition"
-                          />
-                          <span className="text-[10px] text-purple-600 font-mono">بونص</span>
-                        </div>
-                      </td>
-
-                      {/* مجموع التقويم المحسوب آلياً */}
-                      <td className="py-2.5 px-3 bg-emerald-100/70 border-r border-emerald-300">
-                        <span className="text-lg font-mono font-black text-emerald-950 block">
-                          {calculatedSim.isRaised ? (calculatedSim.continuousReal ?? "-") : calculatedSim.continuousScore !== null ? calculatedSim.continuousScore : "-"}
-                        </span>
-                        <span className="text-[10px] text-emerald-700 block font-bold">من 20 نقطة</span>
-                      </td>
-                    </tr>
-                  </tbody>
-                </table>
-              </div>
-              <p className="text-[11px] text-slate-400 font-bold text-center">
-                * الخانات المكتوب فيها «لم يقوّم بعد» هي عناصر لم يتم تقييمها بعد في القسم، ولا تخصم أي نقطة من حق التلميذ.
-              </p>
-            </div>
-          )}
-
-          {/* ─── بطاقات الفرض والمراقبة والاختبار مع إمكانية التعديل ─── */}
-          <div className="grid grid-cols-1 sm:grid-cols-4 gap-3 pt-2">
-            {/* بطاقة التقويم الإجمالي */}
-            <div className="p-4 rounded-2xl border border-emerald-200 bg-emerald-50/50 space-y-1.5">
-              {calculatedSim.isRaised ? (
-                <>
-                  <span className="text-xs font-black text-emerald-800 block">التقويم المستمر</span>
-                  <div className="flex items-baseline justify-between gap-2">
-                    <span className="text-[10px] font-bold text-slate-600">الحقيقي</span>
-                    <span className="text-base font-mono font-black text-slate-700 whitespace-nowrap">
-                      {calculatedSim.continuousReal !== null ? `${calculatedSim.continuousReal} / 20` : "—"}
-                    </span>
-                  </div>
-                  <div className="flex items-baseline justify-between gap-2">
-                    <span className="text-[10px] font-black text-emerald-800">المعتمد</span>
-                    <span className="text-xl font-mono font-black text-emerald-950 whitespace-nowrap">{calculatedSim.continuousScore} / 20</span>
-                  </div>
-                  <span className="text-[10px] text-emerald-700 block font-bold">
-                    الحقيقي = مجموع العناصر أعلاه • المعتمد من الأستاذ هو المحتسب في المعدل
-                  </span>
-                </>
+          {/* ─── نقاط التلميذ: نفس مربعات دفتر الأستاذ ─── */}
+          <div className="space-y-3 pt-1">
+            <div className="flex items-center justify-between gap-2 flex-wrap">
+              <h3 className="text-sm font-black text-slate-900 flex items-center gap-2">
+                <LayoutGrid className="w-4 h-4 text-emerald-700" />
+                نقاط التلميذ
+              </h3>
+              {calculatedSim.isModified ? (
+                <button
+                  type="button"
+                  onClick={handleResetToOfficial}
+                  className="px-3 py-1.5 rounded-xl bg-amber-50 border border-amber-300 text-amber-900 text-xs font-black flex items-center gap-1.5 cursor-pointer active:scale-95 print:hidden"
+                >
+                  <RotateCcw className="w-3.5 h-3.5" />
+                  وضع التجربة — استرجاع نقاط الأستاذ
+                </button>
               ) : (
-                <>
-                  <span className="text-xs font-black text-emerald-800 block">التقويم المستمر</span>
-                  <div className="text-2xl font-mono font-black text-emerald-950">
-                    {calculatedSim.continuousScore !== null ? `${calculatedSim.continuousScore} / 20` : "قيد الحساب"}
-                  </div>
-                  <span className="text-[10px] text-emerald-700 block font-bold">مجموع العناصر الـ 8 أعلاه</span>
-                </>
+                <span className="text-[11px] font-bold text-slate-400 print:hidden">غيّر أي خانة لتجربة المعدل</span>
               )}
             </div>
 
-            {/* بطاقة الفرض المحروس */}
-            <div className={`p-4 rounded-2xl border ${simScores.test1Score === "غ" || simScores.test1Score === "غياب" ? "border-red-200 bg-red-50/50" : "border-blue-200 bg-blue-50/50"} space-y-1.5`}>
-              <span className="text-xs font-black text-blue-800 block">الفرض المحروس</span>
-              <div className="flex items-center gap-1.5">
-                <input
-                  type="text"
-                  inputMode="decimal"
-                  value={simScores.test1Score ?? ""}
-                  onChange={(e) => handleSimChange("test1Score", e.target.value)}
-                  min="0"
-                  max={COLUMN_MAX_LIMITS.test1Score}
-                  title="الحد الأقصى: 20 نقطة"
-                  placeholder="20"
-                  className={`w-16 h-8 text-center text-sm font-mono rounded-lg outline-none transition ${
-                    simScores.test1Score === "غ" || simScores.test1Score === "غياب"
-                      ? "bg-red-100 text-red-700 border-2 border-red-400 font-sans font-black shadow-xs ring-1 ring-red-400"
-                      : "text-blue-950 bg-white border border-blue-300 font-black focus:ring-2 focus:ring-blue-500/30"
-                  }`}
+            <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-5 gap-2.5">
+              {PARENT_CELLS.map((c) => (
+                <ScoreBox
+                  key={c.key}
+                  title={c.title}
+                  max={c.max}
+                  tone={c.key === "bonusScore" ? "bonus" : "cell"}
+                  value={simScores[c.key] ?? ""}
+                  onChange={(v) => handleSimChange(c.key, v)}
                 />
-                <span className="text-sm font-mono font-bold text-slate-500">/ 20</span>
-              </div>
-              <span className="text-[10px] text-blue-700 block font-bold">
-                {simScores.test1Score === "غ" || simScores.test1Score === "غياب" ? "غائب عن الفرض الأول" : "علامة الفرض الكتابي المحروس"}
-              </span>
-            </div>
-
-            {/* بطاقة المراقبة المستمرة */}
-            <div className={`p-4 rounded-2xl border ${simScores.test1Score === "غ" || simScores.test1Score === "غياب" ? "border-red-200 bg-red-50/50" : "border-teal-200 bg-teal-50/80"} space-y-1.5`}>
-              <span className="text-xs font-black text-teal-800 block">المراقبة المستمرة</span>
-              <div className={`text-2xl font-mono font-black ${simScores.test1Score === "غ" || simScores.test1Score === "غياب" ? "text-red-700 font-sans text-xl" : "text-teal-950"}`}>
-                {simScores.test1Score === "غ" || simScores.test1Score === "غياب"
-                  ? "غ (معلق)"
-                  : calculatedSim.continuousMonitoring !== null
-                  ? `${calculatedSim.continuousMonitoring} / 20`
-                  : "قيد الحساب"}
-              </div>
-              <span className="text-[10px] text-teal-700 block font-bold font-mono">
-                {simScores.test1Score === "غ" || simScores.test1Score === "غياب" ? "يتطلب الفرض" : "(الفرض + التقويم) ÷ 2"}
-              </span>
-            </div>
-
-            {/* بطاقة الاختبار الفصلي مع إدخال لتجربة المعدل */}
-            <div className={`p-4 rounded-2xl border ${simScores.examScore === "غ" || simScores.examScore === "غياب" ? "border-red-200 bg-red-50/50" : "border-indigo-200 bg-indigo-50/60"} space-y-1.5`}>
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-black text-indigo-900 block">الاختبار الفصلي</span>
-                <span className="text-[10px] bg-indigo-100 text-indigo-800 px-1.5 py-0.2 rounded font-bold">معامل 2</span>
-              </div>
-              <div className="flex items-center gap-1.5">
-                <input
-                  type="text"
-                  inputMode="decimal"
-                  value={simScores.examScore ?? ""}
-                  onChange={(e) => handleSimChange("examScore", e.target.value)}
-                  min="0"
-                  max={COLUMN_MAX_LIMITS.examScore}
-                  title="الحد الأقصى: 20 نقطة"
-                  placeholder="توقع علامتك"
-                  className={`w-full h-8 text-center text-sm font-mono rounded-lg outline-none transition ${
-                    simScores.examScore === "غ" || simScores.examScore === "غياب"
-                      ? "bg-red-100 text-red-700 border-2 border-red-400 font-sans font-black shadow-xs ring-1 ring-red-400"
-                      : "text-indigo-950 bg-white border border-indigo-300 font-black focus:ring-2 focus:ring-indigo-500/30"
-                  }`}
-                />
-                <span className="text-sm font-mono font-bold text-slate-500">/ 20</span>
-              </div>
-              <span className="text-[10px] text-indigo-700 block font-bold">
-                {simScores.examScore === "غ" || simScores.examScore === "غياب" ? "غائب عن الاختبار" : "اكتب علامة الاختبار لمعاينة المعدل"}
-              </span>
+              ))}
+              <ScoreBox
+                title="التقويم الحقيقي"
+                max="/ 20"
+                tone="real"
+                value={(calculatedSim.isRaised ? calculatedSim.continuousReal : calculatedSim.continuousScore) ?? ""}
+                note="مجموع الخانات"
+              />
+              <ScoreBox
+                title="التقويم المعتمد"
+                max="/ 20"
+                tone="approved"
+                value={calculatedSim.continuousScore ?? ""}
+                note={calculatedSim.isRaised ? "المحتسب في المعدل" : "= التقويم الحقيقي"}
+              />
+              <ScoreBox
+                title="الفرض"
+                max="/ 20"
+                tone="test"
+                value={simScores.test1Score ?? ""}
+                onChange={(v) => handleSimChange("test1Score", v)}
+              />
+              <ScoreBox
+                title="الاختبار"
+                max="/ 20"
+                tone="exam"
+                value={simScores.examScore ?? ""}
+                onChange={(v) => handleSimChange("examScore", v)}
+                note="معامل 2"
+              />
             </div>
           </div>
 
@@ -1682,18 +928,14 @@ export default function GradesLookupPage() {
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
                 <span className="text-sm font-black text-slate-900 block" style={{ fontFamily: "'Cairo', sans-serif" }}>
-                  {!calculatedSim.isPendingExam
-                    ? "المعدل الفصلي النهائي المتوقع لمادة الرياضيات:"
-                    : "معدل المراقبة المستمرة والفرض المحقق حتى الآن:"}
+                  {!calculatedSim.isPendingExam ? "المعدل الفصلي" : "المعدل الفصلي (في انتظار الاختبار)"}
                 </span>
                 <span className="text-xs text-slate-500 font-bold block mt-0.5">
-                  {!calculatedSim.isPendingExam
-                    ? "المعادلة الرسمية للوزارة: (المراقبة المستمرة + الاختبار × 2) ÷ 3"
-                    : "معدل مرحلي يمثل أداء التلميذ قبل أسبوع الاختبارات"}
+                  (المراقبة المستمرة + الاختبار × 2) ÷ 3
                 </span>
               </div>
 
-              <div className="flex items-center gap-3">
+              <div className="flex items-center gap-2 sm:gap-3 flex-wrap">
                 {calculatedSim.termAverage !== null ? (
                   <div className="text-3xl sm:text-4xl font-black text-emerald-800 font-mono">
                     {calculatedSim.termAverage}{" "}
@@ -1704,6 +946,12 @@ export default function GradesLookupPage() {
                     غ (معلق للغياب)
                   </div>
                 ) : null}
+                <div className="px-3.5 py-2 rounded-2xl bg-white border border-teal-200 shadow-xs text-center font-bold">
+                  <span className="text-[10px] text-slate-400 block">المراقبة المستمرة</span>
+                  <span className="text-sm font-black text-teal-800 font-mono">
+                    {calculatedSim.continuousMonitoring !== null ? `${calculatedSim.continuousMonitoring} / 20` : "—"}
+                  </span>
+                </div>
                 {result.grade?.rank && (
                   <div className="px-3.5 py-2 rounded-2xl bg-white border border-emerald-200 shadow-xs text-center font-bold">
                     <span className="text-[10px] text-slate-400 block">الترتيب بالفوج</span>
@@ -1715,15 +963,6 @@ export default function GradesLookupPage() {
               </div>
             </div>
 
-            {/* توجيه الأستاذ والتشجيع */}
-            {calculatedSim.appreciation && (
-              <div className="pt-3 border-t border-emerald-200/80 flex items-start gap-2.5 text-xs sm:text-sm font-bold text-slate-800">
-                <Sparkles className="w-5 h-5 text-amber-500 shrink-0 mt-0.5" />
-                <span>
-                  <strong>تقييم وتوجيه التلميذ:</strong> {calculatedSim.appreciation}
-                </span>
-              </div>
-            )}
           </div>
 
           {/* ─── حاسبة الهدف: كم تحتاج في الاختبار الفصلي لتحقيق هدفك؟ ─── */}
@@ -1902,6 +1141,217 @@ function ParentComparisonCard({ c }: { c: ParentComparison }) {
           <span className="text-slate-900">{signed(c.classDeltaAvg)}</span>). الخط الرفيع على الأشرطة يمثل متوسط الفوج.
         </div>
       ) : null}
+    </div>
+  );
+}
+
+
+/** خانات التقويم بنفس ترتيب دفتر الأستاذ */
+const PARENT_CELLS: { key: string; title: string; max: string }[] = [
+  { key: "behaviorScore", title: "مشاركة", max: "/ 4" },
+  { key: "notebook1Score", title: "كراس 1", max: "/ 2" },
+  { key: "notebook2Score", title: "كراس 2", max: "/ 2" },
+  { key: "homework1Score", title: "وظيفة 1", max: "/ 2" },
+  { key: "homework2Score", title: "وظيفة 2", max: "/ 2" },
+  { key: "quiz1Score", title: "استجواب 1", max: "/ 4" },
+  { key: "quiz2Score", title: "استجواب 2", max: "/ 4" },
+  { key: "bonusScore", title: "إضافي", max: "(+)" },
+];
+
+const BOX_TONES = {
+  cell: { box: "border-slate-200 bg-white", value: "text-slate-900", title: "text-slate-800" },
+  bonus: { box: "border-purple-200 bg-purple-50/50", value: "text-purple-900", title: "text-purple-900" },
+  real: { box: "border-red-300 bg-red-50", value: "text-red-700", title: "text-red-800" },
+  approved: { box: "border-emerald-400 bg-emerald-50", value: "text-emerald-800", title: "text-emerald-900" },
+  test: { box: "border-blue-200 bg-blue-50/50", value: "text-blue-950", title: "text-blue-900" },
+  exam: { box: "border-indigo-200 bg-indigo-50/50", value: "text-indigo-950", title: "text-indigo-900" },
+} as const;
+
+/** مربع نقطة واحد: عنوان + القيمة (قابلة للتجربة إن وُجد onChange) */
+function ScoreBox({
+  title,
+  max,
+  value,
+  onChange,
+  tone = "cell",
+  note,
+}: {
+  title: string;
+  max: string;
+  value: string | number;
+  onChange?: (v: string) => void;
+  tone?: keyof typeof BOX_TONES;
+  note?: string;
+}) {
+  const t = BOX_TONES[tone];
+  const v = value === null || value === undefined ? "" : String(value);
+  const absent = v === "غ" || v === "غياب";
+  const valueCls = `w-full h-12 text-center text-xl font-mono font-black rounded-xl border outline-none transition ${
+    absent ? "bg-red-100 text-red-700 border-red-300 font-sans" : `bg-white/90 border-slate-200 ${t.value}`
+  }`;
+  return (
+    <div className={`rounded-2xl border-2 p-3 space-y-2 ${t.box}`}>
+      <div className="flex items-center justify-between gap-1">
+        <span className={`text-xs font-black leading-tight ${t.title}`} style={{ fontFamily: "'Cairo', sans-serif" }}>
+          {title}
+        </span>
+        <span className="text-[10px] font-mono font-bold bg-white/80 border border-slate-200 text-slate-500 px-1.5 rounded shrink-0">
+          {max}
+        </span>
+      </div>
+      {onChange ? (
+        <input
+          type="text"
+          inputMode="decimal"
+          value={v}
+          onChange={(e) => onChange(e.target.value)}
+          placeholder="—"
+          aria-label={title}
+          className={`${valueCls} focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20`}
+        />
+      ) : (
+        <div className={`${valueCls} flex items-center justify-center`}>{v || "—"}</div>
+      )}
+      {note && <p className="text-[10px] font-bold text-center text-slate-500 leading-tight">{note}</p>}
+    </div>
+  );
+}
+
+/** تاريخ الميلاد في ثلاث خانات (يوم / شهر / سنة) مع الانتقال التلقائي؛ القيمة: "DD / MM / YYYY" */
+function BirthDateInput({ value, onChange }: { value: string; onChange: (v: string) => void }) {
+  const [d, setD] = useState("");
+  const [m, setM] = useState("");
+  const [y, setY] = useState("");
+  const mRef = useRef<HTMLInputElement | null>(null);
+  const yRef = useRef<HTMLInputElement | null>(null);
+  const dRef = useRef<HTMLInputElement | null>(null);
+
+  // تفريغ الخانات إذا فرّغ الأب القيمة
+  useEffect(() => {
+    if (!value) {
+      setD("");
+      setM("");
+      setY("");
+    }
+  }, [value]);
+
+  const emit = (dd: string, mm: string, yy: string) => {
+    if (!dd && !mm && !yy) return onChange("");
+    const pad = (x: string) => (x.length === 1 ? `0${x}` : x);
+    onChange(`${pad(dd)} / ${pad(mm)} / ${yy}`);
+  };
+
+  // لصق تاريخ كامل في أي خانة (30/09/2012 أو 2012-09-30 أو 30092012)
+  const tryFull = (text: string): boolean => {
+    const t = text.trim();
+    let mt = t.match(/^(\d{1,2})\D+(\d{1,2})\D+(\d{4})$/);
+    if (mt) return fill(mt[1], mt[2], mt[3]);
+    mt = t.match(/^(\d{4})\D+(\d{1,2})\D+(\d{1,2})$/);
+    if (mt) return fill(mt[3], mt[2], mt[1]);
+    mt = t.match(/^(\d{2})(\d{2})(\d{4})$/);
+    if (mt) return fill(mt[1], mt[2], mt[3]);
+    return false;
+  };
+  const fill = (dd: string, mm: string, yy: string) => {
+    setD(dd);
+    setM(mm);
+    setY(yy);
+    emit(dd, mm, yy);
+    yRef.current?.blur();
+    return true;
+  };
+
+  const box =
+    "h-12 text-center text-lg font-mono font-black bg-slate-50 border border-slate-200 rounded-xl focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 outline-none transition";
+  const digits = (x: string) => x.replace(/\D/g, "");
+
+  return (
+    <div className="space-y-2">
+      {/* اليوم ثم الشهر ثم السنة، من اليسار إلى اليمين كما تُكتب الأرقام */}
+      <div dir="ltr" className="flex items-center gap-2 max-w-sm">
+        <div className="flex-1">
+          <input
+            ref={dRef}
+            inputMode="numeric"
+            autoComplete="off"
+            aria-label="يوم الميلاد"
+            placeholder="يوم"
+            value={d}
+            onPaste={(e) => tryFull(e.clipboardData.getData("text")) && e.preventDefault()}
+            onChange={(e) => {
+              if (tryFull(e.target.value)) return;
+              let v = digits(e.target.value).slice(0, 2);
+              if (v.length === 1 && Number(v) > 3) v = `0${v}`;
+              setD(v);
+              emit(v, m, y);
+              if (v.length === 2) mRef.current?.focus();
+            }}
+            className={`${box} w-full`}
+          />
+        </div>
+        <span className="text-slate-300 font-black">/</span>
+        <div className="flex-1">
+          <input
+            ref={mRef}
+            inputMode="numeric"
+            autoComplete="off"
+            aria-label="شهر الميلاد"
+            placeholder="شهر"
+            value={m}
+            onPaste={(e) => tryFull(e.clipboardData.getData("text")) && e.preventDefault()}
+            onKeyDown={(e) => {
+              if (e.key === "Backspace" && !m) dRef.current?.focus();
+            }}
+            onChange={(e) => {
+              let v = digits(e.target.value).slice(0, 2);
+              if (v.length === 1 && Number(v) > 1) v = `0${v}`;
+              setM(v);
+              emit(d, v, y);
+              if (v.length === 2) yRef.current?.focus();
+            }}
+            className={`${box} w-full`}
+          />
+        </div>
+        <span className="text-slate-300 font-black">/</span>
+        <div className="flex-[1.4]">
+          <input
+            ref={yRef}
+            inputMode="numeric"
+            autoComplete="off"
+            aria-label="سنة الميلاد"
+            placeholder="سنة"
+            value={y}
+            onPaste={(e) => tryFull(e.clipboardData.getData("text")) && e.preventDefault()}
+            onKeyDown={(e) => {
+              if (e.key === "Backspace" && !y) mRef.current?.focus();
+            }}
+            onChange={(e) => {
+              const v = digits(e.target.value).slice(0, 4);
+              setY(v);
+              emit(d, m, v);
+            }}
+            className={`${box} w-full`}
+          />
+        </div>
+      </div>
+      <div className="flex items-center gap-1.5 flex-wrap">
+        <span className="text-[11px] text-slate-400 font-bold">السنة:</span>
+        {["2010", "2011", "2012", "2013", "2014"].map((yr) => (
+          <button
+            key={yr}
+            type="button"
+            onClick={() => {
+              setY(yr);
+              emit(d, m, yr);
+            }}
+            className={`px-2.5 py-1 rounded-lg font-mono text-xs font-bold border transition cursor-pointer active:scale-95 ${
+              y === yr ? "bg-emerald-700 text-white border-emerald-700" : "bg-slate-100 text-slate-600 border-slate-200 hover:bg-emerald-50"
+            }`}
+          >
+            {yr}
+          </button>
+        ))}
+      </div>
     </div>
   );
 }

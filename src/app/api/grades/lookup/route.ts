@@ -51,6 +51,7 @@ function normalizeArabic(text?: string): string {
   if (!text) return "";
   return text
     .trim()
+    .replace(/[\u064B-\u0652\u0640]/g, "") // التشكيل والتطويل
     .replace(/[إأآا]/g, "ا")
     .replace(/ة/g, "ه")
     .replace(/ى/g, "ي")
@@ -276,7 +277,12 @@ export async function GET(req: NextRequest) {
 
     const names = students
       .map((s) => s.studentName)
-      .filter((name) => Boolean(name) && normalizeArabic(name).includes(q))
+      // كل كلمة مكتوبة يجب أن تظهر في الاسم، بأي ترتيب (اللقب قبل الاسم أو العكس)
+      .filter((name) => {
+        if (!name) return false;
+        const n = normalizeArabic(name);
+        return q.split(" ").filter(Boolean).every((w) => n.includes(w));
+      })
       .sort((a, b) => a.localeCompare(b, "ar"))
       .slice(0, 6);
 
