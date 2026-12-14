@@ -4,6 +4,7 @@ import JSZip from "jszip";
 import { getLessonsData } from "@/lib/storage";
 import { verifyAdminSession } from "@/lib/auth";
 import { matchStudents, officialValues, parseSheetTitle, type FillRecord } from "@/lib/excelFill";
+import { cellText, sheetToPrintable, type PrintableSheet } from "@/lib/entrySheet";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -22,17 +23,6 @@ async function normalizeFontFlags(buf: Buffer): Promise<Buffer> {
   return Buffer.from(await zip.generateAsync({ type: "nodebuffer", compression: "DEFLATE" }));
 }
 
-const cellText = (v: ExcelJS.CellValue): string => {
-  if (v == null) return "";
-  if (typeof v === "object") {
-    if ("richText" in v) return v.richText.map((r) => r.text).join("");
-    if (v instanceof Date) return v.toISOString().slice(0, 10);
-    if ("result" in v) return String(v.result ?? "");
-    if ("text" in v) return String(v.text ?? "");
-  }
-  return String(v);
-};
-
 type SheetReport = { sheet: string; className: string; filled: number; total: number; missing: string[]; empty: string[] };
 
 // يستقبل وثيقة حجز النقاط الإدارية (xlsx) ويعيدها معبّأة بالتقويم المعتمد والفرض والاختبار من الموقع
@@ -45,6 +35,9 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "ارفع ملف Excel (xlsx) صالحاً بحجم أقل من 5 ميغابايت" }, { status: 400 });
     }
     const forcedTri = Number(form.get("trimester"));
+    // format=json: نفس التعبئة، لكن نعيد الأوراق كبيانات لطباعتها PDF بدل ملف Excel
+    const asJson = form.get("format") === "json";
+    const printable: PrintableSheet[] = [];
 
     const wb = new ExcelJS.Workbook();
     await wb.xlsx.load((await normalizeFontFlags(Buffer.from(await file.arrayBuffer()))) as unknown as ExcelJS.Buffer);
@@ -99,10 +92,14 @@ export async function POST(req: NextRequest) {
         rep.filled++;
       });
       reports.push(rep);
+      if (asJson) printable.push(sheetToPrintable(ws, headerRow, students.map((s) => s.rowNo), className));
     }
 
     if (reports.length === 0) {
       return NextResponse.json({ error: "لم أجد في الملف أوراق وثيقة حجز النقاط (سطر «الفوج التربوي» وعمودَي الفرض والاختبار)" }, { status: 422 });
+    }
+    if (asJson) {
+      return NextResponse.json({ sheets: printable, reports }, { headers: { "Cache-Control": "no-store" } });
     }
     const out = await wb.xlsx.writeBuffer();
     return new NextResponse(out as ArrayBuffer, {

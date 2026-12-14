@@ -1,7 +1,9 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { FileSpreadsheet, Loader2, X } from "lucide-react";
+import { FileSpreadsheet, Loader2, Printer, X } from "lucide-react";
+import EntrySheetPrint from "./EntrySheetPrint";
+import type { PrintableSheet } from "@/lib/entrySheet";
 
 type Rep = { sheet: string; className: string; filled: number; total: number; missing: string[]; empty: string[] };
 
@@ -12,9 +14,34 @@ export default function ExcelFillPanel({ trimester, unsaved }: { trimester: 1 | 
   const [err, setErr] = useState("");
   const [reports, setReports] = useState<Rep[] | null>(null);
   const input = useRef<HTMLInputElement>(null);
+  const pdfInput = useRef<HTMLInputElement>(null);
+  const [sheets, setSheets] = useState<PrintableSheet[] | null>(null);
+  const [showSheets, setShowSheets] = useState(false);
+
+  // نفس الملف، لكن نعرضه ورقة لكل فوج للطباعة PDF (بلا تنزيل Excel)
+  const runPdf = async (file: File) => {
+    setBusy(true); setErr(""); setReports(null);
+    try {
+      const fd = new FormData();
+      fd.append("file", file);
+      fd.append("trimester", String(trimester));
+      fd.append("format", "json");
+      const res = await fetch("/api/admin/grades/export-excel", { method: "POST", body: fd });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || "تعذر قراءة الملف");
+      setReports(data.reports || []);
+      setSheets(data.sheets || []);
+      setShowSheets(true);
+    } catch (e) {
+      setErr(e instanceof Error ? e.message : "تعذر قراءة الملف");
+    } finally {
+      setBusy(false);
+      if (pdfInput.current) pdfInput.current.value = "";
+    }
+  };
 
   const run = async (file: File) => {
-    setBusy(true); setErr(""); setReports(null);
+    setBusy(true); setErr(""); setReports(null); setSheets(null);
     try {
       const fd = new FormData();
       fd.append("file", file);
@@ -43,6 +70,7 @@ export default function ExcelFillPanel({ trimester, unsaved }: { trimester: 1 | 
         <FileSpreadsheet className="w-4 h-4" />
         <span>تعبئة Excel الإدارة</span>
       </button>
+      {showSheets && sheets && sheets.length > 0 && <EntrySheetPrint sheets={sheets} onClose={() => setShowSheets(false)} />}
       {open && (
         <div className="fixed inset-0 z-[9999] bg-black/60 flex items-center justify-center p-3" onClick={(e) => e.target === e.currentTarget && !busy && setOpen(false)}>
           <div className="bg-white rounded-3xl w-full max-w-lg max-h-[90vh] overflow-y-auto p-4 space-y-3" dir="rtl">
@@ -57,12 +85,20 @@ export default function ExcelFillPanel({ trimester, unsaved }: { trimester: 1 | 
             <input ref={input} type="file" accept=".xlsx" hidden onChange={(e) => e.target.files?.[0] && run(e.target.files[0])} />
             <button disabled={busy} onClick={() => input.current?.click()} className="w-full py-2.5 rounded-xl bg-emerald-600 text-white text-xs font-black flex items-center justify-center gap-1.5 disabled:opacity-60">
               {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <FileSpreadsheet className="w-4 h-4" />}
-              {busy ? "جارٍ التعبئة…" : "اختر الملف وحمّله معبّأً"}
+              {busy ? "جارٍ التعبئة…" : "اختر الملف وحمّله معبّأً (Excel)"}
+            </button>
+            <input ref={pdfInput} type="file" accept=".xlsx" hidden onChange={(e) => e.target.files?.[0] && runPdf(e.target.files[0])} />
+            <button disabled={busy} onClick={() => pdfInput.current?.click()} className="w-full py-2.5 rounded-xl border-2 border-emerald-600 text-emerald-800 bg-white text-xs font-black flex items-center justify-center gap-1.5 disabled:opacity-60">
+              {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <Printer className="w-4 h-4" />}
+              اختر نفس الملف واطبعه أوراقاً معبّأة (PDF) — ورقة لكل فوج
             </button>
             {err && <p className="text-xs font-bold text-red-600">{err}</p>}
             {reports && (
               <div className="space-y-2">
-                <p className="text-xs font-black text-emerald-700">تم تنزيل الملف المعبّأ ✓ راجع ما يلي:</p>
+                <p className="text-xs font-black text-emerald-700">{sheets ? "الأوراق جاهزة للطباعة ✓ راجع ما يلي:" : "تم تنزيل الملف المعبّأ ✓ راجع ما يلي:"}</p>
+                {sheets && sheets.length > 0 && (
+                  <button onClick={() => setShowSheets(true)} className="text-[11px] font-black text-emerald-800 underline">إعادة فتح الأوراق</button>
+                )}
                 {reports.map((r) => (
                   <div key={r.sheet} className="rounded-xl border border-slate-200 p-2.5 text-[11px] space-y-1">
                     <div className="font-black">{r.className} — عُبّئ {r.filled} من {r.total}</div>
