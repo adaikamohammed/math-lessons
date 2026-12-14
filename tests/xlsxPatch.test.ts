@@ -29,3 +29,25 @@ describe("كتابة خلايا xlsx دون إعادة بناء الملف", () 
     expect(setCellXml(sheet('<row r="9"><c r="E9"/></row>'), "E9", 13.3333)).toContain("<v>13.33</v>");
   });
 });
+
+import { unlockedStyles } from "../src/lib/xlsxPatch";
+describe("فك قفل خانات النقاط", () => {
+  const styles = `<styleSheet><cellXfs count="3"><xf xfId="0" fontId="0"/><xf xfId="0" fontId="2" borderId="1" applyBorder="1"/><xf xfId="0" fontId="2" applyProtection="true"><protection locked="false"/></xf></cellXfs></styleSheet>`;
+  it("ينشئ نسخة غير مقفلة من النمط المقفل ويعيد استعمالها", () => {
+    const u = unlockedStyles(styles);
+    expect(u.map(1)).toBe(3);
+    expect(u.map(1)).toBe(3);
+    expect(u.map(2)).toBe(2); // غير مقفل أصلاً
+    const x = u.xml();
+    expect(x).toContain('count="4"');
+    expect(x).toContain('<xf applyProtection="1" xfId="0" fontId="2" borderId="1" applyBorder="1"><protection locked="0"/></xf></cellXfs>');
+  });
+  it("يغيّر نمط الخلية مع الإبقاء على القيمة أو كتابتها", () => {
+    const u = unlockedStyles(styles);
+    const sh = `<sheetData><row r="9"><c r="E9" s="1"/><c r="H9" s="1" t="s"><v>4</v></c></row></sheetData>`;
+    let y = setCellXml(sh, "E9", 12, u.map);
+    y = setCellXml(y, "H9", undefined, u.map);
+    expect(y).toContain('<c r="E9" s="3"><v>12</v></c>');
+    expect(y).toContain('<c r="H9" s="3" t="s"><v>4</v></c>');
+  });
+});

@@ -60,12 +60,12 @@ export async function POST(req: NextRequest) {
       const trimester = forcedTri === 1 || forcedTri === 2 || forcedTri === 3 ? forcedTri : triFromSheet || 1;
 
       // أعمدة الوثيقة من سطر العناوين العربية
-      let headerRow = 0, colCont = 5, colTest = 6, colExam = 7;
+      let headerRow = 0, colCont = 5, colTest = 6, colExam = 7, colNote = 0;
       for (let r = 1; r <= 12; r++) {
         const texts = ws.getRow(r).values as ExcelJS.CellValue[];
         const idx = (re: RegExp) => texts.findIndex((v) => re.test(cellText(v)));
         const t = idx(/الفرض/), e = idx(/[اإ]ل?[اإ]?ختبار|الإختبار/), c = idx(/تقويم/);
-        if (t > 0 && e > 0) { headerRow = r; colTest = t; colExam = e; if (c > 0) colCont = c; break; }
+        if (t > 0 && e > 0) { headerRow = r; colTest = t; colExam = e; if (c > 0) colCont = c; const n = idx(/تقدير/); if (n > 0) colNote = n; break; }
       }
       if (!headerRow) continue;
 
@@ -100,8 +100,10 @@ export async function POST(req: NextRequest) {
         const row = ws.getRow(s.rowNo);
         for (const [col, val] of vals) {
           row.getCell(col).value = val;
-          sheetEdits.cells.push({ addr: addr(col, s.rowNo), value: val });
+          // خانات النقاط تبقى قابلة للتعديل كما صمّمتها الإدارة، حتى لو وصل الملف مقفلاً
+          sheetEdits.cells.push({ addr: addr(col, s.rowNo), value: val, unlock: true });
         }
+        if (colNote) sheetEdits.cells.push({ addr: addr(colNote, s.rowNo), unlock: true });
       });
       edits.push(sheetEdits);
       reports.push(rep);
