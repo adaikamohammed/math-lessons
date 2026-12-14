@@ -168,9 +168,9 @@ describe("fast entry", () => {
 
 describe("daily drafting", () => {
   it("template draft adapts to the session type", () => {
-    expect(templatePlan({ lessonTitle: "كتابة مورد 13", className: "1م1" }).steps[0].label).toContain("وضعية الانطلاق");
+    expect(templatePlan({ lessonTitle: "كتابة مورد 13", className: "1م1" }).steps[0].label).toContain("الانطلاق");
     expect(templatePlan({ lessonTitle: "كتابة تصحيح الامتحان", className: "2م3" }).objectives).toContain("تصحيح");
-    expect(templatePlan({ lessonTitle: "الفرض الأول", sessionType: "فرض محروس", className: "1م1" }).steps[1].label).toBe("الإنجاز");
+    expect(templatePlan({ lessonTitle: "الفرض الأول", sessionType: "فرض محروس", className: "1م1" }).stages?.[1].teacher).toContain("الفرض الأول");
   });
   it("parses the model's JSON and rejects junk", () => {
     const p = parseDraft(JSON.stringify({ objectives: "هدف", steps: [{ label: "م1", content: "ن" }], assessment: "ت" }));

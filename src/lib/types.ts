@@ -386,17 +386,70 @@ export type LessonsData = {
   gradesViews?: import("./gradesViews").GradesViewsState; // عدّاد اطلاع الأولياء (بلا أسماء)
   weeklyDiary?: WeeklyDiaryEntry[]; // الدفتر الأسبوعي: حصة لكل (تاريخ، توقيت، فوج) — خاص بالأستاذ
   diarySettings?: DiarySettings; // ترويسة طباعة الدفترين
+  progression?: ProgressionPlan[]; // التدرج السنوي لكل مستوى — خاص بالأستاذ
 };
 
 /** مرحلة من سيرورة الحصة في الدفتر اليومي */
 export type DiaryStep = { id: string; label: string; content: string };
 
-/** نص الدفتر اليومي لحصة واحدة (مسودة آلية يعدّلها الأستاذ) */
+/** مراحل المذكرة الثلاث المعتادة */
+export type MemoPhase = "intro" | "build" | "final";
+
+/** سطر في جدول سير الحصة (المذكرة) */
+export type MemoStage = {
+  id: string;
+  phase: MemoPhase; // تمهيدي / وسيطي (بناء التعلمات) / نهائي (إعادة الاستثمار والحوصلة)
+  label: string; // عنوان المرحلة كما يُطبع
+  duration: string; // "10 د"
+  teacher: string; // نشاط الأستاذ
+  student: string; // نشاط التلميذ
+  evaluation: string; // التقويم
+};
+
+/**
+ * نص الدفتر اليومي / مذكرة الحصة (مسودة آلية يعدّلها الأستاذ).
+ * الحقول القديمة (objectives, steps, assessment) باقية للتوافق؛ stages هي جدول المذكرة.
+ */
 export type DailyPlan = {
-  objectives: string; // الأهداف / مؤشرات الكفاءة
-  steps: DiaryStep[]; // سيرورة الحصة
-  assessment: string; // التقويم
+  objectives: string; // مؤشرات الكفاءة / الأهداف التعلمية
+  steps: DiaryStep[]; // سيرورة الحصة (الشكل القديم، تُشتق من stages عند الحفظ)
+  assessment: string; // التقويم الختامي
+  finalCompetence?: string; // الكفاءة الختامية
+  components?: string; // مركبات الكفاءة
+  materials?: string; // الوسائل
+  situation?: string; // الوضعية الانطلاقية / التعلمية
+  duration?: string; // مدة الحصة
+  stages?: MemoStage[]; // جدول سير الحصة
+  reflection?: string; // ملاحظة بعد الحصة
   source?: "ai" | "template" | "manual" | "jusoor";
+  updatedAt?: string;
+};
+
+/** مورد في التدرج السنوي */
+export type ProgressionResource = {
+  id: string;
+  title: string;
+  number?: number; // رقم المورد داخل المقطع
+  lessonId?: string;
+  weekFrom?: number; // الأسبوع الدراسي (1 = أول أسبوع من السنة)
+  weekTo?: number;
+};
+
+/** مقطع تعلمي في التدرج السنوي */
+export type ProgressionSection = {
+  id: string;
+  title: string; // "المقطع 1: الأعداد الطبيعية..."
+  field?: string;
+  resources: ProgressionResource[];
+};
+
+/** التدرج السنوي لمستوى (1 = أولى متوسط، 2 = ثانية...) */
+export type ProgressionPlan = {
+  id: string; // "level-1" (معرّف ثابت حتى يدمجه الحفظ المتزامن)
+  level: number;
+  yearStart: string; // YYYY-MM-DD: أحد أول أسبوع دراسي
+  breaks?: { from: string; to: string }[]; // العطل: أسابيعها لا تُحسب
+  sections: ProgressionSection[];
   updatedAt?: string;
 };
 

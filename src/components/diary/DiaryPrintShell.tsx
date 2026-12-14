@@ -16,13 +16,16 @@ export default function DiaryPrintShell({
   onSaveSettings,
   onClose,
   children,
+  pages,
 }: {
   title: string;
   landscape?: boolean;
   settings: DiarySettings;
   onSaveSettings: (s: DiarySettings) => void;
   onClose: () => void;
-  children: ReactNode;
+  children?: ReactNode;
+  /** صفحات مستقلة (مذكرة في كل صفحة A4): لكل صفحة ترويستها */
+  pages?: ReactNode[];
 }) {
   const [draft, setDraft] = useState<DiarySettings>(settings);
   const dirty = JSON.stringify(draft) !== JSON.stringify(settings);
@@ -93,13 +96,16 @@ export default function DiaryPrintShell({
         </div>
       </div>
 
-      <div
-        className="dp-page mx-auto my-6 bg-white shadow-lg"
-        style={landscape ? { width: "297mm", minHeight: "210mm", padding: "8mm" } : { width: "210mm", minHeight: "297mm", padding: "10mm" }}
-      >
-        <PrintHeader settings={draft} />
-        {children}
-      </div>
+      {(pages && pages.length ? pages : [children]).map((page, i) => (
+        <div
+          key={i}
+          className="dp-page mx-auto my-6 bg-white shadow-lg"
+          style={landscape ? { width: "297mm", minHeight: "210mm", padding: "8mm" } : { width: "210mm", minHeight: "297mm", padding: "10mm" }}
+        >
+          <PrintHeader settings={draft} />
+          {page}
+        </div>
+      ))}
     </div>,
     document.body
   );

@@ -1,5 +1,6 @@
 // منطق الدفتر الأسبوعي والدفتر اليومي (بلا React، قابل للاختبار)
 import type { DailyPlan, DiaryStep, WeeklyDiaryEntry } from "./types";
+import { finalizeMemo, memoTemplate, sanitizeStages } from "./memo";
 
 export const ARABIC_MONTHS = [
   "جانفي", "فيفري", "مارس", "أفريل", "ماي", "جوان",
@@ -357,48 +358,9 @@ export function lessonSuggestions(
 
 // ───────── مسودة الدفتر اليومي بلا ذكاء اصطناعي ─────────
 
-/** مسودة منظمة حسب نوع الحصة، يعدّلها الأستاذ؛ تُستعمل حين لا يتوفر مفتاح الذكاء الاصطناعي */
-export function templatePlan(e: Pick<WeeklyDiaryEntry, "lessonTitle" | "section" | "sessionType" | "className">): DailyPlan {
-  const t = e.lessonTitle.trim();
-  const type = e.sessionType || "";
-  const now = new Date().toISOString();
-  if (/فرض|اختبار/.test(type) && !/تصحيح/.test(type)) {
-    return {
-      objectives: `قياس مدى تحكم تلاميذ ${e.className} في موارد ${e.section || "المقطع"}.`,
-      steps: [
-        { id: "1", label: "التحضير", content: "تنظيم القسم، توزيع الأوراق وشرح التعليمات ومدة الإنجاز." },
-        { id: "2", label: "الإنجاز", content: `إنجاز: ${t} — مراقبة فردية دون تدخل في الحل.` },
-        { id: "3", label: "الختام", content: "جمع الأوراق والتأكد من الأسماء." },
-      ],
-      assessment: "تصحيح وفق سلم التنقيط وتحليل الأخطاء الشائعة.",
-      source: "template",
-      updatedAt: now,
-    };
-  }
-  if (/تصحيح|معالجة/.test(type) || /تصحيح|مراجعة|معالجة/.test(t)) {
-    return {
-      objectives: "تصحيح الأخطاء الشائعة ومعالجة النقائص الملاحظة.",
-      steps: [
-        { id: "1", label: "تشخيص", content: "عرض الأخطاء الأكثر تكراراً وتصنيفها." },
-        { id: "2", label: "تصحيح جماعي", content: `${t}: حل نموذجي تشاركي على السبورة.` },
-        { id: "3", label: "تصحيح فردي", content: "يصحح كل تلميذ ورقته ويدوّن الملاحظات." },
-      ],
-      assessment: "تمرين قصير مشابه للتأكد من تجاوز الخطأ.",
-      source: "template",
-      updatedAt: now,
-    };
-  }
-  return {
-    objectives: `أن يتمكن التلميذ من: ${t}${e.section ? ` (${e.section})` : ""}.`,
-    steps: [
-      { id: "1", label: "وضعية الانطلاق (تمهيد واستذكار)", content: "استذكار المكتسبات القبلية اللازمة بأسئلة قصيرة." },
-      { id: "2", label: "بناء التعلمات", content: `نشاط مقترح حول: ${t} — عمل فردي ثم مناقشة جماعية، ثم الحوصلة في الكراس.` },
-      { id: "3", label: "إعادة الاستثمار", content: "تمرين تطبيقي في القسم، وتمرين منزلي." },
-    ],
-    assessment: "مراقبة الإنجاز الفردي وتصحيح التمرين التطبيقي.",
-    source: "template",
-    updatedAt: now,
-  };
+/** مسودة المذكرة حسب نوع الحصة (انظر memo.ts) */
+export function templatePlan(e: Pick<WeeklyDiaryEntry, "lessonTitle" | "section" | "sessionType" | "className"> & { field?: string }): DailyPlan {
+  return memoTemplate(e);
 }
 
 /** تنظيف ما يرسله المتصفح قبل حفظه */
@@ -413,13 +375,22 @@ export function sanitizeEntry(raw: unknown, now = new Date().toISOString()): Wee
   if (e.daily && typeof e.daily === "object") {
     const d = e.daily as Loose;
     const source = ["ai", "template", "manual", "jusoor"].includes(str(d.source)) ? (str(d.source) as DailyPlan["source"]) : "manual";
-    daily = {
+    const long = (v: unknown, n = 4000) => str(v).slice(0, n) || undefined;
+    daily = finalizeMemo({
       objectives: str(d.objectives).slice(0, 4000),
       steps: toSteps(d.steps).slice(0, 12).map((s) => ({ ...s, content: s.content.slice(0, 4000) })),
       assessment: str(d.assessment).slice(0, 4000),
+      finalCompetence: long(d.finalCompetence, 2000),
+      components: long(d.components, 2000),
+      materials: long(d.materials, 1000),
+      situation: long(d.situation),
+      duration: long(d.duration, 30),
+      stages: sanitizeStages(d.stages),
+      reflection: long(d.reflection, 2000),
       source,
       updatedAt: str(d.updatedAt) || now,
-    };
+    });
+    for (const k of Object.keys(daily) as (keyof DailyPlan)[]) if (daily[k] === undefined) delete daily[k];
   }
   const cut = (v: unknown, n = 300) => opt(v)?.slice(0, n);
   return {

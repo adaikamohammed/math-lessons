@@ -2,16 +2,18 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, CalendarDays, ChevronLeft, ChevronRight, Loader2, Plus, Printer, Save, Sparkles, Trash2 } from "lucide-react";
+import { ArrowRight, CalendarDays, ChevronDown, ChevronLeft, ChevronRight, FileText, ListChecks, Loader2, Plus, Printer, Save, Sparkles } from "lucide-react";
 import { addDays, dayNameOf, longArabicDate, periodStart, schoolWeek, ymd } from "@/lib/diary";
+import { finalizeMemo, memoHasContent, toMemo } from "@/lib/memo";
 import type { DailyPlan, WeeklyDiaryEntry } from "@/lib/types";
 import { ClassBadge, DiaryGate, Toast, useDiary } from "@/components/diary/shared";
 import DiaryPrintShell, { SignatureRow } from "@/components/diary/DiaryPrintShell";
+import MemoEditor from "@/components/diary/MemoEditor";
+import MemoPrint from "@/components/diary/MemoPrint";
 
-const area =
-  "w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm leading-relaxed text-slate-900 focus:border-sky-500 focus:outline-none focus:ring-2 focus:ring-sky-500/20";
-
-const emptyPlan = (): DailyPlan => ({ objectives: "", steps: [], assessment: "", source: "manual" });
+/** تعديل غير محفوظ لحصة: المذكرة وحقول الحصة نفسها (العنوان، المقطع، الواجب...) */
+type Draft = { plan?: DailyPlan; entry?: Partial<WeeklyDiaryEntry> };
+type PrintMode = { kind: "summary" } | { kind: "memos"; ids: string[] };
 
 /** يوم الدراسة السابق/التالي (يقفز فوق الجمعة والسبت) */
 function stepSchoolDay(date: string, dir: 1 | -1): string {
@@ -31,9 +33,10 @@ export default function DailyDiaryPage() {
   const { entries, settings, status, saving, toast, save, saveSettings, notify } = useDiary();
   const [date, setDate] = useState("");
   const [aiEnabled, setAiEnabled] = useState<boolean | null>(null);
-  const [drafts, setDrafts] = useState<Record<string, DailyPlan>>({}); // تعديلات غير محفوظة
+  const [drafts, setDrafts] = useState<Record<string, Draft>>({}); // تعديلات غير محفوظة
   const [busy, setBusy] = useState<Record<string, boolean>>({});
-  const [showPrint, setShowPrint] = useState(false);
+  const [open, setOpen] = useState<Record<string, boolean>>({});
+  const [print, setPrint] = useState<PrintMode | null>(null);
 
   useEffect(() => {
     const q = new URLSearchParams(window.location.search).get("date");
@@ -54,14 +57,24 @@ export default function DailyDiaryPage() {
     [entries, date]
   );
 
-  const planOf = (e: WeeklyDiaryEntry): DailyPlan => drafts[e.id] || e.daily || emptyPlan();
+  const entryOf = (e: WeeklyDiaryEntry): WeeklyDiaryEntry => ({ ...e, ...drafts[e.id]?.entry });
+  const planOf = (e: WeeklyDiaryEntry) => toMemo(drafts[e.id]?.plan || e.daily);
   const dirty = (e: WeeklyDiaryEntry) => drafts[e.id] !== undefined;
-  const edit = (e: WeeklyDiaryEntry, p: Partial<DailyPlan>) =>
-    setDrafts((d) => ({ ...d, [e.id]: { ...planOf(e), ...p, source: "manual" } }));
+  const editPlan = (e: WeeklyDiaryEntry, p: Partial<DailyPlan>) =>
+    setDrafts((d) => ({ ...d, [e.id]: { ...d[e.id], plan: { ...planOf(e), ...p, source: "manual" } } }));
+  const editEntry = (e: WeeklyDiaryEntry, p: Partial<WeeklyDiaryEntry>) =>
+    setDrafts((d) => ({ ...d, [e.id]: { ...d[e.id], entry: { ...d[e.id]?.entry, ...p } } }));
+  const isOpen = (e: WeeklyDiaryEntry) => open[e.id] ?? sessions.length === 1;
 
-  const persist = async (list: WeeklyDiaryEntry[], plans: Record<string, DailyPlan>) => {
-    const upsert = list.map((e) => ({ ...e, daily: { ...plans[e.id], updatedAt: new Date().toISOString() } }));
-    const ok = await save(upsert, [], upsert.length > 1 ? `تم حفظ ${upsert.length} حصص ✅` : "تم حفظ الدفتر اليومي ✅");
+  const persist = async (list: WeeklyDiaryEntry[], plans: Record<string, DailyPlan> = {}) => {
+    const upsert = list.map((e) => {
+      const plan = plans[e.id] || drafts[e.id]?.plan || e.daily;
+      return {
+        ...entryOf(e),
+        daily: plan ? finalizeMemo({ ...plan, updatedAt: new Date().toISOString() }) : undefined,
+      };
+    });
+    const ok = await save(upsert, [], upsert.length > 1 ? `تم حفظ ${upsert.length} حصص ✅` : "تم حفظ المذكرة ✅");
     if (ok) setDrafts((d) => Object.fromEntries(Object.entries(d).filter(([id]) => !list.some((e) => e.id === id))));
   };
 
@@ -73,13 +86,14 @@ export default function DailyDiaryPage() {
         const r = await fetch("/api/admin/diary/draft", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ entry: e }),
+          body: JSON.stringify({ entry: entryOf(e) }),
         });
         const j = await r.json();
         if (!r.ok) throw new Error(j.error || "تعذرت الصياغة");
         if (j.warning) notify(false, j.warning);
         out[e.id] = j.plan;
-        setDrafts((d) => ({ ...d, [e.id]: j.plan }));
+        setDrafts((d) => ({ ...d, [e.id]: { ...d[e.id], plan: j.plan } }));
+        setOpen((o) => ({ ...o, [e.id]: true }));
       } catch (err) {
         notify(false, err instanceof Error ? err.message : "تعذرت الصياغة");
       } finally {
@@ -90,16 +104,15 @@ export default function DailyDiaryPage() {
   };
 
   const generateOne = async (e: WeeklyDiaryEntry) => {
-    const has = planOf(e);
-    if ((has.objectives || has.steps.length) && !window.confirm("استبدال النص الحالي بمسودة جديدة؟ (لن يُحفظ حتى تضغط حفظ)")) return;
+    if (memoHasContent(drafts[e.id]?.plan || e.daily) && !window.confirm("استبدال المذكرة الحالية بمسودة جديدة؟ (لن تُحفظ حتى تضغط حفظ)")) return;
     await generate([e]);
   };
 
+  const missingList = sessions.filter((e) => !memoHasContent(e.daily) && !drafts[e.id]?.plan);
   const generateMissing = async () => {
-    const missing = sessions.filter((e) => !e.daily && !drafts[e.id]);
-    if (missing.length === 0) return notify(false, "كل حصص اليوم لها نص بالفعل");
-    const plans = await generate(missing);
-    const done = missing.filter((e) => plans[e.id]);
+    if (missingList.length === 0) return notify(false, "كل حصص اليوم لها مذكرة بالفعل");
+    const plans = await generate(missingList);
+    const done = missingList.filter((e) => plans[e.id]);
     if (done.length) await persist(done, plans);
   };
 
@@ -124,7 +137,7 @@ export default function DailyDiaryPage() {
               <ArrowRight className="h-4 w-4" />
             </Link>
             <div>
-              <h1 className="text-lg font-black">📒 الدفتر اليومي</h1>
+              <h1 className="text-lg font-black">📒 الدفتر اليومي والمذكرات</h1>
               <p className="text-[11px] font-medium text-gray-500">
                 مبني من المخطط الأسبوعي. {saving && <span className="text-sky-700">جاري الحفظ…</span>}
               </p>
@@ -138,14 +151,30 @@ export default function DailyDiaryPage() {
               <CalendarDays className="h-4 w-4" />
               المخطط الأسبوعي
             </Link>
+            <Link
+              href="/admin/diary/progression"
+              className="flex items-center gap-1.5 rounded-xl border border-gray-200 bg-white px-3 py-2 text-xs font-black text-gray-700 hover:bg-gray-50"
+            >
+              <ListChecks className="h-4 w-4" />
+              التدرج السنوي
+            </Link>
             <button
               type="button"
               disabled={sessions.length === 0}
-              onClick={() => setShowPrint(true)}
-              className="flex items-center gap-1.5 rounded-xl bg-emerald-700 px-3 py-2 text-xs font-black text-white hover:bg-emerald-800 disabled:opacity-40"
+              onClick={() => setPrint({ kind: "summary" })}
+              className="flex items-center gap-1.5 rounded-xl border border-emerald-300 bg-white px-3 py-2 text-xs font-black text-emerald-800 hover:bg-emerald-50 disabled:opacity-40"
             >
               <Printer className="h-4 w-4" />
-              طباعة اليوم
+              ملخص اليوم
+            </button>
+            <button
+              type="button"
+              disabled={sessions.length === 0}
+              onClick={() => setPrint({ kind: "memos", ids: sessions.map((e) => e.id) })}
+              className="flex items-center gap-1.5 rounded-xl bg-emerald-700 px-3 py-2 text-xs font-black text-white hover:bg-emerald-800 disabled:opacity-40"
+            >
+              <FileText className="h-4 w-4" />
+              طباعة مذكرات اليوم
             </button>
           </div>
         </div>
@@ -172,14 +201,14 @@ export default function DailyDiaryPage() {
               className="flex items-center gap-1.5 rounded-xl bg-violet-700 px-3 py-2 font-black text-white hover:bg-violet-800 disabled:opacity-50"
             >
               <Sparkles className="h-4 w-4" />
-              صياغة الحصص الفارغة ({sessions.filter((e) => !e.daily && !drafts[e.id]).length})
+              صياغة المذكرات الفارغة ({missingList.length})
             </button>
           )}
         </div>
 
         {aiEnabled === false && (
           <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-2.5 text-[11px] font-bold leading-relaxed text-amber-900">
-            الصياغة بالذكاء الاصطناعي غير مفعّلة بعد (تحتاج مفتاح ANTHROPIC_API_KEY في إعدادات Vercel). إلى ذلك الحين يُعطيك زر الصياغة مسودة جاهزة حسب نوع الحصة تعدّلها كما تشاء.
+            الصياغة بالذكاء الاصطناعي غير مفعّلة بعد (تحتاج مفتاح ANTHROPIC_API_KEY في إعدادات Vercel). إلى ذلك الحين يُعطيك زر المسودة مذكرة جاهزة حسب نوع الحصة (الكفاءة، المركبات، الوسائل، جدول المراحل) تعدّلها كما تشاء.
           </div>
         )}
 
@@ -193,12 +222,15 @@ export default function DailyDiaryPage() {
           </div>
         ) : (
           <div className="space-y-4">
-            {sessions.map((e) => {
-              const p = planOf(e);
+            {sessions.map((raw) => {
+              const e = entryOf(raw);
+              const p = planOf(raw);
+              const filled = memoHasContent(drafts[raw.id]?.plan || raw.daily);
               return (
                 <section key={e.id} className="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-2xs">
                   <header className="flex flex-wrap items-center justify-between gap-2 border-b border-gray-100 bg-gray-50 px-4 py-3">
-                    <div className="flex min-w-0 items-center gap-2">
+                    <button type="button" onClick={() => setOpen((o) => ({ ...o, [e.id]: !isOpen(raw) }))} className="flex min-w-0 items-center gap-2 text-right">
+                      <ChevronDown className={`h-4 w-4 shrink-0 text-gray-400 transition ${isOpen(raw) ? "" : "-rotate-90"}`} />
                       <span className="rounded-lg bg-white px-2 py-0.5 font-mono text-xs font-black text-gray-800 ring-1 ring-gray-200">{e.periodTime}</span>
                       <ClassBadge className={e.className} />
                       <div className="min-w-0">
@@ -207,15 +239,17 @@ export default function DailyDiaryPage() {
                           {[e.section, e.sessionType, e.lessonNoteNumber && `مذكرة ${e.lessonNoteNumber}`].filter(Boolean).join(" • ")}
                         </p>
                       </div>
-                    </div>
+                    </button>
                     <div className="flex items-center gap-1.5">
-                      {p.source && (p.objectives || p.steps.length > 0) && (
+                      {filled && p.source ? (
                         <span className="text-[10px] font-bold text-gray-500">{SOURCE_LABEL[p.source]}</span>
+                      ) : (
+                        <span className="text-[10px] font-bold text-amber-600">بلا مذكرة</span>
                       )}
                       <button
                         type="button"
                         disabled={busy[e.id]}
-                        onClick={() => generateOne(e)}
+                        onClick={() => generateOne(raw)}
                         className="flex items-center gap-1 rounded-lg bg-violet-100 px-2.5 py-1.5 text-[11px] font-black text-violet-800 hover:bg-violet-200 disabled:opacity-50"
                       >
                         {busy[e.id] ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Sparkles className="h-3.5 w-3.5" />}
@@ -223,8 +257,17 @@ export default function DailyDiaryPage() {
                       </button>
                       <button
                         type="button"
-                        disabled={!dirty(e) || saving}
-                        onClick={() => persist([e], { [e.id]: planOf(e) })}
+                        onClick={() => setPrint({ kind: "memos", ids: [e.id] })}
+                        className="rounded-lg border border-gray-200 bg-white p-1.5 text-gray-600 hover:bg-gray-50"
+                        aria-label="طباعة المذكرة"
+                        title="طباعة المذكرة"
+                      >
+                        <Printer className="h-3.5 w-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        disabled={!dirty(raw) || saving}
+                        onClick={() => persist([raw])}
                         className="flex items-center gap-1 rounded-lg bg-sky-700 px-2.5 py-1.5 text-[11px] font-black text-white hover:bg-sky-800 disabled:opacity-30"
                       >
                         <Save className="h-3.5 w-3.5" />
@@ -233,55 +276,11 @@ export default function DailyDiaryPage() {
                     </div>
                   </header>
 
-                  <div className="space-y-3 p-4">
-                    <div>
-                      <label className="mb-1 block text-[11px] font-black text-slate-600">🎯 الأهداف / مؤشرات الكفاءة</label>
-                      <textarea rows={2} className={area} value={p.objectives} onChange={(ev) => edit(e, { objectives: ev.target.value })} />
+                  {isOpen(raw) && (
+                    <div className="p-4">
+                      <MemoEditor entry={e} plan={p} onPlan={(x) => editPlan(raw, x)} onEntry={(x) => editEntry(raw, x)} />
                     </div>
-                    <div className="space-y-2">
-                      <div className="flex items-center justify-between">
-                        <span className="text-[11px] font-black text-slate-600">🪜 سيرورة الحصة</span>
-                        <button
-                          type="button"
-                          onClick={() => edit(e, { steps: [...p.steps, { id: String(Date.now()), label: `المرحلة ${p.steps.length + 1}`, content: "" }] })}
-                          className="flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-black text-sky-700 hover:bg-sky-50"
-                        >
-                          <Plus className="h-3.5 w-3.5" />
-                          مرحلة
-                        </button>
-                      </div>
-                      {p.steps.map((s, i) => (
-                        <div key={s.id} className="flex gap-2">
-                          <div className="w-40 shrink-0">
-                            <input
-                              className={`${area} text-xs font-black`}
-                              value={s.label}
-                              onChange={(ev) => edit(e, { steps: p.steps.map((x, j) => (j === i ? { ...x, label: ev.target.value } : x)) })}
-                            />
-                            <button
-                              type="button"
-                              onClick={() => edit(e, { steps: p.steps.filter((_, j) => j !== i) })}
-                              className="mt-1 flex items-center gap-1 text-[10px] font-bold text-rose-500 hover:text-rose-700"
-                            >
-                              <Trash2 className="h-3 w-3" />
-                              حذف
-                            </button>
-                          </div>
-                          <textarea
-                            rows={3}
-                            className={area}
-                            value={s.content}
-                            onChange={(ev) => edit(e, { steps: p.steps.map((x, j) => (j === i ? { ...x, content: ev.target.value } : x)) })}
-                          />
-                        </div>
-                      ))}
-                    </div>
-                    <div>
-                      <label className="mb-1 block text-[11px] font-black text-slate-600">✅ التقويم</label>
-                      <textarea rows={2} className={area} value={p.assessment} onChange={(ev) => edit(e, { assessment: ev.target.value })} />
-                    </div>
-                    {e.homework && <p className="text-xs text-slate-600"><b>الواجب:</b> {e.homework}</p>}
-                  </div>
+                  )}
                 </section>
               );
             })}
@@ -289,16 +288,26 @@ export default function DailyDiaryPage() {
         )}
       </div>
 
-      {showPrint && (
+      {print?.kind === "memos" && (
         <DiaryPrintShell
-          title={`الدفتر اليومي ${date}`}
+          title={print.ids.length > 1 ? `مذكرات ${date}` : `مذكرة ${sessions.find((x) => x.id === print.ids[0])?.className || ""} ${date}`}
           settings={settings}
           onSaveSettings={saveSettings}
-          onClose={() => setShowPrint(false)}
-        >
+          onClose={() => setPrint(null)}
+          pages={sessions
+            .filter((e) => print.ids.includes(e.id))
+            .map((e) => (
+              <MemoPrint key={e.id} entry={entryOf(e)} plan={planOf(e)} settings={settings} />
+            ))}
+        />
+      )}
+
+      {print?.kind === "summary" && (
+        <DiaryPrintShell title={`الدفتر اليومي ${date}`} settings={settings} onSaveSettings={saveSettings} onClose={() => setPrint(null)}>
           <div style={{ textAlign: "center", fontWeight: 700, fontSize: "13pt", margin: "1mm 0 4mm" }}>الدفتر اليومي — {longArabicDate(date)}</div>
-          {sessions.map((e) => {
-            const p = planOf(e);
+          {sessions.map((raw) => {
+            const e = entryOf(raw);
+            const p = planOf(raw);
             return (
               <table key={e.id} className="dp-avoid" style={{ fontSize: "9.5pt", marginBottom: "4mm", tableLayout: "fixed" }}>
                 <colgroup>
@@ -323,12 +332,17 @@ export default function DailyDiaryPage() {
                     <td style={{ fontWeight: 700 }}>الأهداف</td>
                     <td style={{ whiteSpace: "pre-wrap" }}>{p.objectives}</td>
                   </tr>
-                  {p.steps.map((s) => (
-                    <tr key={s.id}>
-                      <td style={{ fontWeight: 700 }}>{s.label}</td>
-                      <td style={{ whiteSpace: "pre-wrap" }}>{s.content}</td>
-                    </tr>
-                  ))}
+                  {p.stages
+                    .filter((s) => s.teacher || s.student)
+                    .map((s) => (
+                      <tr key={s.id}>
+                        <td style={{ fontWeight: 700 }}>
+                          {s.label}
+                          {s.duration ? ` (${s.duration})` : ""}
+                        </td>
+                        <td style={{ whiteSpace: "pre-wrap" }}>{[s.teacher, s.student && `التلاميذ: ${s.student}`].filter(Boolean).join("\n")}</td>
+                      </tr>
+                    ))}
                   <tr>
                     <td style={{ fontWeight: 700 }}>التقويم</td>
                     <td style={{ whiteSpace: "pre-wrap" }}>{p.assessment}</td>

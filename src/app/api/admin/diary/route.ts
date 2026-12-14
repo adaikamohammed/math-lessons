@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getLessonsData, saveLessonsData } from "@/lib/storage";
 import { verifyAdminSession } from "@/lib/auth";
 import { fromJusoor, mergeImported, sanitizeEntry } from "@/lib/diary";
+import { sanitizeProgression } from "@/lib/progression";
 import type { DiarySettings, LessonsData } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
@@ -13,6 +14,7 @@ function payload(data: LessonsData) {
   return {
     entries: data.weeklyDiary || [],
     settings: data.diarySettings || {},
+    progression: data.progression || [],
     // قائمة دروس المنصة لاقتراح العناوين (حقول الدرس فقط)
     lessons: (data.lessons || []).map((l) => ({
       id: l.id,
@@ -21,6 +23,7 @@ function payload(data: LessonsData) {
       field: l.field,
       level: l.level,
       type: l.type,
+      number: l.number,
     })),
   };
 }
@@ -51,7 +54,7 @@ export async function PUT(req: NextRequest) {
   if (!(await verifyAdminSession())) {
     return NextResponse.json({ error: "غير مصرح لك" }, { status: 401 });
   }
-  let body: { upsert?: unknown[]; remove?: unknown[]; settings?: unknown };
+  let body: { upsert?: unknown[]; remove?: unknown[]; settings?: unknown; progression?: unknown };
   try {
     body = await req.json();
   } catch {
@@ -60,6 +63,10 @@ export async function PUT(req: NextRequest) {
   const upsert = (Array.isArray(body.upsert) ? body.upsert : []).slice(0, 300).map((e) => sanitizeEntry(e));
   if (upsert.some((e) => e === null)) {
     return NextResponse.json({ error: "حصة ناقصة: التاريخ والفوج والعنوان مطلوبة" }, { status: 400 });
+  }
+  const progression = body.progression === undefined ? undefined : sanitizeProgression(body.progression);
+  if (progression === null) {
+    return NextResponse.json({ error: "تدرج غير صالح" }, { status: 400 });
   }
   const remove = new Set((Array.isArray(body.remove) ? body.remove : []).filter((x): x is string => typeof x === "string"));
 
@@ -73,6 +80,9 @@ export async function PUT(req: NextRequest) {
   }
   data.weeklyDiary = list;
   if (body.settings !== undefined) data.diarySettings = cleanSettings(body.settings);
+  if (progression) {
+    data.progression = [...(data.progression || []).filter((p) => p.level !== progression.level), progression].sort((a, b) => a.level - b.level);
+  }
   try {
     await saveLessonsData(data);
   } catch (e) {

@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { classColorKey, type ClassColorKey } from "@/lib/diary";
-import type { DiarySettings, WeeklyDiaryEntry } from "@/lib/types";
+import type { DiarySettings, ProgressionPlan, WeeklyDiaryEntry } from "@/lib/types";
 
 // أصناف Tailwind كاملة (لا تُركّب ديناميكياً حتى لا يحذفها المترجم)
 export const CLASS_COLORS: Record<ClassColorKey, { card: string; badge: string }> = {
@@ -28,15 +28,16 @@ export function ClassBadge({ className, small }: { className: string; small?: bo
   );
 }
 
-export type PlatformLesson = { id: string; title: string; section?: string; field?: string; level?: number; type?: string };
+export type PlatformLesson = { id: string; title: string; section?: string; field?: string; level?: number; type?: string; number?: number };
 
-type DiaryPayload = { entries: WeeklyDiaryEntry[]; settings: DiarySettings; lessons: PlatformLesson[] };
+type DiaryPayload = { entries: WeeklyDiaryEntry[]; settings: DiarySettings; lessons: PlatformLesson[]; progression?: ProgressionPlan[] };
 
 /** تحميل الدفتر وحفظه (تحديث متفائل ثم اعتماد ما يرده الخادم) */
 export function useDiary() {
   const [entries, setEntries] = useState<WeeklyDiaryEntry[]>([]);
   const [settings, setSettings] = useState<DiarySettings>({});
   const [lessons, setLessons] = useState<PlatformLesson[]>([]);
+  const [progression, setProgression] = useState<ProgressionPlan[]>([]);
   const [status, setStatus] = useState<"loading" | "ready" | "unauthorized" | "error">("loading");
   const [saving, setSaving] = useState(false);
   const [toast, setToast] = useState<{ ok: boolean; text: string } | null>(null);
@@ -45,6 +46,7 @@ export function useDiary() {
     setEntries(p.entries || []);
     setSettings(p.settings || {});
     setLessons(p.lessons || []);
+    setProgression(p.progression || []);
   }, []);
 
   const notify = useCallback((ok: boolean, text: string) => {
@@ -106,8 +108,9 @@ export function useDiary() {
 
   const saveSettings = useCallback((s: DiarySettings) => send("PUT", { settings: s }, "تم حفظ الترويسة ✅"), [send]);
   const importJusoor = useCallback((jusoor: unknown) => send("POST", { jusoor }, "تم الاستيراد ✅"), [send]);
+  const saveProgression = useCallback((plan: ProgressionPlan) => send("PUT", { progression: plan }, "تم حفظ التدرج ✅"), [send]);
 
-  return { entries, settings, lessons, status, saving, toast, notify, save, saveSettings, importJusoor };
+  return { entries, settings, lessons, progression, status, saving, toast, notify, save, saveSettings, importJusoor, saveProgression };
 }
 
 export function DiaryGate({ status }: { status: string }) {

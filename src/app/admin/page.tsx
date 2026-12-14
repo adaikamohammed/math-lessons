@@ -1401,11 +1401,32 @@ function Dashboard({ onLogout }: { onLogout: () => void }) {
                   <span className="text-[9px] bg-sky-600 text-white font-black px-1.5 py-0.2 rounded-full">جديد</span>
                 </div>
                 <div className="text-[10px] text-slate-500 font-medium truncate">
-                  تدوين الأسبوع مرة واحدة • الدفتر اليومي ومسودته الآلية • طباعة PDF
+                  تدوين الأسبوع مرة واحدة • مذكرات الحصص بشكل المفتش • طباعة PDF
                 </div>
               </div>
             </div>
             <ExternalLink className="w-4 h-4 text-sky-600 shrink-0" />
+          </Link>
+
+          <Link
+            href="/admin/diary/progression"
+            className="p-3 rounded-2xl bg-gradient-to-r from-indigo-50 to-sky-50 border-2 border-indigo-200 hover:border-indigo-300 text-indigo-950 flex items-center justify-between gap-2 transition group shadow-2xs active:scale-[0.99]"
+          >
+            <div className="flex items-center gap-2.5 min-w-0">
+              <span className="w-8 h-8 rounded-xl bg-indigo-700 text-white flex items-center justify-center text-sm font-black shrink-0 shadow-xs">
+                🗺️
+              </span>
+              <div className="min-w-0">
+                <div className="text-xs font-black text-slate-900 group-hover:text-indigo-700 transition truncate flex items-center gap-1.5">
+                  <span>التدرج السنوي</span>
+                  <span className="text-[9px] bg-indigo-600 text-white font-black px-1.5 py-0.2 rounded-full">جديد</span>
+                </div>
+                <div className="text-[10px] text-slate-500 font-medium truncate">
+                  المقاطع والموارد وأسابيعها • أين وصل كل فوج • طباعة للمفتش
+                </div>
+              </div>
+            </div>
+            <ExternalLink className="w-4 h-4 text-indigo-600 shrink-0" />
           </Link>
 
           <Link
