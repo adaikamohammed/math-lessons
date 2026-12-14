@@ -11,6 +11,7 @@ import {
   ChevronRight,
   ClipboardCopy,
   Filter,
+  ListChecks,
   NotebookPen,
   Printer,
   Upload,
@@ -34,6 +35,8 @@ import {
 } from "@/lib/diary";
 import type { WeeklyDiaryEntry } from "@/lib/types";
 import { DiaryGate, Toast, useDiary } from "@/components/diary/shared";
+import { ProgressChip } from "@/components/diary/ProgressBadges";
+import { classesOfLevel, compareClass, flatten } from "@/lib/progression";
 import EntryEditor from "@/components/diary/EntryEditor";
 import WeeklyGrid, { WeeklyPrintTable, type Orientation } from "@/components/diary/WeeklyGrid";
 import DiaryPrintShell, { SignatureRow } from "@/components/diary/DiaryPrintShell";
@@ -59,7 +62,7 @@ function pickJusoorEntries(json: unknown): Record<string, unknown>[] {
 
 export default function WeeklyDiaryPage() {
   const diary = useDiary();
-  const { entries, lessons, settings, status, saving, toast, save, saveSettings, importJusoor, notify } = diary;
+  const { entries, lessons, settings, progression, status, saving, toast, save, saveSettings, importJusoor, notify } = diary;
 
   const [today, setToday] = useState("");
   const [refDate, setRefDate] = useState("");
@@ -100,6 +103,17 @@ export default function WeeklyDiaryPage() {
     }
     return map;
   }, [entries, week, classFilter]);
+
+  // أين وصل كل فوج مقارنة بالتدرج السنوي (إن كان مُدخلاً)
+  const progressSummary = useMemo(
+    () =>
+      today
+        ? progression
+            .filter((p) => flatten(p).length > 0)
+            .flatMap((p) => classesOfLevel(entries, p.level).map((c) => compareClass(p, entries, c, today)))
+        : [],
+    [progression, entries, today]
+  );
 
   const slots = useMemo<Slot[]>(() => [...MORNING_SLOTS, ...afternoonSlots(entries)], [entries]);
   const weekCount = Object.values(byDate).reduce((n, l) => n + l.length, 0);
@@ -170,6 +184,20 @@ export default function WeeklyDiaryPage() {
             >
               <NotebookPen className="h-4 w-4" />
               الدفتر اليومي
+            </Link>
+            <Link
+              href="/admin/diary/progression"
+              className="flex items-center gap-1.5 rounded-xl border border-gray-200 bg-white px-3 py-2 text-xs font-black text-gray-700 hover:bg-gray-50"
+            >
+              <ListChecks className="h-4 w-4" />
+              التدرج السنوي
+            </Link>
+            <Link
+              href="/admin/diary/monthly"
+              className="flex items-center gap-1.5 rounded-xl border border-gray-200 bg-white px-3 py-2 text-xs font-black text-gray-700 hover:bg-gray-50"
+            >
+              <CalendarDays className="h-4 w-4" />
+              الشهري
             </Link>
             <button
               type="button"
@@ -265,6 +293,18 @@ export default function WeeklyDiaryPage() {
             </label>
           </div>
         </div>
+
+        {progressSummary.length > 0 && (
+          <Link
+            href="/admin/diary/progression"
+            className="flex flex-wrap items-center gap-x-3 gap-y-1.5 rounded-2xl border border-gray-200 bg-white px-4 py-2.5 text-xs shadow-2xs hover:border-sky-300"
+          >
+            <span className="font-black text-gray-700">🗺️ التدرج السنوي:</span>
+            {progressSummary.map((p) => (
+              <ProgressChip key={p.className} p={p} compact />
+            ))}
+          </Link>
+        )}
 
         {/* ─── الجدول ─── */}
         <div className="overflow-x-auto rounded-2xl border border-gray-300 bg-white shadow-2xs">

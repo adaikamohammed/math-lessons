@@ -1410,6 +1410,69 @@ function Dashboard({ onLogout }: { onLogout: () => void }) {
           </Link>
 
           <Link
+            href="/admin/diary/progression"
+            className="p-3 rounded-2xl bg-gradient-to-r from-indigo-50 to-sky-50 border-2 border-indigo-200 hover:border-indigo-300 text-indigo-950 flex items-center justify-between gap-2 transition group shadow-2xs active:scale-[0.99]"
+          >
+            <div className="flex items-center gap-2.5 min-w-0">
+              <span className="w-8 h-8 rounded-xl bg-indigo-700 text-white flex items-center justify-center text-sm font-black shrink-0 shadow-xs">
+                🗺️
+              </span>
+              <div className="min-w-0">
+                <div className="text-xs font-black text-slate-900 group-hover:text-indigo-700 transition truncate flex items-center gap-1.5">
+                  <span>التدرج السنوي</span>
+                  <span className="text-[9px] bg-indigo-600 text-white font-black px-1.5 py-0.2 rounded-full">جديد</span>
+                </div>
+                <div className="text-[10px] text-slate-500 font-medium truncate">
+                  المقاطع والموارد وأسابيعها • أين وصل كل فوج • طباعة للمفتش
+                </div>
+              </div>
+            </div>
+            <ExternalLink className="w-4 h-4 text-indigo-600 shrink-0" />
+          </Link>
+
+          <Link
+            href="/admin/diary/monthly"
+            className="p-3 rounded-2xl bg-gradient-to-r from-teal-50 to-white border-2 border-teal-200 hover:border-teal-300 text-teal-950 flex items-center justify-between gap-2 transition group shadow-2xs active:scale-[0.99]"
+          >
+            <div className="flex items-center gap-2.5 min-w-0">
+              <span className="w-8 h-8 rounded-xl bg-teal-700 text-white flex items-center justify-center text-sm font-black shrink-0 shadow-xs">
+                🗓️
+              </span>
+              <div className="min-w-0">
+                <div className="text-xs font-black text-slate-900 group-hover:text-teal-700 transition truncate flex items-center gap-1.5">
+                  <span>المخطط الشهري</span>
+                  <span className="text-[9px] bg-teal-600 text-white font-black px-1.5 py-0.2 rounded-full">جديد</span>
+                </div>
+                <div className="text-[10px] text-slate-500 font-medium truncate">
+                  المبرمج لكل أسبوع والمنجز فعلاً • طباعة
+                </div>
+              </div>
+            </div>
+            <ExternalLink className="w-4 h-4 text-teal-600 shrink-0" />
+          </Link>
+
+          <Link
+            href="/admin/diary/internship"
+            className="p-3 rounded-2xl bg-gradient-to-r from-amber-50 to-white border-2 border-amber-200 hover:border-amber-300 text-amber-950 flex items-center justify-between gap-2 transition group shadow-2xs active:scale-[0.99]"
+          >
+            <div className="flex items-center gap-2.5 min-w-0">
+              <span className="w-8 h-8 rounded-xl bg-amber-700 text-white flex items-center justify-center text-sm font-black shrink-0 shadow-xs">
+                🎓
+              </span>
+              <div className="min-w-0">
+                <div className="text-xs font-black text-slate-900 group-hover:text-amber-700 transition truncate flex items-center gap-1.5">
+                  <span>دفتر التربص</span>
+                  <span className="text-[9px] bg-amber-600 text-white font-black px-1.5 py-0.2 rounded-full">جديد</span>
+                </div>
+                <div className="text-[10px] text-slate-500 font-medium truncate">
+                  بطاقة المرافقة (15 حصة) • الرزنامة • التقويم • الندوات
+                </div>
+              </div>
+            </div>
+            <ExternalLink className="w-4 h-4 text-amber-600 shrink-0" />
+          </Link>
+
+          <Link
             href="/admin/review"
             className="p-3 rounded-2xl bg-gradient-to-r from-rose-50 to-pink-50 border border-rose-200 hover:border-rose-300 text-rose-950 flex items-center justify-between gap-2 transition group shadow-2xs active:scale-[0.99]"
           >
