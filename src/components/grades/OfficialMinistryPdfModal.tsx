@@ -55,18 +55,21 @@ const CELLS: { key: keyof StudentMinistryRow; label: string }[] = [
 ];
 
 const show = (v: unknown) => (v === "" || v === null || v === undefined ? "—" : String(v));
+// لون المعدل: أقل من 10 أحمر، 10–14 أصفر، 14 فما فوق أخضر
+const avgTone = (a: number | null): React.CSSProperties =>
+  a === null ? {} : a >= 14 ? { background: "#bbf7d0", color: "#14532d" } : a >= 10 ? { background: "#fef3c7", color: "#78350f" } : { background: "#fee2e2", color: "#991b1b" };
 const fmt = (n: number | null) => (n === null ? "—" : String(Math.round(n * 100) / 100));
 
 /** إحصائيات الفوج والرتب (بالمعدل المحسوب بالتقويم المعتمد) */
 export function ministryClassStats(rows: Pick<StudentMinistryRow, "termAverage">[]) {
   const avgs = rows.map((r) => parseScore(r.termAverage));
   const graded = avgs.filter((a): a is number => a !== null);
-  const absent = rows.filter((r) => ["غ", "غياب"].includes(String(r.termAverage).trim())).length;
+  const excellent = graded.filter((a) => a >= 14).length;
   const passing = graded.filter((a) => a >= 10).length;
   const ranks = avgs.map((a) => (a === null ? null : 1 + graded.filter((g) => g > a).length));
   return {
     total: rows.length,
-    absent,
+    excellent,
     graded: graded.length,
     classAverage: graded.length ? (graded.reduce((x, y) => x + y, 0) / graded.length).toFixed(2) : "—",
     highest: graded.length ? Math.max(...graded).toFixed(2) : "—",
@@ -80,8 +83,8 @@ export function ministryClassStats(rows: Pick<StudentMinistryRow, "termAverage">
 function ClassPage({ cls, trimester, rows }: { cls: string; trimester: 1 | 2 | 3; rows: StudentMinistryRow[] }) {
   const st = useMemo(() => ministryClassStats(rows), [rows]);
   // ارتفاع الصف حتى يتسع الفوج كاملاً في صفحة أفقية واحدة
-  const rowMm = Math.max(2.5, Math.min(5.2, 150 / Math.max(rows.length, 1)));
-  const fontPt = rowMm < 3 ? 6 : rowMm < 3.6 ? 6.5 : rowMm < 4.2 ? 7 : 7.8;
+  const rowMm = Math.max(2.5, Math.min(5.2, 146 / Math.max(rows.length, 1)));
+  const fontPt = rowMm < 3 ? 6.5 : rowMm < 3.6 ? 7 : rowMm < 4.2 ? 7.6 : 8.3;
   const td: React.CSSProperties = { border: "0.5pt solid #000", padding: "0 2px", textAlign: "center", whiteSpace: "nowrap", overflow: "hidden", lineHeight: 1.05 };
   const th: React.CSSProperties = { ...td, fontWeight: 700, background: "#e5e7eb", whiteSpace: "normal", lineHeight: 1.15 };
 
@@ -103,39 +106,37 @@ function ClassPage({ cls, trimester, rows }: { cls: string; trimester: 1 | 2 | 3
 
       <table style={{ width: "100%", borderCollapse: "collapse", tableLayout: "fixed", fontSize: `${fontPt}pt` }}>
         <colgroup>
-          <col style={{ width: "2.4%" }} />
-          <col style={{ width: "13%" }} />
-          <col style={{ width: "3.6%" }} />
+          <col style={{ width: "2.5%" }} />
+          <col style={{ width: "17.2%" }} />
+          <col style={{ width: "4%" }} />
           {CELLS.map((c) => (
-            <col key={c.key} style={{ width: "4.1%" }} />
+            <col key={c.key} style={{ width: "4.6%" }} />
           ))}
-          <col style={{ width: "5%" }} />
-          <col style={{ width: "5%" }} />
-          <col style={{ width: "4.4%" }} />
-          <col style={{ width: "5%" }} />
-          <col style={{ width: "4.6%" }} />
-          <col style={{ width: "5%" }} />
-          <col style={{ width: "3.2%" }} />
-          <col />
+          <col style={{ width: "6%" }} />
+          <col style={{ width: "6%" }} />
+          <col style={{ width: "5.6%" }} />
+          <col style={{ width: "6.2%" }} />
+          <col style={{ width: "5.6%" }} />
+          <col style={{ width: "6.6%" }} />
+          <col style={{ width: "3.5%" }} />
         </colgroup>
         <thead>
           <tr>
             <th style={th} rowSpan={2}>#</th>
             <th style={{ ...th, textAlign: "right" }} rowSpan={2}>اللقب والاسم</th>
             <th style={th} rowSpan={2}>الفوج</th>
-            <th style={th} colSpan={8}>عناصر التقويم المستمر</th>
+            <th style={{ ...th, background: "#ecfdf5" }} colSpan={8}>عناصر التقويم المستمر</th>
             <th style={{ ...th, background: "#fee2e2" }} rowSpan={2}>التقويم الحقيقي /20</th>
             <th style={{ ...th, background: "#d1fae5" }} rowSpan={2}>التقويم المعتمد /20</th>
-            <th style={th} rowSpan={2}>الفرض /20</th>
-            <th style={th} rowSpan={2}>المراقبة المستمرة /20</th>
-            <th style={th} rowSpan={2}>الاختبار /20</th>
+            <th style={{ ...th, background: "#dbeafe" }} rowSpan={2}>الفرض /20</th>
+            <th style={{ ...th, background: "#ccfbf1" }} rowSpan={2}>المراقبة المستمرة /20</th>
+            <th style={{ ...th, background: "#e0e7ff" }} rowSpan={2}>الاختبار /20</th>
             <th style={{ ...th, background: "#fef3c7" }} rowSpan={2}>المعدل الفصلي</th>
             <th style={th} rowSpan={2}>الرتبة</th>
-            <th style={{ ...th, textAlign: "right" }} rowSpan={2}>ملاحظات الأستاذ</th>
           </tr>
           <tr>
             {CELLS.map((c) => (
-              <th key={c.key} style={{ ...th, fontSize: `${fontPt - 0.8}pt` }}>{c.label}</th>
+              <th key={c.key} style={{ ...th, background: "#ecfdf5", fontSize: `${fontPt - 0.6}pt` }}>{c.label}</th>
             ))}
           </tr>
         </thead>
@@ -153,14 +154,13 @@ function ClassPage({ cls, trimester, rows }: { cls: string; trimester: 1 | 2 | 3
                     {c.key === "bonusScore" && s.bonusScore ? `+${s.bonusScore}` : show(s[c.key])}
                   </td>
                 ))}
-                <td style={{ ...td, color: "#b91c1c", fontWeight: 700 }}>{fmt(real)}</td>
-                <td style={{ ...td, color: "#065f46", fontWeight: 700 }}>{show(s.continuousScore)}</td>
-                <td style={{ ...td, fontWeight: 700 }}>{show(s.test1Score)}</td>
-                <td style={{ ...td, fontWeight: 700 }}>{show(s.continuousMonitoring)}</td>
-                <td style={{ ...td, fontWeight: 700 }}>{show(s.examScore)}</td>
-                <td style={{ ...td, fontWeight: 700, background: avg !== null && avg >= 10 ? "#fef3c7" : undefined }}>{show(s.termAverage)}</td>
+                <td style={{ ...td, color: "#b91c1c", fontWeight: 700, background: "#fef2f2" }}>{fmt(real)}</td>
+                <td style={{ ...td, color: "#065f46", fontWeight: 700, background: "#ecfdf5" }}>{show(s.continuousScore)}</td>
+                <td style={{ ...td, fontWeight: 700, color: "#1e3a8a" }}>{show(s.test1Score)}</td>
+                <td style={{ ...td, fontWeight: 700, color: "#115e59", background: "#f0fdfa" }}>{show(s.continuousMonitoring)}</td>
+                <td style={{ ...td, fontWeight: 700, color: "#3730a3" }}>{show(s.examScore)}</td>
+                <td style={{ ...td, fontWeight: 800, ...avgTone(avg) }}>{show(s.termAverage)}</td>
                 <td style={td}>{st.ranks[i] ?? "—"}</td>
-                <td style={{ ...td, textAlign: "right", fontSize: `${fontPt - 0.8}pt` }}>{s.appreciation || ""}</td>
               </tr>
             );
           })}
@@ -170,7 +170,7 @@ function ClassPage({ cls, trimester, rows }: { cls: string; trimester: 1 | 2 | 3
       <div style={{ display: "flex", gap: "2mm", marginTop: "2mm", fontSize: "7.8pt", fontWeight: 700 }}>
         {[
           ["عدد التلاميذ", st.total],
-          ["الغائبون", st.absent],
+          ["المتفوقون (14 فما فوق)", st.excellent],
           ["أعلى معدل", st.highest],
           ["أدنى معدل", st.lowest],
           ["معدل الفوج", st.classAverage],
@@ -183,7 +183,15 @@ function ClassPage({ cls, trimester, rows }: { cls: string; trimester: 1 | 2 | 3
           </div>
         ))}
       </div>
-      <div style={{ display: "flex", justifyContent: "space-between", marginTop: "2.5mm", fontSize: "8pt", fontWeight: 700 }}>
+      <div style={{ display: "flex", gap: "4mm", marginTop: "1.5mm", fontSize: "7pt", fontWeight: 700, alignItems: "center" }}>
+        <span>ألوان المعدل:</span>
+        <span style={{ padding: "0 2mm", ...avgTone(15) }}>14 فما فوق</span>
+        <span style={{ padding: "0 2mm", ...avgTone(12) }}>من 10 إلى أقل من 14</span>
+        <span style={{ padding: "0 2mm", ...avgTone(5) }}>أقل من 10</span>
+        <span style={{ color: "#b91c1c" }}>■ التقويم الحقيقي (مجموع الخانات)</span>
+        <span style={{ color: "#065f46" }}>■ التقويم المعتمد (المحتسب في المعدل)</span>
+      </div>
+      <div style={{ display: "flex", justifyContent: "space-between", marginTop: "2mm", fontSize: "8pt", fontWeight: 700 }}>
         <span>حرر بـ: حي المنظر الجميل، ولاية الوادي في: ....................</span>
         <span>إمضاء أستاذ المادة: محمد عدايكة</span>
         <span>إمضاء وختم السيد المدير</span>
