@@ -1388,6 +1388,27 @@ function Dashboard({ onLogout }: { onLogout: () => void }) {
         {/* شريط الإدارة المتطورة: إدارة الأفواج ورصد النقاط كإكسل وفضاء استعلام الأولياء */}
         <div className="pt-2 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
           <Link
+            href="/admin/diary/weekly"
+            className="p-3 rounded-2xl bg-gradient-to-r from-sky-50 to-cyan-50 border-2 border-sky-300 hover:border-sky-400 text-sky-950 flex items-center justify-between gap-2 transition group shadow-2xs active:scale-[0.99]"
+          >
+            <div className="flex items-center gap-2.5 min-w-0">
+              <span className="w-8 h-8 rounded-xl bg-sky-700 text-white flex items-center justify-center text-sm font-black shrink-0 shadow-xs">
+                📒
+              </span>
+              <div className="min-w-0">
+                <div className="text-xs font-black text-slate-900 group-hover:text-sky-700 transition truncate flex items-center gap-1.5">
+                  <span>الدفتر الأسبوعي واليومي</span>
+                  <span className="text-[9px] bg-sky-600 text-white font-black px-1.5 py-0.2 rounded-full">جديد</span>
+                </div>
+                <div className="text-[10px] text-slate-500 font-medium truncate">
+                  تدوين الأسبوع مرة واحدة • الدفتر اليومي ومسودته الآلية • طباعة PDF
+                </div>
+              </div>
+            </div>
+            <ExternalLink className="w-4 h-4 text-sky-600 shrink-0" />
+          </Link>
+
+          <Link
             href="/admin/review"
             className="p-3 rounded-2xl bg-gradient-to-r from-rose-50 to-pink-50 border border-rose-200 hover:border-rose-300 text-rose-950 flex items-center justify-between gap-2 transition group shadow-2xs active:scale-[0.99]"
           >

@@ -384,6 +384,48 @@ export type LessonsData = {
   examReviews?: ExamReview[];
   gradesPortal?: GradesPortalState; // فتح/غلق فضاء استعلام الأولياء عن النقاط
   gradesViews?: import("./gradesViews").GradesViewsState; // عدّاد اطلاع الأولياء (بلا أسماء)
+  weeklyDiary?: WeeklyDiaryEntry[]; // الدفتر الأسبوعي: حصة لكل (تاريخ، توقيت، فوج) — خاص بالأستاذ
+  diarySettings?: DiarySettings; // ترويسة طباعة الدفترين
+};
+
+/** مرحلة من سيرورة الحصة في الدفتر اليومي */
+export type DiaryStep = { id: string; label: string; content: string };
+
+/** نص الدفتر اليومي لحصة واحدة (مسودة آلية يعدّلها الأستاذ) */
+export type DailyPlan = {
+  objectives: string; // الأهداف / مؤشرات الكفاءة
+  steps: DiaryStep[]; // سيرورة الحصة
+  assessment: string; // التقويم
+  source?: "ai" | "template" | "manual" | "jusoor";
+  updatedAt?: string;
+};
+
+/** حصة في الدفتر الأسبوعي */
+export type WeeklyDiaryEntry = {
+  id: string;
+  date: string; // YYYY-MM-DD
+  periodTime: string; // "08:00 - 09:00"
+  className: string; // 1م1 ...
+  lessonTitle: string; // عنوان المورد / الحصة
+  section?: string; // "المقطع 2 | إنجاز مماثلات أشكال مستوية"
+  field?: string; // الميدان
+  sessionType?: string; // درس، أعمال موجهة، فرض...
+  lessonNoteNumber?: string; // رقم المذكرة
+  homework?: string;
+  notes?: string;
+  lessonId?: string; // ربط اختياري بدرس من دروس المنصة
+  daily?: DailyPlan;
+  source?: "jusoor";
+  createdAt: string;
+  updatedAt?: string;
+};
+
+export type DiarySettings = {
+  teacherName?: string;
+  schoolName?: string;
+  subject?: string;
+  inspectorName?: string;
+  principalName?: string;
 };
 
 /** حالة فضاء استعلام الأولياء (/grades): يغلقه الأستاذ مع ملاحظة يكتبها بنفسه */
