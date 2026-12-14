@@ -386,6 +386,21 @@ export type LessonsData = {
   gradesViews?: import("./gradesViews").GradesViewsState; // عدّاد اطلاع الأولياء (بلا أسماء)
   weeklyDiary?: WeeklyDiaryEntry[]; // الدفتر الأسبوعي: حصة لكل (تاريخ، توقيت، فوج) — خاص بالأستاذ
   diarySettings?: DiarySettings; // ترويسة طباعة الدفترين
+  progression?: ProgressionPlan[]; // التدرج السنوي لكل مستوى — خاص بالأستاذ
+  monthlyPlans?: MonthlyPlan[]; // المخطط الشهري (تعديلات الأستاذ على ما يُشتق من التدرج)
+  internship?: import("./internship").InternshipNotebook; // دفتر التربص — خاص بالأستاذ
+};
+
+/** أسبوع في المخطط الشهري: نص المبرمج إن عدّله الأستاذ، وملاحظاته */
+export type MonthlyWeek = { sunday: string; planned?: string; notes?: string };
+
+export type MonthlyPlan = {
+  id: string; // "1-2026-12"
+  level: number;
+  month: string; // YYYY-MM
+  objectives?: string;
+  weeks: MonthlyWeek[];
+  updatedAt?: string;
 };
 
 /** مرحلة من سيرورة الحصة في الدفتر اليومي */
@@ -417,6 +432,34 @@ export type WeeklyDiaryEntry = {
   daily?: DailyPlan;
   source?: "jusoor";
   createdAt: string;
+  updatedAt?: string;
+};
+
+/** مورد في التدرج السنوي */
+export type ProgressionResource = {
+  id: string;
+  title: string;
+  number?: number; // رقم المورد داخل المقطع
+  lessonId?: string;
+  weekFrom?: number; // الأسبوع الدراسي (1 = أول أسبوع من السنة)
+  weekTo?: number;
+};
+
+/** مقطع تعلمي في التدرج السنوي */
+export type ProgressionSection = {
+  id: string;
+  title: string; // "المقطع 1: الأعداد الطبيعية..."
+  field?: string;
+  resources: ProgressionResource[];
+};
+
+/** التدرج السنوي لمستوى (1 = أولى متوسط، 2 = ثانية...) */
+export type ProgressionPlan = {
+  id: string; // "level-1" (معرّف ثابت حتى يدمجه الحفظ المتزامن)
+  level: number;
+  yearStart: string; // YYYY-MM-DD: أحد أول أسبوع دراسي
+  breaks?: { from: string; to: string }[]; // العطل: أسابيعها لا تُحسب
+  sections: ProgressionSection[];
   updatedAt?: string;
 };
 
