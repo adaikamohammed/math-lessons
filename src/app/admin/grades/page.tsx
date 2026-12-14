@@ -261,6 +261,52 @@ function normalizeArabic(text?: string): string {
     .toLowerCase();
 }
 
+// يحوّل صفوف /api/grades إلى صفوف الدفتر (التقويم المعتمد والمراقبة والمعدل محسوبة)
+function mapGradeRows(list: any[], selectedClass: string): StudentGradeRow[] {
+  return list.map((s: any) => {
+          const calculated = calculateRowScores({
+            behaviorScore: s.behaviorScore ?? "",
+            quiz1Score: s.quiz1Score ?? "",
+            homework1Score: s.homework1Score ?? "",
+            quiz2Score: s.quiz2Score ?? "",
+            homework2Score: s.homework2Score ?? "",
+            notebook1Score: s.notebook1Score ?? "",
+            notebook2Score: s.notebook2Score ?? "",
+            bonusScore: s.bonusScore ?? "",
+            continuousScore: s.continuousScore ?? "",
+            continuousAdjusted: s.continuousAdjusted,
+            test1Score: s.test1Score ?? "",
+            examScore: s.examScore ?? "",
+          });
+
+          return {
+            studentId: s.studentId || s.id,
+            studentName: s.studentName,
+            className: s.className || selectedClass,
+            groupName: s.groupName || "فوج 1",
+            gender: s.gender,
+            behaviorScore: s.behaviorScore ?? "",
+            quiz1Score: s.quiz1Score ?? "",
+            homework1Score: s.homework1Score ?? "",
+            quiz2Score: s.quiz2Score ?? "",
+            homework2Score: s.homework2Score ?? "",
+            notebook1Score: s.notebook1Score ?? "",
+            notebook2Score: s.notebook2Score ?? "",
+            bonusScore: s.bonusScore ?? "",
+            continuousScore: calculated.continuousScore,
+            continuousAdjusted: s.continuousAdjusted,
+            continuousBase: s.continuousBase,
+            continuousRaiseMode: s.continuousRaiseMode,
+            test1Score: s.test1Score ?? "",
+            continuousMonitoring: calculated.continuousMonitoring,
+            examScore: s.examScore ?? "",
+            termAverage: calculated.termAverage,
+            appreciation: s.appreciation || "",
+            rank: s.rank,
+          };
+        });
+}
+
 export function calculateRowScores(row: Partial<StudentGradeRow>): {
   continuousScore: string | number;
   continuousMonitoring: string | number;
@@ -658,49 +704,7 @@ export default function AdminGradesExcelPage() {
       );
       const data = await res.json();
       if (data.students) {
-        const rows: StudentGradeRow[] = data.students.map((s: any) => {
-          const calculated = calculateRowScores({
-            behaviorScore: s.behaviorScore ?? "",
-            quiz1Score: s.quiz1Score ?? "",
-            homework1Score: s.homework1Score ?? "",
-            quiz2Score: s.quiz2Score ?? "",
-            homework2Score: s.homework2Score ?? "",
-            notebook1Score: s.notebook1Score ?? "",
-            notebook2Score: s.notebook2Score ?? "",
-            bonusScore: s.bonusScore ?? "",
-            continuousScore: s.continuousScore ?? "",
-            continuousAdjusted: s.continuousAdjusted,
-            test1Score: s.test1Score ?? "",
-            examScore: s.examScore ?? "",
-          });
-
-          return {
-            studentId: s.studentId || s.id,
-            studentName: s.studentName,
-            className: s.className || selectedClass,
-            groupName: s.groupName || "فوج 1",
-            gender: s.gender,
-            behaviorScore: s.behaviorScore ?? "",
-            quiz1Score: s.quiz1Score ?? "",
-            homework1Score: s.homework1Score ?? "",
-            quiz2Score: s.quiz2Score ?? "",
-            homework2Score: s.homework2Score ?? "",
-            notebook1Score: s.notebook1Score ?? "",
-            notebook2Score: s.notebook2Score ?? "",
-            bonusScore: s.bonusScore ?? "",
-            continuousScore: calculated.continuousScore,
-            continuousAdjusted: s.continuousAdjusted,
-            continuousBase: s.continuousBase,
-            continuousRaiseMode: s.continuousRaiseMode,
-            test1Score: s.test1Score ?? "",
-            continuousMonitoring: calculated.continuousMonitoring,
-            examScore: s.examScore ?? "",
-            termAverage: calculated.termAverage,
-            appreciation: s.appreciation || "",
-            rank: s.rank,
-          };
-        });
-
+        const rows = mapGradeRows(data.students, selectedClass);
         setStudents(rows);
         setIsDirty(false);
       }
@@ -2352,6 +2356,13 @@ export default function AdminGradesExcelPage() {
           classNameTitle={selectedClass}
           trimester={trimester}
           students={students}
+          classes={CLASSES}
+          loadClass={async (cls) => {
+            const res = await fetch(`/api/grades?className=${encodeURIComponent(cls)}&trimester=${trimester}`);
+            if (!res.ok) throw new Error("load");
+            const data = await res.json();
+            return mapGradeRows(data.students || [], cls);
+          }}
         />
       )}
     </div>

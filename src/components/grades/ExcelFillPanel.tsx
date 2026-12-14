@@ -79,7 +79,7 @@ export default function ExcelFillPanel({ trimester, unsaved }: { trimester: 1 | 
               <button onClick={() => setOpen(false)} aria-label="إغلاق"><X className="w-4 h-4 text-slate-400" /></button>
             </div>
             <p className="text-[11px] text-slate-600 leading-relaxed">
-              ارفع ملف «وثيقة حجز النقاط» الذي نزّلته من الإدارة. أملأ فيه لكل تلميذ: <b>التقويم المعتمد</b> ثم <b>الفرض</b> ثم <b>الاختبار</b> (الفصل {trimester}). التلميذ الذي لا أجده أو لا نقطة له أتركه فارغاً، ولا أغيّر شيئاً آخر في الملف.
+              ارفع ملف «وثيقة حجز النقاط» الذي نزّلته من الإدارة. أملأ فيه لكل تلميذ: <b>التقويم المعتمد</b> ثم <b>الفرض</b> ثم <b>الاختبار</b> (الفصل {trimester}). التلميذ الذي لا أجده أو لا نقطة له (أو غائب) أكتب له 0. لا أغيّر شيئاً آخر في الملف، ويبقى قابلاً للتعديل كما وصلك من الإدارة.
             </p>
             {unsaved && <p className="text-[11px] font-bold text-amber-700 bg-amber-50 border border-amber-200 rounded-lg p-2">⚠️ لديك نقاط غير محفوظة: احفظها أولاً حتى تدخل في الملف.</p>}
             <input ref={input} type="file" accept=".xlsx" hidden onChange={(e) => e.target.files?.[0] && run(e.target.files[0])} />
@@ -101,9 +101,9 @@ export default function ExcelFillPanel({ trimester, unsaved }: { trimester: 1 | 
                 )}
                 {reports.map((r) => (
                   <div key={r.sheet} className="rounded-xl border border-slate-200 p-2.5 text-[11px] space-y-1">
-                    <div className="font-black">{r.className} — عُبّئ {r.filled} من {r.total}</div>
-                    {r.missing.length > 0 && <div className="text-red-700"><b>لم أجدهم في الموقع (تُركوا فارغين):</b> {r.missing.join("، ")}</div>}
-                    {r.empty.length > 0 && <div className="text-amber-700"><b>بلا أي نقطة بعد:</b> {r.empty.join("، ")}</div>}
+                    <div className="font-black">{r.className} — بنقاط من الموقع {r.filled} من {r.total}</div>
+                    {r.missing.length > 0 && <div className="text-red-700"><b>لم أجدهم في الموقع (كُتب لهم 0):</b> {r.missing.join("، ")}</div>}
+                    {r.empty.length > 0 && <div className="text-amber-700"><b>بلا أي نقطة بعد (كُتب لهم 0):</b> {r.empty.join("، ")}</div>}
                   </div>
                 ))}
               </div>

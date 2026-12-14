@@ -1,7 +1,9 @@
 "use client";
 
-import { useMemo } from "react";
-import { Printer, X, Download, Award, FileSpreadsheet, Sparkles } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
+import { createPortal } from "react-dom";
+import { Loader2, Printer, X } from "lucide-react";
+import { parseScore, realContinuous, type GradeLike } from "@/lib/gradeInsights";
 
 export interface StudentMinistryRow {
   studentId: string;
@@ -16,11 +18,13 @@ export interface StudentMinistryRow {
   notebook1Score: string | number;
   notebook2Score: string | number;
   bonusScore: string | number;
-  continuousScore: string | number;
+  continuousScore: string | number; // المعتمد (بعد الرفع إن وُجد)
+  continuousAdjusted?: unknown;
+  continuousBase?: unknown;
   test1Score: string | number;
-  continuousMonitoring: string | number;
+  continuousMonitoring: string | number; // محسوبة بالمعتمد
   examScore: string | number;
-  termAverage: string | number;
+  termAverage: string | number; // محسوب بالمعتمد
   appreciation: string;
   rank?: number;
 }
@@ -31,6 +35,161 @@ interface OfficialMinistryPdfModalProps {
   classNameTitle: string;
   trimester: 1 | 2 | 3;
   students: StudentMinistryRow[];
+  /** كل الأفواج + طريقة جلب نقاط فوج آخر، لطباعة الأفواج كلها في ملف واحد */
+  classes?: readonly string[];
+  loadClass?: (className: string) => Promise<StudentMinistryRow[]>;
+}
+
+export const SCHOOL_LINE = "متوسطة المجاهد باهي علي — حي المنظر الجميل";
+const TRI_NAME = { 1: "الأول", 2: "الثاني", 3: "الثالث" } as const;
+
+const CELLS: { key: keyof StudentMinistryRow; label: string }[] = [
+  { key: "behaviorScore", label: "مشاركة (4)" },
+  { key: "quiz1Score", label: "استجواب 1 (4)" },
+  { key: "homework1Score", label: "وظيفة 1 (2)" },
+  { key: "quiz2Score", label: "استجواب 2 (4)" },
+  { key: "homework2Score", label: "وظيفة 2 (2)" },
+  { key: "notebook1Score", label: "كراس 1 (2)" },
+  { key: "notebook2Score", label: "كراس 2 (2)" },
+  { key: "bonusScore", label: "إضافي (+)" },
+];
+
+const show = (v: unknown) => (v === "" || v === null || v === undefined ? "—" : String(v));
+const fmt = (n: number | null) => (n === null ? "—" : String(Math.round(n * 100) / 100));
+
+/** إحصائيات الفوج والرتب (بالمعدل المحسوب بالتقويم المعتمد) */
+export function ministryClassStats(rows: Pick<StudentMinistryRow, "termAverage">[]) {
+  const avgs = rows.map((r) => parseScore(r.termAverage));
+  const graded = avgs.filter((a): a is number => a !== null);
+  const absent = rows.filter((r) => ["غ", "غياب"].includes(String(r.termAverage).trim())).length;
+  const passing = graded.filter((a) => a >= 10).length;
+  const ranks = avgs.map((a) => (a === null ? null : 1 + graded.filter((g) => g > a).length));
+  return {
+    total: rows.length,
+    absent,
+    graded: graded.length,
+    classAverage: graded.length ? (graded.reduce((x, y) => x + y, 0) / graded.length).toFixed(2) : "—",
+    highest: graded.length ? Math.max(...graded).toFixed(2) : "—",
+    lowest: graded.length ? Math.min(...graded).toFixed(2) : "—",
+    passing,
+    passRate: graded.length ? ((passing / graded.length) * 100).toFixed(1) : "0.0",
+    ranks,
+  };
+}
+
+function ClassPage({ cls, trimester, rows }: { cls: string; trimester: 1 | 2 | 3; rows: StudentMinistryRow[] }) {
+  const st = useMemo(() => ministryClassStats(rows), [rows]);
+  // ارتفاع الصف حتى يتسع الفوج كاملاً في صفحة أفقية واحدة
+  const rowMm = Math.max(2.5, Math.min(5.2, 150 / Math.max(rows.length, 1)));
+  const fontPt = rowMm < 3 ? 6 : rowMm < 3.6 ? 6.5 : rowMm < 4.2 ? 7 : 7.8;
+  const td: React.CSSProperties = { border: "0.5pt solid #000", padding: "0 2px", textAlign: "center", whiteSpace: "nowrap", overflow: "hidden", lineHeight: 1.05 };
+  const th: React.CSSProperties = { ...td, fontWeight: 700, background: "#e5e7eb", whiteSpace: "normal", lineHeight: 1.15 };
+
+  return (
+    <div className="ms-page" style={{ width: "297mm", height: "210mm", padding: "6mm", background: "#fff", color: "#000", overflow: "hidden" }}>
+      <div style={{ textAlign: "center", fontWeight: 700, fontSize: "10.5pt", lineHeight: 1.35 }}>
+        <div>الجمهورية الجزائرية الديمقراطية الشعبية</div>
+        <div style={{ fontSize: "9.5pt" }}>وزارة التربية الوطنية — مديرية التربية لولاية الوادي</div>
+      </div>
+      <div style={{ display: "flex", justifyContent: "space-between", fontSize: "8.5pt", fontWeight: 700, margin: "1.5mm 0", borderBottom: "1pt solid #000", paddingBottom: "1mm" }}>
+        <span>المؤسسة: {SCHOOL_LINE}</span>
+        <span>السنة الدراسية: 2026 / 2027</span>
+        <span>المادة: الرياضيات</span>
+        <span>أستاذ المادة: محمد عدايكة</span>
+        <span>القسم: {cls}</span>
+        <span>الفصل: {TRI_NAME[trimester]}</span>
+      </div>
+      <div style={{ textAlign: "center", fontWeight: 700, fontSize: "9.5pt", marginBottom: "1.5mm" }}>دفتر التنقيط والتقويم البيداغوجي الفصلي</div>
+
+      <table style={{ width: "100%", borderCollapse: "collapse", tableLayout: "fixed", fontSize: `${fontPt}pt` }}>
+        <colgroup>
+          <col style={{ width: "2.4%" }} />
+          <col style={{ width: "13%" }} />
+          <col style={{ width: "3.6%" }} />
+          {CELLS.map((c) => (
+            <col key={c.key} style={{ width: "4.1%" }} />
+          ))}
+          <col style={{ width: "5%" }} />
+          <col style={{ width: "5%" }} />
+          <col style={{ width: "4.4%" }} />
+          <col style={{ width: "5%" }} />
+          <col style={{ width: "4.6%" }} />
+          <col style={{ width: "5%" }} />
+          <col style={{ width: "3.2%" }} />
+          <col />
+        </colgroup>
+        <thead>
+          <tr>
+            <th style={th} rowSpan={2}>#</th>
+            <th style={{ ...th, textAlign: "right" }} rowSpan={2}>اللقب والاسم</th>
+            <th style={th} rowSpan={2}>الفوج</th>
+            <th style={th} colSpan={8}>عناصر التقويم المستمر</th>
+            <th style={{ ...th, background: "#fee2e2" }} rowSpan={2}>التقويم الحقيقي /20</th>
+            <th style={{ ...th, background: "#d1fae5" }} rowSpan={2}>التقويم المعتمد /20</th>
+            <th style={th} rowSpan={2}>الفرض /20</th>
+            <th style={th} rowSpan={2}>المراقبة المستمرة /20</th>
+            <th style={th} rowSpan={2}>الاختبار /20</th>
+            <th style={{ ...th, background: "#fef3c7" }} rowSpan={2}>المعدل الفصلي</th>
+            <th style={th} rowSpan={2}>الرتبة</th>
+            <th style={{ ...th, textAlign: "right" }} rowSpan={2}>ملاحظات الأستاذ</th>
+          </tr>
+          <tr>
+            {CELLS.map((c) => (
+              <th key={c.key} style={{ ...th, fontSize: `${fontPt - 0.8}pt` }}>{c.label}</th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((s, i) => {
+            const real = realContinuous(s as unknown as GradeLike);
+            const avg = parseScore(s.termAverage);
+            return (
+              <tr key={s.studentId} style={{ height: `${rowMm}mm`, background: i % 2 ? "#f8fafc" : "#fff" }}>
+                <td style={td}>{i + 1}</td>
+                <td style={{ ...td, textAlign: "right", fontWeight: 700 }}>{s.studentName}</td>
+                <td style={td}>{show(s.groupName)}</td>
+                {CELLS.map((c) => (
+                  <td key={c.key} style={td}>
+                    {c.key === "bonusScore" && s.bonusScore ? `+${s.bonusScore}` : show(s[c.key])}
+                  </td>
+                ))}
+                <td style={{ ...td, color: "#b91c1c", fontWeight: 700 }}>{fmt(real)}</td>
+                <td style={{ ...td, color: "#065f46", fontWeight: 700 }}>{show(s.continuousScore)}</td>
+                <td style={{ ...td, fontWeight: 700 }}>{show(s.test1Score)}</td>
+                <td style={{ ...td, fontWeight: 700 }}>{show(s.continuousMonitoring)}</td>
+                <td style={{ ...td, fontWeight: 700 }}>{show(s.examScore)}</td>
+                <td style={{ ...td, fontWeight: 700, background: avg !== null && avg >= 10 ? "#fef3c7" : undefined }}>{show(s.termAverage)}</td>
+                <td style={td}>{st.ranks[i] ?? "—"}</td>
+                <td style={{ ...td, textAlign: "right", fontSize: `${fontPt - 0.8}pt` }}>{s.appreciation || ""}</td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+
+      <div style={{ display: "flex", gap: "2mm", marginTop: "2mm", fontSize: "7.8pt", fontWeight: 700 }}>
+        {[
+          ["عدد التلاميذ", st.total],
+          ["الغائبون", st.absent],
+          ["أعلى معدل", st.highest],
+          ["أدنى معدل", st.lowest],
+          ["معدل الفوج", st.classAverage],
+          ["الحاصلون على المعدل", st.passing],
+          ["نسبة النجاح", `${st.passRate}%`],
+        ].map(([k, v]) => (
+          <div key={String(k)} style={{ flex: 1, border: "0.5pt solid #000", padding: "0.8mm 1.5mm", display: "flex", justifyContent: "space-between" }}>
+            <span>{k}</span>
+            <span>{v}</span>
+          </div>
+        ))}
+      </div>
+      <div style={{ display: "flex", justifyContent: "space-between", marginTop: "2.5mm", fontSize: "8pt", fontWeight: 700 }}>
+        <span>حرر بـ: حي المنظر الجميل، ولاية الوادي في: ....................</span>
+        <span>إمضاء أستاذ المادة: محمد عدايكة</span>
+        <span>إمضاء وختم السيد المدير</span>
+      </div>
+    </div>
+  );
 }
 
 export default function OfficialMinistryPdfModal({
@@ -39,316 +198,82 @@ export default function OfficialMinistryPdfModal({
   classNameTitle,
   trimester,
   students,
+  classes,
+  loadClass,
 }: OfficialMinistryPdfModalProps) {
-  // حساب الإحصائيات الرسمية للفوج
-  const stats = useMemo(() => {
-    const total = students.length;
-    let present = 0;
-    let absent = 0;
-    let sumAverage = 0;
-    let countGradedAverage = 0;
-    let countPassing = 0;
-    let highest = -1;
-    let lowest = 999;
+  const [scope, setScope] = useState<"one" | "all">("one");
+  const [all, setAll] = useState<{ cls: string; rows: StudentMinistryRow[] }[] | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState("");
 
-    students.forEach((s) => {
-      const avgStr = String(s.termAverage ?? "").trim();
-      if (avgStr === "غ" || avgStr === "غياب") {
-        absent++;
-      } else {
-        present++;
-        const num = parseFloat(avgStr);
-        if (!isNaN(num)) {
-          sumAverage += num;
-          countGradedAverage++;
-          if (num >= 10) countPassing++;
-          if (num > highest) highest = num;
-          if (num < lowest) lowest = num;
-        }
-      }
-    });
-
-    const classAverage = countGradedAverage > 0 ? (sumAverage / countGradedAverage).toFixed(2) : "—";
-    const passRate = countGradedAverage > 0 ? ((countPassing / countGradedAverage) * 100).toFixed(1) : "0.0";
-
-    return {
-      total,
-      present,
-      absent,
-      classAverage,
-      passRate,
-      countPassing,
-      highest: highest >= 0 ? highest.toFixed(2) : "—",
-      lowest: lowest <= 100 && lowest >= 0 ? lowest.toFixed(2) : "—",
+  // تحميل الأفواج الأخرى عند اختيار «كل الأفواج» (الفوج الحالي من الشاشة مباشرة)
+  useEffect(() => {
+    if (scope !== "all" || all || !classes || !loadClass) return;
+    let cancel = false;
+    setBusy(true);
+    setErr("");
+    Promise.all(classes.map(async (cls) => ({ cls, rows: cls === classNameTitle ? students : await loadClass(cls) })))
+      .then((res) => !cancel && setAll(res))
+      .catch(() => !cancel && setErr("تعذّر جلب نقاط بعض الأفواج"))
+      .finally(() => !cancel && setBusy(false));
+    return () => {
+      cancel = true;
     };
-  }, [students]);
-
-  // فرز التلاميذ ترتيباً أبجدياً أو بالترتيب المسجل
-  const sortedStudents = useMemo(() => {
-    return [...students];
-  }, [students]);
+  }, [scope, all, classes, loadClass, classNameTitle, students]);
 
   if (!isOpen) return null;
+  const pages = scope === "all" && all ? all : [{ cls: classNameTitle, rows: students }];
 
-  const handlePrint = () => {
-    window.print();
-  };
+  return createPortal(
+    <div id="ministry-print" className="fixed inset-0 z-[10000] overflow-auto bg-slate-700/90" dir="rtl">
+      <style>{`
+        @media print {
+          @page { size: A4 landscape; margin: 0; }
+          html, body { background: #fff !important; }
+          body > *:not(#ministry-print) { display: none !important; }
+          #ministry-print { position: static !important; overflow: visible !important; background: #fff !important; }
+          #ministry-print .ms-bar { display: none !important; }
+          #ministry-print .ms-wrap { margin: 0 !important; box-shadow: none !important; }
+          #ministry-print .ms-wrap + .ms-wrap { break-before: page; }
+        }
+        #ministry-print .ms-page { font-family: Arial, "Cairo", sans-serif; }
+      `}</style>
 
-  return (
-    <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-900/80 backdrop-blur-xs flex items-center justify-center p-2 sm:p-4 print:p-0 print:bg-white print:fixed-none">
-      {/* ─── الحاوية الرئيسية ─── */}
-      <div className="bg-white rounded-3xl w-full max-w-[1300px] border border-slate-200 shadow-2xl flex flex-col max-h-[95vh] print:max-h-none print:shadow-none print:border-none print:w-full print:rounded-none">
-        {/* شريط التحكم العلوي (يخفى عند الطباعة) */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-slate-200 bg-slate-50 rounded-t-3xl print:hidden">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-emerald-700 text-white flex items-center justify-center shadow-xs">
-              <FileSpreadsheet className="w-5 h-5" />
+      <div className="ms-bar sticky top-0 z-10 flex flex-wrap items-center justify-between gap-2 bg-white px-4 py-3 shadow">
+        <div className="text-sm font-black text-slate-900">كشف النقاط الرسمي — الفصل {TRI_NAME[trimester]}</div>
+        <div className="flex flex-wrap items-center gap-2">
+          {classes && loadClass && (
+            <div className="flex items-center rounded-xl bg-slate-100 p-1 text-xs font-black">
+              <button type="button" onClick={() => setScope("one")} className={`rounded-lg px-3 py-1.5 ${scope === "one" ? "bg-emerald-700 text-white" : "text-slate-600"}`}>
+                الفوج {classNameTitle}
+              </button>
+              <button type="button" onClick={() => setScope("all")} className={`rounded-lg px-3 py-1.5 ${scope === "all" ? "bg-emerald-700 text-white" : "text-slate-600"}`}>
+                كل الأفواج ({classes.length} صفحات)
+              </button>
             </div>
-            <div>
-              <h2 className="text-base font-black text-slate-900" style={{ fontFamily: "'Cairo', sans-serif" }}>
-                كشف نقاط مادة الرياضيات الرسمي للوزارة (A4 عرضي Landscape)
-              </h2>
-              <p className="text-xs text-slate-500 font-bold">
-                قسم: {classNameTitle} • الفصل الدراسي {trimester} • الأستاذ: محمد عدايكة
-              </p>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={handlePrint}
-              className="px-4 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-black flex items-center gap-2 shadow-xs transition cursor-pointer active:scale-95"
-            >
-              <Printer className="w-4 h-4" />
-              <span>طباعة كشف الوزارة الآن (PDF)</span>
-            </button>
-            <button
-              type="button"
-              onClick={onClose}
-              className="p-2 rounded-xl bg-slate-200/80 hover:bg-slate-300 text-slate-700 text-xs font-bold transition cursor-pointer"
-              title="إغلاق"
-            >
-              <X className="w-4 h-4" />
-            </button>
-          </div>
+          )}
+          <button
+            type="button"
+            disabled={busy}
+            onClick={() => window.print()}
+            className="flex items-center gap-1.5 rounded-xl bg-emerald-700 px-4 py-2 text-xs font-black text-white hover:bg-emerald-800 disabled:opacity-60"
+          >
+            {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Printer className="h-4 w-4" />}
+            {busy ? "جارٍ جلب الأفواج…" : "طباعة / حفظ PDF"}
+          </button>
+          <button type="button" onClick={onClose} className="rounded-xl bg-slate-200 p-2 text-slate-700" aria-label="إغلاق">
+            <X className="h-4 w-4" />
+          </button>
         </div>
-
-        {/* ─── وثيقة كشف النقاط الرسمية (قابلة للطباعة بدقة عالية A4 Landscape) ─── */}
-        <div className="overflow-y-auto p-4 sm:p-8 space-y-4 print:p-0 print:overflow-visible text-slate-900" dir="rtl">
-          {/* الترويسة الوزارية الرسمية للجمهورية الجزائرية */}
-          <div className="text-center space-y-1 border-b-2 border-slate-800 pb-3">
-            <h1 className="text-sm sm:text-base font-black tracking-wide" style={{ fontFamily: "'Cairo', sans-serif" }}>
-              الجمهورية الجزائرية الديمقراطية الشعبية
-            </h1>
-            <h2 className="text-xs sm:text-sm font-bold text-slate-700" style={{ fontFamily: "'Cairo', sans-serif" }}>
-              وزارة التربية الوطنية — مديرية التربية لولاية الوادي
-            </h2>
-            <div className="flex flex-wrap items-center justify-between text-xs font-bold pt-1.5 px-2">
-              <span>المؤسسة: <strong>متوسطة المجاهد باهي علي — قمار</strong></span>
-              <span>السنة الدراسية: <strong>2026 / 2027</strong></span>
-              <span>المادة: <strong>الرياضيات</strong></span>
-              <span>أستاذ المادة: <strong>محمد عدايكة</strong></span>
-              <span className="bg-slate-100 px-2.5 py-0.5 rounded border border-slate-300 font-black">
-                القسم: {classNameTitle}
-              </span>
-              <span className="bg-emerald-100 text-emerald-950 px-2.5 py-0.5 rounded border border-emerald-300 font-black">
-                الفصل الدراسي: {trimester === 1 ? "الأول" : trimester === 2 ? "الثاني" : "الثالث"}
-              </span>
-            </div>
-          </div>
-
-          {/* عنوان الكشف */}
-          <div className="text-center py-1 bg-slate-100 rounded-lg border border-slate-300">
-            <span className="text-sm font-black tracking-wider" style={{ fontFamily: "'Cairo', sans-serif" }}>
-              دفتر التنقيط والتقويم البيداغوجي الفصلي الرسمي
-            </span>
-          </div>
-
-          {/* ─── جدول العلامات الشامل ─── */}
-          <div className="overflow-x-auto print:overflow-visible">
-            <table className="w-full text-center text-[10px] border-collapse border border-slate-800">
-              <thead>
-                <tr className="bg-slate-200 text-slate-900 font-black border-b border-slate-800">
-                  <th rowSpan={2} className="border border-slate-800 py-1 px-1 w-6">#</th>
-                  <th rowSpan={2} className="border border-slate-800 py-1 px-2 min-w-[140px] text-right">
-                    اللقب والاسم
-                  </th>
-                  <th rowSpan={2} className="border border-slate-800 py-1 px-1 w-10">الفوج</th>
-                  <th colSpan={8} className="border border-slate-800 py-1 px-1 bg-emerald-50">
-                    عناصر التقويم المستمر المفصلة
-                  </th>
-                  <th rowSpan={2} className="border border-slate-800 py-1 px-1.5 bg-emerald-100 font-black w-12">
-                    مجموع التقويم /20
-                  </th>
-                  <th rowSpan={2} className="border border-slate-800 py-1 px-1.5 bg-blue-50 font-black w-12">
-                    الفرض محروس /20
-                  </th>
-                  <th rowSpan={2} className="border border-slate-800 py-1 px-1.5 bg-blue-100 font-black w-12">
-                    المراقبة (ف+ت)/2
-                  </th>
-                  <th rowSpan={2} className="border border-slate-800 py-1 px-1.5 bg-indigo-50 font-black w-12">
-                    الاختبار /20
-                  </th>
-                  <th rowSpan={2} className="border border-slate-800 py-1 px-1.5 bg-amber-100 font-black w-14">
-                    المعدل الفصلي /20
-                  </th>
-                  <th rowSpan={2} className="border border-slate-800 py-1 px-1 w-8">
-                    الرتبة
-                  </th>
-                  <th rowSpan={2} className="border border-slate-800 py-1 px-2 min-w-[150px] text-right">
-                    ملاحظات وتوجيهات الأستاذ
-                  </th>
-                </tr>
-                <tr className="bg-slate-100 text-slate-800 font-bold border-b border-slate-800 text-[9px]">
-                  <th className="border border-slate-800 py-0.5 px-0.5">مشاركة (4)</th>
-                  <th className="border border-slate-800 py-0.5 px-0.5">استجواب 1 (4)</th>
-                  <th className="border border-slate-800 py-0.5 px-0.5">وظيفة 1 (2)</th>
-                  <th className="border border-slate-800 py-0.5 px-0.5">استجواب 2 (4)</th>
-                  <th className="border border-slate-800 py-0.5 px-0.5">وظيفة 2 (2)</th>
-                  <th className="border border-slate-800 py-0.5 px-0.5">كراس 1 (2)</th>
-                  <th className="border border-slate-800 py-0.5 px-0.5">كراس 2 (2)</th>
-                  <th className="border border-slate-800 py-0.5 px-0.5">بونص (+)</th>
-                </tr>
-              </thead>
-              <tbody>
-                {sortedStudents.map((s, idx) => {
-                  const isAverageAbsent = s.termAverage === "غ" || s.termAverage === "غياب";
-                  const avgNum = typeof s.termAverage === "number" ? s.termAverage : parseFloat(String(s.termAverage));
-                  const isPassing = !isNaN(avgNum) && avgNum >= 10;
-
-                  return (
-                    <tr
-                      key={s.studentId}
-                      className={`border-b border-slate-400 ${
-                        idx % 2 === 1 ? "bg-slate-50/70" : "bg-white"
-                      }`}
-                    >
-                      <td className="border border-slate-800 py-0.5 px-1 font-mono font-bold text-slate-500">
-                        {idx + 1}
-                      </td>
-                      <td className="border border-slate-800 py-0.5 px-2 text-right font-black text-slate-900 whitespace-nowrap" style={{ fontFamily: "'Cairo', sans-serif" }}>
-                        {s.studentName}
-                      </td>
-                      <td className="border border-slate-800 py-0.5 px-0.5 font-bold text-slate-600 text-[9px]">
-                        {s.groupName || "—"}
-                      </td>
-                      <td className="border border-slate-800 py-0.5 px-0.5 font-mono">{s.behaviorScore ?? "—"}</td>
-                      <td className="border border-slate-800 py-0.5 px-0.5 font-mono">{s.quiz1Score ?? "—"}</td>
-                      <td className="border border-slate-800 py-0.5 px-0.5 font-mono">{s.homework1Score ?? "—"}</td>
-                      <td className="border border-slate-800 py-0.5 px-0.5 font-mono">{s.quiz2Score ?? "—"}</td>
-                      <td className="border border-slate-800 py-0.5 px-0.5 font-mono">{s.homework2Score ?? "—"}</td>
-                      <td className="border border-slate-800 py-0.5 px-0.5 font-mono">{s.notebook1Score ?? "—"}</td>
-                      <td className="border border-slate-800 py-0.5 px-0.5 font-mono">{s.notebook2Score ?? "—"}</td>
-                      <td className="border border-slate-800 py-0.5 px-0.5 font-mono">{s.bonusScore ? `+${s.bonusScore}` : "—"}</td>
-                      <td className="border border-slate-800 py-0.5 px-1 font-mono font-black bg-emerald-50 text-emerald-950">
-                        {s.continuousScore !== "" && s.continuousScore !== undefined ? s.continuousScore : "—"}
-                      </td>
-                      <td className={`border border-slate-800 py-0.5 px-1 font-mono font-black ${s.test1Score === "غ" ? "text-red-700 font-sans" : "text-blue-950"}`}>
-                        {s.test1Score ?? "—"}
-                      </td>
-                      <td className={`border border-slate-800 py-0.5 px-1 font-mono font-black ${s.continuousMonitoring === "غ" ? "text-red-700 font-sans" : "text-blue-950"}`}>
-                        {s.continuousMonitoring !== "" && s.continuousMonitoring !== undefined ? s.continuousMonitoring : "—"}
-                      </td>
-                      <td className={`border border-slate-800 py-0.5 px-1 font-mono font-black ${s.examScore === "غ" ? "text-red-700 font-sans" : "text-indigo-950"}`}>
-                        {s.examScore ?? "—"}
-                      </td>
-                      <td className={`border border-slate-800 py-0.5 px-1 font-mono font-black text-xs ${
-                        isAverageAbsent
-                          ? "bg-red-50 text-red-700 font-sans"
-                          : isPassing
-                          ? "bg-amber-100 text-amber-950"
-                          : "text-slate-900"
-                      }`}>
-                        {s.termAverage !== "" && s.termAverage !== undefined ? s.termAverage : "—"}
-                      </td>
-                      <td className="border border-slate-800 py-0.5 px-0.5 font-mono font-bold">
-                        {s.rank ? `#${s.rank}` : "—"}
-                      </td>
-                      <td className="border border-slate-800 py-0.5 px-2 text-right text-[9px] font-bold text-slate-700 truncate max-w-[180px]">
-                        {s.appreciation || (isPassing ? "نتائج طيبة واصل" : "يحتاج للمزيد من المتابعة والتركيز")}
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
-
-          {/* ─── ملخص الإحصائيات الرسمية للفوج ─── */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-8 gap-1.5 text-center text-xs font-bold pt-1">
-            <div className="p-2 border border-slate-800 rounded bg-slate-100">
-              <span className="block text-[10px] text-slate-600">عدد المسجلين</span>
-              <strong className="text-sm font-mono">{stats.total}</strong>
-            </div>
-            <div className="p-2 border border-slate-800 rounded bg-slate-100">
-              <span className="block text-[10px] text-slate-600">عدد الحاضرين</span>
-              <strong className="text-sm font-mono text-emerald-800">{stats.present}</strong>
-            </div>
-            <div className="p-2 border border-slate-800 rounded bg-slate-100">
-              <span className="block text-[10px] text-slate-600">عدد الغائبين</span>
-              <strong className="text-sm font-mono text-red-700">{stats.absent}</strong>
-            </div>
-            <div className="p-2 border border-slate-800 rounded bg-slate-100">
-              <span className="block text-[10px] text-slate-600">أعلى معدل</span>
-              <strong className="text-sm font-mono text-emerald-700">{stats.highest}</strong>
-            </div>
-            <div className="p-2 border border-slate-800 rounded bg-slate-100">
-              <span className="block text-[10px] text-slate-600">أدنى معدل</span>
-              <strong className="text-sm font-mono text-rose-700">{stats.lowest}</strong>
-            </div>
-            <div className="p-2 border border-slate-800 rounded bg-amber-50 border-amber-800">
-              <span className="block text-[10px] text-amber-900 font-bold">معدل الفوج العام</span>
-              <strong className="text-sm font-mono text-amber-950">{stats.classAverage} / 20</strong>
-            </div>
-            <div className="p-2 border border-slate-800 rounded bg-emerald-50 border-emerald-800">
-              <span className="block text-[10px] text-emerald-900 font-bold">الحاصلون على المعدل</span>
-              <strong className="text-sm font-mono text-emerald-900">{stats.countPassing} تلميذ</strong>
-            </div>
-            <div className="p-2 border border-slate-800 rounded bg-emerald-100 border-emerald-800">
-              <span className="block text-[10px] text-emerald-950 font-bold">نسبة النجاح</span>
-              <strong className="text-sm font-mono text-emerald-950">{stats.passRate}%</strong>
-            </div>
-          </div>
-
-          {/* ─── خانة الإمضاءات الرسمية ─── */}
-          <div className="grid grid-cols-2 gap-8 pt-4 pb-2 text-center text-xs font-black">
-            <div className="border border-slate-800 rounded-lg p-4 space-y-8 bg-slate-50/50">
-              <span>إمضاء وختم أستاذ المادة: <strong>محمد عدايكة</strong></span>
-              <div className="text-[10px] text-slate-400 font-normal">حرر بـ: قمار، ولاية الوادي في ..............................</div>
-            </div>
-            <div className="border border-slate-800 rounded-lg p-4 space-y-8 bg-slate-50/50">
-              <span>إمضاء وختم السيد مدير المؤسسة:</span>
-              <div className="text-[10px] text-slate-400 font-normal">المصادقة والتأشيرة ..............................</div>
-            </div>
-          </div>
-        </div>
+        {err && <p className="w-full text-xs font-bold text-red-600">{err}</p>}
       </div>
 
-      {/* ─── ستايل مخصص للطباعة A4 Landscape ─── */}
-      <style jsx global>{`
-        @media print {
-          @page {
-            size: A4 landscape;
-            margin: 6mm;
-          }
-          body {
-            background: white !important;
-            color: black !important;
-            font-size: 10px !important;
-          }
-          header, footer, nav, aside, .print\\:hidden {
-            display: none !important;
-          }
-          table {
-            page-break-inside: auto;
-          }
-          tr {
-            page-break-inside: avoid;
-            page-break-after: auto;
-          }
-        }
-      `}</style>
-    </div>
+      {pages.map((p) => (
+        <div key={p.cls} className="ms-wrap mx-auto my-6 w-fit shadow-lg">
+          <ClassPage cls={p.cls} trimester={trimester} rows={p.rows} />
+        </div>
+      ))}
+    </div>,
+    document.body
   );
 }

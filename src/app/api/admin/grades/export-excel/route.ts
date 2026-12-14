@@ -5,6 +5,7 @@ import { getLessonsData } from "@/lib/storage";
 import { verifyAdminSession } from "@/lib/auth";
 import { matchStudents, officialValues, parseSheetTitle, type FillRecord } from "@/lib/excelFill";
 import { cellText, sheetToPrintable, type PrintableSheet } from "@/lib/entrySheet";
+import { patchXlsx, type SheetEdits } from "@/lib/xlsxPatch";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -39,8 +40,11 @@ export async function POST(req: NextRequest) {
     const asJson = form.get("format") === "json";
     const printable: PrintableSheet[] = [];
 
+    const original = Buffer.from(await file.arrayBuffer());
+    // exceljs للقراءة فقط؛ الكتابة تتم بتعديل خلايا النقاط مباشرة في الملف الأصلي (patchXlsx)
     const wb = new ExcelJS.Workbook();
-    await wb.xlsx.load((await normalizeFontFlags(Buffer.from(await file.arrayBuffer()))) as unknown as ExcelJS.Buffer);
+    await wb.xlsx.load((await normalizeFontFlags(original)) as unknown as ExcelJS.Buffer);
+    const edits: SheetEdits[] = [];
 
     const data = await getLessonsData();
     const roster = new Map((data.studentRoster || []).map((s) => [s.id, s]));
@@ -79,18 +83,27 @@ export async function POST(req: NextRequest) {
       const match = matchStudents(students.map((s) => ({ name: s.name, birthDate: s.birthDate })), records);
 
       const rep: SheetReport = { sheet: ws.name, className, filled: 0, total: students.length, missing: [], empty: [] };
+      const sheetEdits: SheetEdits = { sheetName: ws.name, cells: [] };
+      const addr = (col: number, row: number) => `${ws.getColumn(col).letter}${row}`;
       students.forEach((s, i) => {
         const j = match[i];
-        if (j === null) { rep.missing.push(s.name); return; }
-        const v = officialValues(records[j]);
-        if (v.continuous === null && v.test === null && v.exam === null) { rep.empty.push(s.name); return; }
+        // غير موجود في الموقع، أو بلا نقاط، أو غائب/معلّق: نكتب 0 في الخانة (طلب الأستاذ)
+        const v = j === null ? { continuous: null, test: null, exam: null } : officialValues(records[j]);
+        if (j === null) rep.missing.push(s.name);
+        else if (v.continuous === null && v.test === null && v.exam === null) rep.empty.push(s.name);
+        else rep.filled++;
+        const vals: [number, number][] = [
+          [colCont, v.continuous ?? 0],
+          [colTest, v.test ?? 0],
+          [colExam, v.exam ?? 0],
+        ];
         const row = ws.getRow(s.rowNo);
-        if (v.continuous !== null) row.getCell(colCont).value = v.continuous;
-        if (v.test !== null) row.getCell(colTest).value = v.test;
-        if (v.exam !== null) row.getCell(colExam).value = v.exam;
-        row.commit();
-        rep.filled++;
+        for (const [col, val] of vals) {
+          row.getCell(col).value = val;
+          sheetEdits.cells.push({ addr: addr(col, s.rowNo), value: val });
+        }
       });
+      edits.push(sheetEdits);
       reports.push(rep);
       if (asJson) printable.push(sheetToPrintable(ws, headerRow, students.map((s) => s.rowNo), className));
     }
@@ -101,8 +114,8 @@ export async function POST(req: NextRequest) {
     if (asJson) {
       return NextResponse.json({ sheets: printable, reports }, { headers: { "Cache-Control": "no-store" } });
     }
-    const out = await wb.xlsx.writeBuffer();
-    return new NextResponse(out as ArrayBuffer, {
+    const out = await patchXlsx(original, edits);
+    return new NextResponse(new Uint8Array(out), {
       headers: {
         "Content-Type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
         "Content-Disposition": "attachment; filename=\"filled.xlsx\"",
