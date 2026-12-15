@@ -199,6 +199,18 @@ export default function WeeklyDiaryPage() {
               <CalendarDays className="h-4 w-4" />
               الشهري
             </Link>
+            <Link
+              href="/admin/diary/textbook"
+              className="flex items-center gap-1.5 rounded-xl border border-gray-200 bg-white px-3 py-2 text-xs font-black text-gray-700 hover:bg-gray-50"
+            >
+              📘 دفتر النصوص
+            </Link>
+            <Link
+              href="/admin/diary/readiness"
+              className="flex items-center gap-1.5 rounded-xl border border-gray-200 bg-white px-3 py-2 text-xs font-black text-gray-700 hover:bg-gray-50"
+            >
+              ✅ جاهزية الملف
+            </Link>
             <button
               type="button"
               onClick={handleCopyLastWeek}

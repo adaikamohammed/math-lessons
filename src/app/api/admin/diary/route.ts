@@ -4,6 +4,7 @@ import { verifyAdminSession } from "@/lib/auth";
 import { fromJusoor, mergeImported, sanitizeEntry } from "@/lib/diary";
 import { sanitizeMonthly, sanitizeProgression } from "@/lib/progression";
 import { sanitizeNotebook } from "@/lib/internship";
+import { sanitizeChecks } from "@/lib/readiness";
 import type { DiarySettings, LessonsData } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
@@ -18,6 +19,7 @@ function payload(data: LessonsData) {
     progression: data.progression || [],
     monthlyPlans: data.monthlyPlans || [],
     internship: data.internship || null,
+    readiness: data.diaryReadiness || {},
     // قائمة دروس المنصة لاقتراح العناوين (حقول الدرس فقط)
     lessons: (data.lessons || []).map((l) => ({
       id: l.id,
@@ -57,7 +59,7 @@ export async function PUT(req: NextRequest) {
   if (!(await verifyAdminSession())) {
     return NextResponse.json({ error: "غير مصرح لك" }, { status: 401 });
   }
-  let body: { upsert?: unknown[]; remove?: unknown[]; settings?: unknown; progression?: unknown; monthly?: unknown; internship?: unknown };
+  let body: { upsert?: unknown[]; remove?: unknown[]; settings?: unknown; progression?: unknown; monthly?: unknown; internship?: unknown; readiness?: unknown };
   try {
     body = await req.json();
   } catch {
@@ -73,7 +75,8 @@ export async function PUT(req: NextRequest) {
   }
   const monthly = body.monthly === undefined ? undefined : sanitizeMonthly(body.monthly);
   const internship = body.internship === undefined ? undefined : sanitizeNotebook(body.internship);
-  if (monthly === null || internship === null) {
+  const readiness = body.readiness === undefined ? undefined : sanitizeChecks(body.readiness);
+  if (monthly === null || internship === null || readiness === null) {
     return NextResponse.json({ error: "بيانات غير صالحة" }, { status: 400 });
   }
   const remove = new Set((Array.isArray(body.remove) ? body.remove : []).filter((x): x is string => typeof x === "string"));
@@ -92,6 +95,7 @@ export async function PUT(req: NextRequest) {
     data.monthlyPlans = [...(data.monthlyPlans || []).filter((p) => p.id !== monthly.id), monthly];
   }
   if (internship) data.internship = internship;
+  if (readiness) data.diaryReadiness = readiness;
   if (progression) {
     data.progression = [...(data.progression || []).filter((p) => p.level !== progression.level), progression].sort((a, b) => a.level - b.level);
   }

@@ -1,5 +1,6 @@
 // منطق الدفتر الأسبوعي والدفتر اليومي (بلا React، قابل للاختبار)
 import type { DailyPlan, DiaryStep, WeeklyDiaryEntry } from "./types";
+import { sanitizeKinds } from "./textbook";
 
 export const ARABIC_MONTHS = [
   "جانفي", "فيفري", "مارس", "أفريل", "ماي", "جوان",
@@ -437,6 +438,7 @@ export function sanitizeEntry(raw: unknown, now = new Date().toISOString()): Wee
     lessonId: cut(e.lessonId, 80),
     daily,
     source: str(e.source) === "jusoor" ? "jusoor" : undefined,
+    textbookKinds: sanitizeKinds(e.textbookKinds),
     createdAt: str(e.createdAt) || now,
     updatedAt: now,
   };

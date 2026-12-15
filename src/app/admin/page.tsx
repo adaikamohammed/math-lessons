@@ -1452,6 +1452,48 @@ function Dashboard({ onLogout }: { onLogout: () => void }) {
           </Link>
 
           <Link
+            href="/admin/diary/textbook"
+            className="p-3 rounded-2xl bg-gradient-to-r from-cyan-50 to-white border-2 border-cyan-200 hover:border-cyan-300 text-cyan-950 flex items-center justify-between gap-2 transition group shadow-2xs active:scale-[0.99]"
+          >
+            <div className="flex items-center gap-2.5 min-w-0">
+              <span className="w-8 h-8 rounded-xl bg-cyan-700 text-white flex items-center justify-center text-sm font-black shrink-0 shadow-xs">
+                📘
+              </span>
+              <div className="min-w-0">
+                <div className="text-xs font-black text-slate-900 group-hover:text-cyan-700 transition truncate flex items-center gap-1.5">
+                  <span>دفتر النصوص</span>
+                  <span className="text-[9px] bg-cyan-600 text-white font-black px-1.5 py-0.2 rounded-full">جديد</span>
+                </div>
+                <div className="text-[10px] text-slate-500 font-medium truncate">
+                  آلي من الأسبوعي • الدروس، الوظائف، الاستجوابات، التطبيقات • طباعة لكل فوج
+                </div>
+              </div>
+            </div>
+            <ExternalLink className="w-4 h-4 text-cyan-600 shrink-0" />
+          </Link>
+
+          <Link
+            href="/admin/diary/readiness"
+            className="p-3 rounded-2xl bg-gradient-to-r from-lime-50 to-white border-2 border-lime-200 hover:border-lime-300 text-lime-950 flex items-center justify-between gap-2 transition group shadow-2xs active:scale-[0.99]"
+          >
+            <div className="flex items-center gap-2.5 min-w-0">
+              <span className="w-8 h-8 rounded-xl bg-lime-700 text-white flex items-center justify-center text-sm font-black shrink-0 shadow-xs">
+                ✅
+              </span>
+              <div className="min-w-0">
+                <div className="text-xs font-black text-slate-900 group-hover:text-lime-700 transition truncate flex items-center gap-1.5">
+                  <span>جاهزية الملف</span>
+                  <span className="text-[9px] bg-lime-600 text-white font-black px-1.5 py-0.2 rounded-full">جديد</span>
+                </div>
+                <div className="text-[10px] text-slate-500 font-medium truncate">
+                  كل ما يفحصه المفتش وحالة كل وثيقة • قائمة للطباعة
+                </div>
+              </div>
+            </div>
+            <ExternalLink className="w-4 h-4 text-lime-600 shrink-0" />
+          </Link>
+
+          <Link
             href="/admin/diary/internship"
             className="p-3 rounded-2xl bg-gradient-to-r from-amber-50 to-white border-2 border-amber-200 hover:border-amber-300 text-amber-950 flex items-center justify-between gap-2 transition group shadow-2xs active:scale-[0.99]"
           >

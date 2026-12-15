@@ -390,6 +390,7 @@ export type LessonsData = {
   progression?: ProgressionPlan[]; // التدرج السنوي لكل مستوى — خاص بالأستاذ
   monthlyPlans?: MonthlyPlan[]; // المخطط الشهري (تعديلات الأستاذ على ما يُشتق من التدرج)
   internship?: import("./internship").InternshipNotebook; // دفتر التربص — خاص بالأستاذ
+  diaryReadiness?: import("./readiness").ReadinessChecks; // جاهزية الملف: البنود الورقية التي يؤشّرها الأستاذ
 };
 
 /** أسبوع في المخطط الشهري: نص المبرمج إن عدّله الأستاذ، وملاحظاته */
@@ -432,6 +433,8 @@ export type WeeklyDiaryEntry = {
   lessonId?: string; // ربط اختياري بدرس من دروس المنصة
   daily?: DailyPlan;
   source?: "jusoor";
+  /** تصنيف يدوي للحصة في دفتر النصوص (يتقدم على التصنيف الآلي) */
+  textbookKinds?: import("./textbook").TextbookKind[];
   createdAt: string;
   updatedAt?: string;
 };

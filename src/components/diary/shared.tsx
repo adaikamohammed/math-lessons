@@ -5,6 +5,7 @@ import Link from "next/link";
 import { classColorKey, type ClassColorKey } from "@/lib/diary";
 import type { DiarySettings, MonthlyPlan, ProgressionPlan, WeeklyDiaryEntry } from "@/lib/types";
 import type { InternshipNotebook } from "@/lib/internship";
+import type { ReadinessChecks } from "@/lib/readiness";
 
 // أصناف Tailwind كاملة (لا تُركّب ديناميكياً حتى لا يحذفها المترجم)
 export const CLASS_COLORS: Record<ClassColorKey, { card: string; badge: string }> = {
@@ -34,6 +35,7 @@ export type PlatformLesson = { id: string; title: string; section?: string; fiel
 type DiaryPayload = { entries: WeeklyDiaryEntry[]; settings: DiarySettings; lessons: PlatformLesson[]; progression?: ProgressionPlan[];
   monthlyPlans?: MonthlyPlan[];
   internship?: InternshipNotebook | null;
+  readiness?: ReadinessChecks;
 };
 
 /** تحميل الدفتر وحفظه (تحديث متفائل ثم اعتماد ما يرده الخادم) */
@@ -44,6 +46,7 @@ export function useDiary() {
   const [progression, setProgression] = useState<ProgressionPlan[]>([]);
   const [monthlyPlans, setMonthlyPlans] = useState<MonthlyPlan[]>([]);
   const [internship, setInternship] = useState<InternshipNotebook | null>(null);
+  const [readiness, setReadiness] = useState<ReadinessChecks>({});
   const [status, setStatus] = useState<"loading" | "ready" | "unauthorized" | "error">("loading");
   const [saving, setSaving] = useState(false);
   const [toast, setToast] = useState<{ ok: boolean; text: string } | null>(null);
@@ -55,6 +58,7 @@ export function useDiary() {
     setProgression(p.progression || []);
     setMonthlyPlans(p.monthlyPlans || []);
     setInternship(p.internship || null);
+    setReadiness(p.readiness || {});
   }, []);
 
   const notify = useCallback((ok: boolean, text: string) => {
@@ -120,6 +124,7 @@ export function useDiary() {
 
   const saveMonthly = useCallback((plan: MonthlyPlan) => send("PUT", { monthly: plan }, "تم حفظ المخطط الشهري ✅"), [send]);
   const saveInternship = useCallback((nb: InternshipNotebook) => send("PUT", { internship: nb }, "تم حفظ دفتر التربص ✅"), [send]);
+  const saveReadiness = useCallback((c: ReadinessChecks) => send("PUT", { readiness: c }, "تم الحفظ ✅"), [send]);
 
   return {
     entries,
@@ -128,6 +133,7 @@ export function useDiary() {
     progression,
     monthlyPlans,
     internship,
+    readiness,
     status,
     saving,
     toast,
@@ -138,6 +144,7 @@ export function useDiary() {
     saveProgression,
     saveMonthly,
     saveInternship,
+    saveReadiness,
   };
 }
 
