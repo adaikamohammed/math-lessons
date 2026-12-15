@@ -1,5 +1,8 @@
 "use client";
 
+import ParentNoticeComposer from "@/components/admin/ParentNoticeComposer";
+import AnnouncementEvent from "@/components/AnnouncementEvent";
+import { CATEGORY_LABELS as ANN_LABELS } from "@/lib/announcements";
 import {
   useCallback,
   useEffect,
@@ -4077,6 +4080,8 @@ function Dashboard({ onLogout }: { onLogout: () => void }) {
             </div>
           </div>
 
+          <ParentNoticeComposer onPublished={loadAnnouncements} />
+
           {/* نموذج إضافة أو تعديل إعلان */}
           <form
             onSubmit={handleSaveAnnouncement}
@@ -4310,16 +4315,9 @@ function Dashboard({ onLogout }: { onLogout: () => void }) {
                     <div className="flex items-start justify-between gap-2 flex-wrap">
                       <div className="flex items-center gap-1.5 flex-wrap">
                         <span className="text-[10px] font-black px-2 py-0.5 rounded-full border bg-slate-100 text-slate-800">
-                          {ann.category === "absence"
-                            ? "⚠️ تنبيه غياب"
-                            : ann.category === "urgent"
-                            ? "🚨 عاجل"
-                            : ann.category === "lesson"
-                            ? "📚 دروس"
-                            : ann.category === "update"
-                            ? "🔔 تحديث"
-                            : "📢 عام"}
+                          {ANN_LABELS[ann.category] || ANN_LABELS.general}
                         </span>
+                        <AnnouncementEvent a={ann} />
                         {ann.pinned && (
                           <span className="inline-flex items-center gap-0.5 text-[9px] font-black bg-amber-100 text-amber-900 border border-amber-300 px-1.5 py-0.5 rounded-full">
                             <Pin className="w-2.5 h-2.5 fill-amber-700 text-amber-700" /> مثبت

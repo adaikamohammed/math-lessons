@@ -1,5 +1,6 @@
 "use client";
 
+import { markSeen, normalizeCode, readJson, SEEN_REPLIES_KEY, type ReplyStatus, type SeenReplies } from "@/lib/messageTracking";
 import { PageHeader, PAGE_SHELL } from "@/components/PageHeader";
 import { useState, useEffect } from "react";
 import Link from "next/link";
@@ -110,16 +111,37 @@ export default function MessagesPage() {
   const [publicMessages, setPublicMessages] = useState<any[]>([]);
   const [loadingPublic, setLoadingPublic] = useState(false);
 
+  // حالة الرد لكل رمز محفوظ في هذا الجهاز
+  const [statuses, setStatuses] = useState<Record<string, ReplyStatus>>({});
+  const [seen, setSeen] = useState<SeenReplies>({});
+
   // استرجاع الأكواد المحفوظة محلياً عند بدء التشغيل
   useEffect(() => {
+    let list: LocalStoredMessage[] = [];
     try {
       const stored = localStorage.getItem("math_my_message_codes");
       if (stored) {
-        setMyStoredCodes(JSON.parse(stored));
+        list = JSON.parse(stored);
+        setMyStoredCodes(list);
       }
     } catch {
       // ignore
     }
+    setSeen(readJson<SeenReplies>(SEEN_REPLIES_KEY, {}));
+    if (list.length) {
+      fetch(`/api/messages?codes=${encodeURIComponent(list.map((c) => c.code).join(","))}`, { cache: "no-store" })
+        .then((r) => (r.ok ? r.json() : null))
+        .then((d) => d?.statuses && setStatuses(Object.fromEntries((d.statuses as ReplyStatus[]).map((x) => [x.code, x]))))
+        .catch(() => {});
+    }
+    // رابط مباشر من تنبيه «ردّ الأستاذ»: /contact?tab=messages&code=...
+    const code = new URLSearchParams(window.location.search).get("code");
+    if (code) {
+      setActiveTab("track");
+      setTrackingInput(code);
+      handleTrackCode(code);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   // جلب الأسئلة العامة
@@ -219,7 +241,7 @@ export default function MessagesPage() {
   const handleTrackCode = async (codeToSearch?: string) => {
     const code = (codeToSearch || trackingInput).trim().toUpperCase();
     if (!code) {
-      setTrackingError("يرجى إدخال رمز المتابعة (مثلاً: M-4821)");
+      setTrackingError("يرجى إدخال رمز المتابعة (مثلاً: M-7KQ2-9XHD)");
       return;
     }
 
@@ -235,6 +257,14 @@ export default function MessagesPage() {
 
       if (res.ok && data.message) {
         setTrackedMessage(data.message);
+        // اطّلع الولي على الرد: لا نعيد تنبيهه به
+        if (data.message.reply?.content) {
+          const next = markSeen(readJson<SeenReplies>(SEEN_REPLIES_KEY, {}), { code: normalizeCode(data.message.trackingCode || code), repliedAt: data.message.reply.repliedAt });
+          setSeen(next);
+          try {
+            localStorage.setItem(SEEN_REPLIES_KEY, JSON.stringify(next));
+          } catch {}
+        }
       } else {
         setTrackingError(data.error || "لم يتم العثور على أي رسالة بهذا الرمز");
       }
@@ -626,7 +656,7 @@ export default function MessagesPage() {
                 البحث برمز المتابعة السري:
               </h2>
               <p className="text-[11px] text-slate-500">
-                أدخل رمز المتابعة الذي حصلت عليه عند إرسال رسالتك (مثل: M-4821)
+                أدخل رمز المتابعة الذي حصلت عليه عند إرسال رسالتك (مثل: M-7KQ2-9XHD)
               </p>
             </div>
 
@@ -635,7 +665,7 @@ export default function MessagesPage() {
                 type="text"
                 value={trackingInput}
                 onChange={(e) => setTrackingInput(e.target.value.toUpperCase())}
-                placeholder="مثال: M-4821"
+                placeholder="مثال: M-7KQ2-9XHD"
                 className="flex-1 rounded-xl border border-slate-200 py-2.5 px-3.5 text-xs font-mono font-bold uppercase text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 text-left"
                 dir="ltr"
               />
@@ -784,6 +814,15 @@ export default function MessagesPage() {
                         <span className="text-[10px] text-slate-400 font-medium">
                           {item.date}
                         </span>
+                        {statuses[normalizeCode(item.code)]?.hasReply ? (
+                          seen[normalizeCode(item.code)] === (statuses[normalizeCode(item.code)].repliedAt || "seen") ? (
+                            <span className="text-[10px] font-black text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded">✅ تم الرد</span>
+                          ) : (
+                            <span className="text-[10px] font-black text-white bg-rose-600 px-1.5 py-0.5 rounded animate-pulse">📨 رد جديد</span>
+                          )
+                        ) : statuses[normalizeCode(item.code)] ? (
+                          <span className="text-[10px] font-bold text-amber-700 bg-amber-50 px-1.5 py-0.5 rounded">⏳ بانتظار الرد</span>
+                        ) : null}
                       </div>
                       <p className="text-[11px] text-slate-600 truncate mt-1">
                         {item.snippet}...

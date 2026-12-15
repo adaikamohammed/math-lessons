@@ -1,7 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getLessonsData, saveLessonsData } from "@/lib/storage";
 import { verifyAdminSession } from "@/lib/auth";
-import { Announcement, AnnouncementCategory } from "@/lib/types";
+import { Announcement } from "@/lib/types";
+import { applyEventFields, isCategory, isPublicVisible, sortAnnouncements } from "@/lib/announcements";
+
+const todayInAlgeria = () => new Date(Date.now() + 3600000).toISOString().slice(0, 10);
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -9,22 +12,14 @@ export const revalidate = 0;
 // جلب قائمة الإعلانات (متاح للجميع)
 export async function GET(req: NextRequest) {
   const { searchParams } = new URL(req.url);
-  const all = searchParams.get("all") === "true";
+  // الإعلانات المخفية والمنتهية للأستاذ فقط
+  const all = searchParams.get("all") === "true" && (await verifyAdminSession());
 
   const data = await getLessonsData();
+  const today = todayInAlgeria();
   let list = data.announcements || [];
-
-  // إذا لم يكن طلباً شاملاً، نظهر الإعلانات النشطة فقط
-  if (!all) {
-    list = list.filter((a) => a.active !== false);
-  }
-
-  // ترتيب الإعلانات: المثبت أولاً (pinned)، ثم الأحدث إنشاءً أو تاريخاً
-  list.sort((a, b) => {
-    if (a.pinned && !b.pinned) return -1;
-    if (!a.pinned && b.pinned) return 1;
-    return new Date(b.createdAt || b.date).getTime() - new Date(a.createdAt || a.date).getTime();
-  });
+  if (!all) list = list.filter((a) => isPublicVisible(a, today));
+  list = sortAnnouncements(list, today);
 
   return NextResponse.json(
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
@@ -49,6 +44,9 @@ export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
     const { title, content, category = "general", date, pinned = false } = body;
+    if (!isCategory(category)) {
+      return NextResponse.json({ error: "نوع إعلان غير معروف" }, { status: 400 });
+    }
 
     if (!title?.trim() || !content?.trim()) {
       return NextResponse.json({ error: "عنوان الإعلان وتفاصيله مطلوبان" }, { status: 400 });
@@ -58,11 +56,11 @@ export async function POST(req: NextRequest) {
     data.announcements = data.announcements || [];
 
     const now = new Date();
-    const newAnnouncement: Announcement = {
+    const newAnnouncement: Announcement = applyEventFields({
       id: `ann_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`,
       title: String(title).trim(),
       content: String(content).trim(),
-      category: (category as AnnouncementCategory) || "general",
+      category,
       date: date ? String(date).trim() : now.toLocaleDateString("ar-DZ", { weekday: "long", year: "numeric", month: "long", day: "numeric" }),
       pinned: Boolean(pinned),
       active: true,
@@ -70,7 +68,7 @@ export async function POST(req: NextRequest) {
       views: 0,
       uniqueDevicesCount: 0,
       viewedDevices: [],
-    };
+    } as Announcement, body);
 
     data.announcements.unshift(newAnnouncement);
     await saveLessonsData(data);
@@ -105,15 +103,18 @@ export async function PUT(req: NextRequest) {
     }
 
     const existing = data.announcements[index];
-    data.announcements[index] = {
+    if (category !== undefined && !isCategory(category)) {
+      return NextResponse.json({ error: "نوع إعلان غير معروف" }, { status: 400 });
+    }
+    data.announcements[index] = applyEventFields({
       ...existing,
       title: title !== undefined ? String(title).trim() : existing.title,
       content: content !== undefined ? String(content).trim() : existing.content,
-      category: category !== undefined ? (category as AnnouncementCategory) : existing.category,
+      category: category !== undefined ? category : existing.category,
       date: date !== undefined ? String(date).trim() : existing.date,
       pinned: pinned !== undefined ? Boolean(pinned) : existing.pinned,
       active: active !== undefined ? Boolean(active) : existing.active,
-    };
+    }, body);
 
     await saveLessonsData(data);
 

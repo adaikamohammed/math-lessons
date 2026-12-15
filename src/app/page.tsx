@@ -21,6 +21,8 @@ import {
 import { getLessonsData } from "@/lib/storage";
 import { getFeatureMetrics } from "@/lib/types";
 import HomeAnnouncements from "@/components/HomeAnnouncements";
+import ReplyNotifier from "@/components/ReplyNotifier";
+import { isPublicVisible, sortAnnouncements } from "@/lib/announcements";
 import FeatureViewBadge from "@/components/FeatureViewBadge";
 import { HomeLessonShortcuts } from "@/components/HomeLessonShortcuts";
 
@@ -52,7 +54,9 @@ const years = [
 
 export default async function Home() {
   const data = await getLessonsData();
-  const announcements = data.announcements || [];
+  const todayDz = new Date(Date.now() + 3600000).toISOString().slice(0, 10);
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  const announcements = sortAnnouncements((data.announcements || []).filter((a) => isPublicVisible(a, todayDz)), todayDz).map(({ viewedDevices, ...a }) => a);
   const level1Lessons = (data.lessons || []).filter((l) => l.level === 1);
   const level2Lessons = (data.lessons || []).filter((l) => l.level === 2);
   const level1Views = level1Lessons.reduce((sum, l) => sum + (l.views || 0), 0);
@@ -98,6 +102,7 @@ export default async function Home() {
       </div>
 
       {/* 3. شريط الإعلانات والتنبيهات المباشرة (إن وُجدت) */}
+      <ReplyNotifier />
       {announcements.length > 0 && <HomeAnnouncements announcements={announcements} />}
 
       <HomeLessonShortcuts lessons={shortcutLessons} />

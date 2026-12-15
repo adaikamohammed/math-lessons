@@ -22,6 +22,7 @@ import {
 import { Announcement, AnnouncementCategory } from "@/lib/types";
 import { getOrCreateClientIdentity } from "@/lib/analyticsClient";
 import FormattedAnnouncementContent from "@/components/FormattedAnnouncementContent";
+import AnnouncementEvent from "@/components/AnnouncementEvent";
 
 const CATEGORY_MAP: Record<
   string,
@@ -34,6 +35,22 @@ const CATEGORY_MAP: Record<
     bg: "bg-white",
     icon: Megaphone,
     iconColor: "text-slate-700",
+  },
+  test: {
+    label: "مواعيد الفروض 📝",
+    badgeBg: "bg-indigo-100 text-indigo-800 border-indigo-200",
+    border: "border-indigo-300",
+    bg: "bg-gradient-to-br from-indigo-50/60 to-white",
+    icon: Calendar,
+    iconColor: "text-indigo-700",
+  },
+  remedial: {
+    label: "حصص المعالجة 🩹",
+    badgeBg: "bg-teal-100 text-teal-800 border-teal-200",
+    border: "border-teal-300",
+    bg: "bg-gradient-to-br from-teal-50/60 to-white",
+    icon: BookOpen,
+    iconColor: "text-teal-700",
   },
   urgent: {
     label: "عاجل وهام 🚨",
@@ -85,7 +102,7 @@ export default function AnnouncementsPage() {
   const [expandedIds, setExpandedIds] = useState<Record<string, boolean>>({});
 
   useEffect(() => {
-    fetch("/api/announcements?all=true")
+    fetch("/api/announcements")
       .then((res) => res.json())
       .then((data) => {
         if (Array.isArray(data.announcements)) {
@@ -244,6 +261,9 @@ export default function AnnouncementsPage() {
                     <h3 className="text-xs sm:text-sm font-black text-slate-900 mt-1.5 leading-snug">
                       {item.title}
                     </h3>
+                    <div className="mt-1">
+                      <AnnouncementEvent a={item} />
+                    </div>
 
                     {/* أرقام المشاهدات والأجهزة الفريدة بالعين */}
                     <div className="flex items-center gap-2 mt-2 text-[10px] sm:text-[11px] font-black">

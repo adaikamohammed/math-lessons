@@ -20,6 +20,7 @@ import {
 import { Announcement, AnnouncementCategory } from "@/lib/types";
 import { getOrCreateClientIdentity } from "@/lib/analyticsClient";
 import FormattedAnnouncementContent from "@/components/FormattedAnnouncementContent";
+import AnnouncementEvent from "@/components/AnnouncementEvent";
 
 const CATEGORY_STYLES: Record<
   AnnouncementCategory,
@@ -34,6 +35,26 @@ const CATEGORY_STYLES: Record<
     iconBg: string;
   }
 > = {
+  test: {
+    badge: "موعد فرض / اختبار 📝",
+    badgeBg: "bg-indigo-100 text-indigo-800 border-indigo-200",
+    border: "border-indigo-300",
+    hoverBorder: "hover:border-indigo-400",
+    bg: "bg-gradient-to-r from-indigo-50/90 via-violet-50/70 to-white",
+    icon: Calendar,
+    iconColor: "text-indigo-700",
+    iconBg: "bg-indigo-100/80",
+  },
+  remedial: {
+    badge: "حصة معالجة 🩹",
+    badgeBg: "bg-teal-100 text-teal-800 border-teal-200",
+    border: "border-teal-300",
+    hoverBorder: "hover:border-teal-400",
+    bg: "bg-gradient-to-r from-teal-50/90 via-cyan-50/70 to-white",
+    icon: BookOpen,
+    iconColor: "text-teal-700",
+    iconBg: "bg-teal-100/80",
+  },
   absence: {
     badge: "تنبيه غياب ⚠️",
     badgeBg: "bg-red-100 text-red-800 border-red-200",
@@ -243,9 +264,12 @@ export default function HomeAnnouncements({
 
             {/* سطر العنوان الرئيسي البارز بنقرة واحدة */}
             <div className="flex items-center justify-between gap-2 mt-1">
-              <h3 className="text-xs sm:text-sm font-black text-slate-900 truncate leading-snug group-hover:text-emerald-800 transition">
-                {currentItem.title}
-              </h3>
+              <div className="min-w-0">
+                <h3 className="text-xs sm:text-sm font-black text-slate-900 truncate leading-snug group-hover:text-emerald-800 transition">
+                  {currentItem.title}
+                </h3>
+                <AnnouncementEvent a={currentItem} compact />
+              </div>
 
               <span className="text-[10px] sm:text-[11px] font-black text-emerald-700 group-hover:text-emerald-900 shrink-0 flex items-center gap-0.5">
                 <span>قراءة الإعلان</span>
@@ -343,6 +367,7 @@ export default function HomeAnnouncements({
                           {selectedAnnouncement.date}
                         </span>
                       )}
+                      <AnnouncementEvent a={selectedAnnouncement} />
                     </div>
 
                     {/* زر الإغلاق المباشر */}

@@ -2,20 +2,10 @@ import { NextRequest, NextResponse } from "next/server";
 import { getLessonsData, saveLessonsData } from "@/lib/storage";
 import { verifyAdminSession } from "@/lib/auth";
 import { AnonymousMessage, MessageCategory } from "@/lib/types";
+import { isStrongCode, newTrackingCode, normalizeCode, replyStatuses } from "@/lib/messageTracking";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
-
-// توليد رمز تتبع فريد وسهل الحفظ للمرسل (مثلاً: M-4821)
-function generateTrackingCode(existingMessages: AnonymousMessage[]): string {
-  const existingCodes = new Set(existingMessages.map((m) => m.trackingCode).filter(Boolean));
-  for (let i = 0; i < 50; i++) {
-    const num = Math.floor(1000 + Math.random() * 9000);
-    const code = `M-${num}`;
-    if (!existingCodes.has(code)) return code;
-  }
-  return `M-${Date.now().toString().slice(-5)}`;
-}
 
 // إرسال رسالة (مفتوح للجميع: تلميذ، ولي أمر... مع خيار إبقاء الهوية مجهولة أو وضع بيانات اختيارية)
 export async function POST(req: NextRequest) {
@@ -49,7 +39,7 @@ export async function POST(req: NextRequest) {
     const data = await getLessonsData();
     data.anonymousMessages = data.anonymousMessages || [];
 
-    const trackingCode = generateTrackingCode(data.anonymousMessages);
+    const trackingCode = newTrackingCode(new Set(data.anonymousMessages.map((m) => (m.trackingCode || "").toUpperCase())));
 
     const newMessage: AnonymousMessage = {
       id: `msg_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`,
@@ -89,14 +79,24 @@ export async function POST(req: NextRequest) {
 export async function GET(req: NextRequest) {
   const { searchParams } = new URL(req.url);
   const trackingCode = searchParams.get("trackingCode");
+  const codes = searchParams.get("codes");
   const isPublicOnly = searchParams.get("public") === "true";
 
   const data = await getLessonsData();
   const list = (data.anonymousMessages || []).slice();
 
+  // حالة 0: حالة الرد لرموز محفوظة في جهاز الولي (هل ردّ الأستاذ؟ دون نص الرسائل)
+  if (codes) {
+    return NextResponse.json(
+      { statuses: replyStatuses(list, codes.split(",")) },
+      { headers: { "Cache-Control": "no-store" } }
+    );
+  }
+
   // حالة 1: تتبع رسالة محددة برمز التتبع الخاص بالمرسل
   if (trackingCode) {
-    const cleanCode = trackingCode.trim().toUpperCase();
+    const cleanCode = normalizeCode(trackingCode);
+    const strong = isStrongCode(cleanCode);
     const found = list.find(
       (m) => (m.trackingCode || "").toUpperCase() === cleanCode
     );
@@ -113,8 +113,9 @@ export async function GET(req: NextRequest) {
         id: found.id,
         category: found.category,
         targetLevel: found.targetLevel,
-        studentName: found.studentName,
-        className: found.className,
+        // الرموز القديمة القصيرة يمكن تخمينها: لا نُظهر معها اسم التلميذ وقسمه
+        studentName: strong ? found.studentName : undefined,
+        className: strong ? found.className : undefined,
         content: found.content,
         createdAt: found.createdAt,
         trackingCode: found.trackingCode,

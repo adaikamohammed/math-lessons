@@ -192,7 +192,7 @@ export type StudentGradeRecord = {
   updatedAt?: string;
 };
 
-export type AnnouncementCategory = "absence" | "lesson" | "update" | "general" | "urgent";
+export type AnnouncementCategory = "absence" | "lesson" | "update" | "general" | "urgent" | "test" | "remedial";
 
 export type Announcement = {
   id: string;
@@ -201,6 +201,9 @@ export type Announcement = {
   category: AnnouncementCategory; // نوع الإعلان (absence: غياب، lesson: دروس/واجبات، update: تحديث، general: عام، urgent: عاجل)
   date: string; // تاريخ الإعلان أو اليوم المعني
   pinned?: boolean; // هل الإعلان مثبت في الأعلى
+  eventDate?: string; // YYYY-MM-DD: موعد الفرض/الحصة — يختفي الإعلان عن الزوار بعده
+  eventTime?: string; // "08:00"
+  classes?: string[]; // الأفواج المعنية (فارغ = الكل)
   active?: boolean; // هل الإعلان ظاهر للزوار
   createdAt: string;
   views?: number; // إجمالي المشاهدات
