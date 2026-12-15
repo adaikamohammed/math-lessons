@@ -2,7 +2,11 @@ import { NextRequest, NextResponse } from "next/server";
 import { getLessonsData, saveLessonsData } from "@/lib/storage";
 import { verifyAdminSession } from "@/lib/auth";
 import { AnonymousMessage, MessageCategory } from "@/lib/types";
-import { isStrongCode, newTrackingCode, normalizeCode, replyStatuses } from "@/lib/messageTracking";
+import { floodCheck, isExpiredWeak, isStrongCode, newTrackingCode, normalizeCode, replyStatuses } from "@/lib/messageTracking";
+import { getClientIp, isLimited, recordHit } from "@/lib/rateLimit";
+
+const SEND_WINDOW = 10 * 60 * 1000; // 3 رسائل كل 10 دقائق لكل جهاز
+const LOOKUP_WINDOW = 10 * 60 * 1000; // 30 محاولة تتبع كل 10 دقائق (ضد تخمين الرموز)
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -10,6 +14,14 @@ export const revalidate = 0;
 // إرسال رسالة (مفتوح للجميع: تلميذ، ولي أمر... مع خيار إبقاء الهوية مجهولة أو وضع بيانات اختيارية)
 export async function POST(req: NextRequest) {
   try {
+    const ipKey = `msg:${getClientIp(req)}`;
+    const lim = isLimited(ipKey, 3, SEND_WINDOW);
+    if (lim.limited) {
+      return NextResponse.json(
+        { error: `أرسلت عدة رسائل للتو. يمكنك الإرسال مجدداً بعد ${Math.ceil(lim.retryAfterSec / 60)} دقيقة.` },
+        { status: 429, headers: { "Retry-After": String(lim.retryAfterSec) } }
+      );
+    }
     const body = await req.json();
     const {
       content,
@@ -39,6 +51,14 @@ export async function POST(req: NextRequest) {
     const data = await getLessonsData();
     data.anonymousMessages = data.anonymousMessages || [];
 
+    const flood = floodCheck(data.anonymousMessages, trimmedContent);
+    if (flood === "duplicate") {
+      return NextResponse.json({ error: "وصلت هذه الرسالة نفسها من قبل، وسيطّلع عليها الأستاذ. لا داعي لإعادة إرسالها." }, { status: 409 });
+    }
+    if (flood === "flood") {
+      return NextResponse.json({ error: "ضغط كبير على صندوق الرسائل الآن، يرجى المحاولة بعد قليل." }, { status: 429 });
+    }
+
     const trackingCode = newTrackingCode(new Set(data.anonymousMessages.map((m) => (m.trackingCode || "").toUpperCase())));
 
     const newMessage: AnonymousMessage = {
@@ -58,6 +78,7 @@ export async function POST(req: NextRequest) {
 
     data.anonymousMessages.unshift(newMessage);
     await saveLessonsData(data);
+    recordHit(ipKey, SEND_WINDOW);
 
     return NextResponse.json({
       success: true,
@@ -95,6 +116,15 @@ export async function GET(req: NextRequest) {
 
   // حالة 1: تتبع رسالة محددة برمز التتبع الخاص بالمرسل
   if (trackingCode) {
+    const lookKey = `msgcode:${getClientIp(req)}`;
+    const lim = isLimited(lookKey, 30, LOOKUP_WINDOW);
+    if (lim.limited) {
+      return NextResponse.json(
+        { error: "محاولات كثيرة. حاول بعد قليل." },
+        { status: 429, headers: { "Retry-After": String(lim.retryAfterSec) } }
+      );
+    }
+    recordHit(lookKey, LOOKUP_WINDOW);
     const cleanCode = normalizeCode(trackingCode);
     const strong = isStrongCode(cleanCode);
     const found = list.find(
@@ -105,6 +135,13 @@ export async function GET(req: NextRequest) {
       return NextResponse.json(
         { error: "لم يتم العثور على أي رسالة بهذا الرمز. تأكد من كتابته بدقة." },
         { status: 404 }
+      );
+    }
+
+    if (isExpiredWeak(found)) {
+      return NextResponse.json(
+        { error: "انتهت صلاحية هذا الرمز القديم (مرّ أكثر من شهر على الرد) حفاظاً على الخصوصية. يمكنك إرسال رسالة جديدة." },
+        { status: 410 }
       );
     }
 

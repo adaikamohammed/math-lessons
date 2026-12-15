@@ -4,6 +4,7 @@ import type { InternshipNotebook } from "./internship";
 import { isClassSession, textbookRows } from "./textbook";
 import type { MonthlyPlan, ProgressionPlan, WeeklyDiaryEntry } from "./types";
 import { checkStart, missingSessions, type Timetable } from "./timetable";
+import { noTeachingBreaks, type OrgCalendar } from "./calendar";
 
 export type ManualCheck = { done: boolean; at: string };
 export type ReadinessChecks = Record<string, ManualCheck>;
@@ -53,6 +54,7 @@ export function readinessItems(input: {
   today: string; // YYYY-MM-DD
   isTrainee?: boolean;
   timetable?: Timetable | null;
+  calendar?: OrgCalendar | null;
 }): ReadinessItem[] {
   const { entries, progression, monthlyPlans, internship, checks, today } = input;
   const teaching = entries.filter(isClassSession);
@@ -98,7 +100,7 @@ export function readinessItems(input: {
   const recent = teaching.filter((e) => e.date <= today && daysBetween(e.date, today) <= 7);
   const last = teaching.filter((e) => e.date <= today).map((e) => e.date).sort().pop();
   const gaps = tt?.slots.length
-    ? missingSessions(tt, entries, checkStart(tt, entries, today), today, progression.flatMap((p) => p.breaks || [])).length
+    ? missingSessions(tt, entries, checkStart(tt, entries, today), today, [...progression.flatMap((p) => p.breaks || []), ...noTeachingBreaks(input.calendar)]).length
     : 0;
   items.push({
     id: "daily",

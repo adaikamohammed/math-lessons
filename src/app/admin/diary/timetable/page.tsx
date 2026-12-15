@@ -20,6 +20,7 @@ import {
   type Timetable,
   type TimetableKind,
 } from "@/lib/timetable";
+import { noTeachingBreaks } from "@/lib/calendar";
 import { ClassBadge, DiaryGate, Toast, classColors, useDiary } from "@/components/diary/shared";
 import DiaryPrintShell from "@/components/diary/DiaryPrintShell";
 
@@ -30,7 +31,7 @@ const shortDate = (s: string) => {
 };
 
 export default function TimetablePage() {
-  const { entries, progression, timetable, settings, status, saving, toast, saveTimetable, saveSettings } = useDiary();
+  const { entries, progression, timetable, calendar, settings, status, saving, toast, saveTimetable, saveSettings } = useDiary();
   const [draft, setDraft] = useState<Timetable | null>(null);
   const [printing, setPrinting] = useState(false);
   const [today, setToday] = useState("");
@@ -47,8 +48,10 @@ export default function TimetablePage() {
   );
   const breaks: Break[] = useMemo(() => {
     const seen = new Set<string>();
-    return progression.flatMap((p) => p.breaks || []).filter((b) => (seen.has(b.from + b.to) ? false : (seen.add(b.from + b.to), true)));
-  }, [progression]);
+    return [...progression.flatMap((p) => p.breaks || []), ...noTeachingBreaks(calendar)].filter((b) =>
+      seen.has(b.from + b.to) ? false : (seen.add(b.from + b.to), true)
+    );
+  }, [progression, calendar]);
 
   const periods = useMemo(() => {
     const extra = tt.slots.map((x) => x.periodTime).filter((p) => !TIMETABLE_PERIODS.some((q) => periodStart(q) === periodStart(p)));
@@ -205,7 +208,7 @@ export default function TimetablePage() {
             </label>
           </div>
           <p className="text-[11px] font-medium text-gray-500">
-            العطل المسجلة في التدرج السنوي تُستثنى تلقائياً ({breaks.length}). أضف هنا ما سواها: غياب، عطلة مرضية، إضراب، أيام الامتحانات...
+            العطل المسجلة في التدرج السنوي وأيام التكوين في الرزنامة تُستثنى تلقائياً. أضف هنا ما سواها: غياب، عطلة مرضية، إضراب، أيام الامتحانات...
           </p>
           {tt.offDays.map((o, i) => (
             <div key={i} className="flex flex-wrap items-center gap-1.5 text-xs">

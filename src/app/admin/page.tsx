@@ -80,6 +80,7 @@ import { inputCss } from "@/components/admin/inputCss";
 import { HistoryPanel } from "@/components/admin/HistoryPanel";
 import { AlertsPanel } from "@/components/admin/AlertsPanel";
 import { PushPanel } from "@/components/admin/PushPanel";
+import { PrivacyToggle } from "@/components/admin/PrivacyToggle";
 import { BulkUpload } from "@/components/admin/BulkUpload";
 import { EditSummonsModal, DeleteSummonsModal, EditHonorModal, DeleteHonorModal, EditPenaltyModal, DeletePenaltyModal } from "@/components/admin/RecordModals";
 
@@ -1455,6 +1456,27 @@ function Dashboard({ onLogout }: { onLogout: () => void }) {
           </Link>
 
           <Link
+            href="/admin/diary/calendar"
+            className="p-3 rounded-2xl bg-gradient-to-r from-emerald-50 to-white border-2 border-emerald-200 hover:border-emerald-300 text-emerald-950 flex items-center justify-between gap-2 transition group shadow-2xs active:scale-[0.99]"
+          >
+            <div className="flex items-center gap-2.5 min-w-0">
+              <span className="w-8 h-8 rounded-xl bg-emerald-700 text-white flex items-center justify-center text-sm font-black shrink-0 shadow-xs">
+                📆
+              </span>
+              <div className="min-w-0">
+                <div className="text-xs font-black text-slate-900 group-hover:text-emerald-700 transition truncate flex items-center gap-1.5">
+                  <span>الرزنامة التنظيمية</span>
+                  <span className="text-[9px] bg-emerald-600 text-white font-black px-1.5 py-0.2 rounded-full">جديد</span>
+                </div>
+                <div className="text-[10px] text-slate-500 font-medium truncate">
+                  التكوين، العطل، الفروض، المرافقة في تقويم واحد • التعارضات • طباعة
+                </div>
+              </div>
+            </div>
+            <ExternalLink className="w-4 h-4 text-emerald-600 shrink-0" />
+          </Link>
+
+          <Link
             href="/admin/diary/timetable"
             className="p-3 rounded-2xl bg-gradient-to-r from-orange-50 to-white border-2 border-orange-200 hover:border-orange-300 text-orange-950 flex items-center justify-between gap-2 transition group shadow-2xs active:scale-[0.99]"
           >
@@ -2497,6 +2519,7 @@ function Dashboard({ onLogout }: { onLogout: () => void }) {
       ) : mainTab === "summons" ? (
         /* ==================== 2. تبويب أولياء أود استقبالهم ==================== */
         <div className="space-y-4">
+          <PrivacyToggle field="maskSummons" />
           {/* نموذج إضافة ولي تلميذ للاستقبال */}
           <form
             onSubmit={addSummons}
@@ -2719,6 +2742,7 @@ function Dashboard({ onLogout }: { onLogout: () => void }) {
       ) : mainTab === "honors" ? (
         /* ==================== 3. تبويب لوحة الشرف ==================== */
         <div className="space-y-4">
+          <PrivacyToggle field="maskHonors" />
           {/* نموذج إضافة تلميذ إلى لوحة الشرف */}
           <form
             onSubmit={addHonor}

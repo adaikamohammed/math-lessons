@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getLessonsData, saveLessonsData } from "@/lib/storage";
 import { verifyAdminSession } from "@/lib/auth";
 import { HonorStudent } from "@/lib/types";
+import { maskList, privacyOf } from "@/lib/privacy";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -20,6 +21,9 @@ export async function GET(req: NextRequest) {
 
   // بدون ترتيب تراتبي تفضيلي (المستخدم طلب: "بدون ترتيب")
   // نتركهم ككوكبة واحدة متألقة
+
+  const isAdmin = await verifyAdminSession();
+  honors = isAdmin ? honors : maskList(honors, privacyOf(data.publicPrivacy).maskHonors);
 
   return NextResponse.json(
     { honors },

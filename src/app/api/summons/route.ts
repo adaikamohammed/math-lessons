@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getLessonsData, saveLessonsData } from "@/lib/storage";
 import { verifyAdminSession } from "@/lib/auth";
 import { ParentSummons } from "@/lib/types";
+import { maskList, privacyOf } from "@/lib/privacy";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -18,8 +19,12 @@ export async function GET(_req: NextRequest) {
     return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
   });
 
+  // للزوار: الاسم + الحرف الأول من اللقب (إلا إذا ألغى الأستاذ ذلك)
+  const isAdmin = await verifyAdminSession();
+  const visible = isAdmin ? summons : maskList(summons, privacyOf(data.publicPrivacy).maskSummons);
+
   return NextResponse.json(
-    { summons },
+    { summons: visible },
     {
       headers: {
         "Cache-Control": "no-store, no-cache, must-revalidate, proxy-revalidate",

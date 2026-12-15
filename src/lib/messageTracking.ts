@@ -72,3 +72,29 @@ export function storedCodes(): string[] {
   const list = readJson<{ code?: string }[]>(STORED_CODES_KEY, []);
   return Array.isArray(list) ? list.map((x) => x?.code).filter((c): c is string => typeof c === "string") : [];
 }
+
+// ===== الحماية من الإغراق وانتهاء الرموز القديمة =====
+export const WEAK_CODE_TTL_DAYS = 30;
+export const FLOOD_WINDOW_MS = 10 * 60 * 1000;
+export const FLOOD_MAX_SITEWIDE = 20;
+
+/** رمز قديم قصير (قابل للتخمين) ردّ عليه الأستاذ منذ أكثر من شهر: لا يُعرض محتواه */
+export function isExpiredWeak(m: { trackingCode?: string; reply?: { repliedAt?: string } }, now = Date.now()): boolean {
+  if (!m.trackingCode || isStrongCode(normalizeCode(m.trackingCode))) return false;
+  const t = m.reply?.repliedAt ? Date.parse(m.reply.repliedAt) : NaN;
+  return Number.isFinite(t) && now - t > WEAK_CODE_TTL_DAYS * 86400000;
+}
+
+/** حاجز عام يعمل عبر كل خوادم Vercel لأنه يُحسب من الرسائل المخزنة نفسها */
+export function floodCheck(
+  list: { content: string; createdAt: string }[],
+  content: string,
+  now = Date.now()
+): "flood" | "duplicate" | null {
+  const recent = list.filter((m) => now - Date.parse(m.createdAt) < FLOOD_WINDOW_MS).length;
+  if (recent >= FLOOD_MAX_SITEWIDE) return "flood";
+  const norm = (s: string) => s.replace(/\s+/g, " ").trim();
+  const c = norm(content);
+  if (list.some((m) => now - Date.parse(m.createdAt) < 86400000 && norm(m.content) === c)) return "duplicate";
+  return null;
+}

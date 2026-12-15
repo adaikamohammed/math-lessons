@@ -38,6 +38,7 @@ import { DiaryGate, Toast, useDiary } from "@/components/diary/shared";
 import { ProgressChip } from "@/components/diary/ProgressBadges";
 import { classesOfLevel, compareClass, flatten } from "@/lib/progression";
 import { fillWeek, missingSessions } from "@/lib/timetable";
+import { noTeachingBreaks } from "@/lib/calendar";
 import { levelOfClass } from "@/lib/diary";
 import EntryEditor from "@/components/diary/EntryEditor";
 import WeeklyGrid, { WeeklyPrintTable, type Orientation } from "@/components/diary/WeeklyGrid";
@@ -64,7 +65,7 @@ function pickJusoorEntries(json: unknown): Record<string, unknown>[] {
 
 export default function WeeklyDiaryPage() {
   const diary = useDiary();
-  const { entries, lessons, settings, progression, timetable, status, saving, toast, save, saveSettings, importJusoor, notify } = diary;
+  const { entries, lessons, settings, progression, timetable, calendar, status, saving, toast, save, saveSettings, importJusoor, notify } = diary;
 
   const [today, setToday] = useState("");
   const [refDate, setRefDate] = useState("");
@@ -121,7 +122,7 @@ export default function WeeklyDiaryPage() {
   const slots = useMemo<Slot[]>(() => [...MORNING_SLOTS, ...afternoonSlots(entries)], [entries]);
   const weekCount = Object.values(byDate).reduce((n, l) => n + l.length, 0);
   // من جدول التوقيت: حصص هذا الأسبوع (حتى اليوم) غير المدوّنة
-  const ttBreaks = useMemo(() => progression.flatMap((p) => p.breaks || []), [progression]);
+  const ttBreaks = useMemo(() => [...progression.flatMap((p) => p.breaks || []), ...noTeachingBreaks(calendar)], [progression, calendar]);
   const weekMissing = useMemo(() => {
     if (!timetable || !today) return [];
     const to = week.thursday < today ? week.thursday : today;
@@ -239,6 +240,12 @@ export default function WeeklyDiaryPage() {
               className="flex items-center gap-1.5 rounded-xl border border-gray-200 bg-white px-3 py-2 text-xs font-black text-gray-700 hover:bg-gray-50"
             >
               🕘 جدول التوقيت
+            </Link>
+            <Link
+              href="/admin/diary/calendar"
+              className="flex items-center gap-1.5 rounded-xl border border-gray-200 bg-white px-3 py-2 text-xs font-black text-gray-700 hover:bg-gray-50"
+            >
+              📆 الرزنامة
             </Link>
             <button
               type="button"

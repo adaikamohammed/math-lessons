@@ -7,6 +7,7 @@ import type { DiarySettings, MonthlyPlan, ProgressionPlan, WeeklyDiaryEntry } fr
 import type { InternshipNotebook } from "@/lib/internship";
 import type { ReadinessChecks } from "@/lib/readiness";
 import type { Timetable } from "@/lib/timetable";
+import type { OrgCalendar } from "@/lib/calendar";
 
 // أصناف Tailwind كاملة (لا تُركّب ديناميكياً حتى لا يحذفها المترجم)
 export const CLASS_COLORS: Record<ClassColorKey, { card: string; badge: string }> = {
@@ -38,6 +39,7 @@ type DiaryPayload = { entries: WeeklyDiaryEntry[]; settings: DiarySettings; less
   internship?: InternshipNotebook | null;
   readiness?: ReadinessChecks;
   timetable?: Timetable | null;
+  calendar?: OrgCalendar | null;
 };
 
 /** تحميل الدفتر وحفظه (تحديث متفائل ثم اعتماد ما يرده الخادم) */
@@ -50,6 +52,7 @@ export function useDiary() {
   const [internship, setInternship] = useState<InternshipNotebook | null>(null);
   const [readiness, setReadiness] = useState<ReadinessChecks>({});
   const [timetable, setTimetable] = useState<Timetable | null>(null);
+  const [calendar, setCalendar] = useState<OrgCalendar | null>(null);
   const [status, setStatus] = useState<"loading" | "ready" | "unauthorized" | "error">("loading");
   const [saving, setSaving] = useState(false);
   const [toast, setToast] = useState<{ ok: boolean; text: string } | null>(null);
@@ -63,6 +66,7 @@ export function useDiary() {
     setInternship(p.internship || null);
     setReadiness(p.readiness || {});
     setTimetable(p.timetable || null);
+    setCalendar(p.calendar || null);
   }, []);
 
   const notify = useCallback((ok: boolean, text: string) => {
@@ -128,6 +132,7 @@ export function useDiary() {
 
   const saveMonthly = useCallback((plan: MonthlyPlan) => send("PUT", { monthly: plan }, "تم حفظ المخطط الشهري ✅"), [send]);
   const saveInternship = useCallback((nb: InternshipNotebook) => send("PUT", { internship: nb }, "تم حفظ دفتر التربص ✅"), [send]);
+  const saveCalendar = useCallback((c: OrgCalendar, ok = "تم حفظ الرزنامة ✅") => send("PUT", { calendar: c }, ok), [send]);
   const saveTimetable = useCallback((t: Timetable) => send("PUT", { timetable: t }, "تم حفظ جدول التوقيت ✅"), [send]);
   const saveReadiness = useCallback((c: ReadinessChecks) => send("PUT", { readiness: c }, "تم الحفظ ✅"), [send]);
 
@@ -140,6 +145,7 @@ export function useDiary() {
     internship,
     readiness,
     timetable,
+    calendar,
     status,
     saving,
     toast,
@@ -152,6 +158,7 @@ export function useDiary() {
     saveInternship,
     saveReadiness,
     saveTimetable,
+    saveCalendar,
   };
 }
 

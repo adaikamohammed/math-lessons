@@ -389,10 +389,12 @@ export type LessonsData = {
   gradesViews?: import("./gradesViews").GradesViewsState; // عدّاد اطلاع الأولياء (بلا أسماء)
   weeklyDiary?: WeeklyDiaryEntry[]; // الدفتر الأسبوعي: حصة لكل (تاريخ، توقيت، فوج) — خاص بالأستاذ
   diarySettings?: DiarySettings; // ترويسة طباعة الدفترين
+  publicPrivacy?: import("./privacy").PublicPrivacy; // إخفاء ألقاب التلاميذ في الصفحات العامة
   publicStats?: import("./publicStats").PublicStatsSettings; // صفحة مستوى الأفواج العامة (أرقام مجمّعة فقط)
   progression?: ProgressionPlan[]; // التدرج السنوي لكل مستوى — خاص بالأستاذ
   monthlyPlans?: MonthlyPlan[]; // المخطط الشهري (تعديلات الأستاذ على ما يُشتق من التدرج)
   internship?: import("./internship").InternshipNotebook; // دفتر التربص — خاص بالأستاذ
+  diaryCalendar?: import("./calendar").OrgCalendar; // الرزنامة التنظيمية (التكوين، العطل، المواعيد)
   diaryTimetable?: import("./timetable").Timetable; // جدول التوقيت الأسبوعي للأستاذ
   diaryReadiness?: import("./readiness").ReadinessChecks; // جاهزية الملف: البنود الورقية التي يؤشّرها الأستاذ
 };
