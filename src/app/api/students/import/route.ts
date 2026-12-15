@@ -46,57 +46,15 @@ export async function POST(req: NextRequest) {
 
   try {
     const body = await req.json();
-    const { rawJson, studentsList, gradesList, mode = "merge" } = body;
-
-    let parsedPayload: any = null;
-    if (rawJson) {
-      if (typeof rawJson === "string") {
-        try {
-          parsedPayload = JSON.parse(rawJson);
-        } catch {
-          return NextResponse.json(
-            { error: "صيغة ملف JSON غير صحيحة. يرجى التأكد من نسخ النص كاملاً." },
-            { status: 400 }
-          );
-        }
-      } else {
-        parsedPayload = rawJson;
-      }
-    }
+    const { studentsList, gradesList, mode = "merge" } = body;
 
     const currentData = await getLessonsData();
     let currentRoster = mode === "replace" ? [] : [...(currentData.studentRoster || [])];
     let currentGrades = [...(currentData.gradebookRecords || [])];
 
-    // استخراج قائمة التلاميذ المحتملة من مختلف الصيغ المعتمدة في جسور
-    const incomingStudents: any[] = [];
-    if (Array.isArray(studentsList)) {
-      incomingStudents.push(...studentsList);
-    } else if (parsedPayload) {
-      if (Array.isArray(parsedPayload)) {
-        incomingStudents.push(...parsedPayload);
-      } else if (Array.isArray(parsedPayload.studentRoster)) {
-        incomingStudents.push(...parsedPayload.studentRoster);
-      } else if (Array.isArray(parsedPayload.students)) {
-        incomingStudents.push(...parsedPayload.students);
-      } else if (Array.isArray(parsedPayload.data?.students)) {
-        incomingStudents.push(...parsedPayload.data.students);
-      }
-    }
-
-    // استخراج سجلات النقاط المحتملة إن وجدت في الملف
-    const incomingGrades: any[] = [];
-    if (Array.isArray(gradesList)) {
-      incomingGrades.push(...gradesList);
-    } else if (parsedPayload) {
-      if (Array.isArray(parsedPayload.gradebookRecords)) {
-        incomingGrades.push(...parsedPayload.gradebookRecords);
-      } else if (Array.isArray(parsedPayload.grades)) {
-        incomingGrades.push(...parsedPayload.grades);
-      } else if (Array.isArray(parsedPayload.data?.gradebookRecords)) {
-        incomingGrades.push(...parsedPayload.data.gradebookRecords);
-      }
-    }
+    // تعديلات قائمة التلاميذ من صفحة الإدارة (لا استيراد من جسور: التلاميذ مسجلون في الموقع)
+    const incomingStudents: any[] = Array.isArray(studentsList) ? studentsList : [];
+    const incomingGrades: any[] = Array.isArray(gradesList) ? gradesList : [];
 
     let addedStudentsCount = 0;
     let updatedStudentsCount = 0;

@@ -3,6 +3,7 @@ import { levelOfClass } from "./diary";
 import type { InternshipNotebook } from "./internship";
 import { isClassSession, textbookRows } from "./textbook";
 import type { MonthlyPlan, ProgressionPlan, WeeklyDiaryEntry } from "./types";
+import { checkStart, missingSessions, type Timetable } from "./timetable";
 
 export type ManualCheck = { done: boolean; at: string };
 export type ReadinessChecks = Record<string, ManualCheck>;
@@ -51,12 +52,24 @@ export function readinessItems(input: {
   checks: ReadinessChecks;
   today: string; // YYYY-MM-DD
   isTrainee?: boolean;
+  timetable?: Timetable | null;
 }): ReadinessItem[] {
   const { entries, progression, monthlyPlans, internship, checks, today } = input;
   const teaching = entries.filter(isClassSession);
   const classes = [...new Set(teaching.map((e) => e.className))];
   const levels = [...new Set(classes.map(levelOfClass).filter((x): x is number => x !== null))].sort();
   const items: ReadinessItem[] = [];
+
+  // جدول التوقيت
+  const tt = input.timetable;
+  items.push({
+    id: "timetable",
+    title: "جدول التوقيت",
+    group: "الوثائق التربوية",
+    status: tt?.slots.length ? "ready" : "missing",
+    detail: tt?.slots.length ? `${tt.slots.filter((x) => x.kind !== "remedial").length} ساعة أسبوعياً` : "لم يُحفظ بعد",
+    href: "/admin/diary/timetable",
+  });
 
   // التدرج السنوي: خطة لكل مستوى يدرّسه
   const planned = levels.filter((l) => progression.some((p) => p.level === l && p.sections.some((s) => s.resources.length)));
@@ -84,12 +97,17 @@ export function readinessItems(input: {
   // الدفتر اليومي: حصص الأيام السبعة الأخيرة مسجلة؟
   const recent = teaching.filter((e) => e.date <= today && daysBetween(e.date, today) <= 7);
   const last = teaching.filter((e) => e.date <= today).map((e) => e.date).sort().pop();
+  const gaps = tt?.slots.length
+    ? missingSessions(tt, entries, checkStart(tt, entries, today), today, progression.flatMap((p) => p.breaks || [])).length
+    : 0;
   items.push({
     id: "daily",
     title: "الدفتر اليومي",
     group: "الوثائق التربوية",
-    status: recent.length ? "ready" : last ? "partial" : "missing",
-    detail: last ? `آخر حصة مسجلة: ${dmy(last)} — ${recent.length} حصة في آخر 7 أيام` : "لا حصص مسجلة",
+    status: recent.length && !gaps ? "ready" : last ? "partial" : "missing",
+    detail: last
+      ? `آخر حصة مسجلة: ${dmy(last)} — ${recent.length} حصة في آخر 7 أيام${gaps ? ` — ${gaps} حصة من الجدول غير مدوّنة` : ""}`
+      : "لا حصص مسجلة",
     href: "/admin/diary/daily",
   });
 

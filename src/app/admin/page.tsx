@@ -1452,6 +1452,27 @@ function Dashboard({ onLogout }: { onLogout: () => void }) {
           </Link>
 
           <Link
+            href="/admin/diary/timetable"
+            className="p-3 rounded-2xl bg-gradient-to-r from-orange-50 to-white border-2 border-orange-200 hover:border-orange-300 text-orange-950 flex items-center justify-between gap-2 transition group shadow-2xs active:scale-[0.99]"
+          >
+            <div className="flex items-center gap-2.5 min-w-0">
+              <span className="w-8 h-8 rounded-xl bg-orange-700 text-white flex items-center justify-center text-sm font-black shrink-0 shadow-xs">
+                🕘
+              </span>
+              <div className="min-w-0">
+                <div className="text-xs font-black text-slate-900 group-hover:text-orange-700 transition truncate flex items-center gap-1.5">
+                  <span>جدول التوقيت</span>
+                  <span className="text-[9px] bg-orange-600 text-white font-black px-1.5 py-0.2 rounded-full">جديد</span>
+                </div>
+                <div className="text-[10px] text-slate-500 font-medium truncate">
+                  الحصص المنتظرة • تنبيه بما لم يُدوَّن • ملء الأسبوع بنقرة
+                </div>
+              </div>
+            </div>
+            <ExternalLink className="w-4 h-4 text-orange-600 shrink-0" />
+          </Link>
+
+          <Link
             href="/admin/diary/textbook"
             className="p-3 rounded-2xl bg-gradient-to-r from-cyan-50 to-white border-2 border-cyan-200 hover:border-cyan-300 text-cyan-950 flex items-center justify-between gap-2 transition group shadow-2xs active:scale-[0.99]"
           >
@@ -1567,10 +1588,10 @@ function Dashboard({ onLogout }: { onLogout: () => void }) {
               </span>
               <div className="min-w-0">
                 <div className="text-xs font-black text-slate-900 group-hover:text-emerald-700 transition truncate">
-                  إدارة الأفواج واستيراد جسور
+                  إدارة الأفواج والتلاميذ
                 </div>
                 <div className="text-[10px] text-slate-500 font-medium truncate">
-                  رفع قوائم 1م1، 1م2، 1م3، 2م3 وتواريخ الميلاد
+                  قوائم 1م1، 1م2، 1م3، 2م3 • تعديل وتصدير Excel
                 </div>
               </div>
             </div>

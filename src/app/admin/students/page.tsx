@@ -10,7 +10,7 @@ import {
   Trash2,
   Edit2,
   Upload,
-  Download,
+
   Search,
   CheckCircle2,
   AlertCircle,
@@ -24,7 +24,7 @@ import {
   Check,
   Filter,
   Eye,
-  FileUp,
+
   CheckSquare,
   Square,
   ArrowRightLeft,
@@ -63,38 +63,6 @@ export function normalizeClassName(raw?: string): TeacherClass {
     return "2م3";
   }
   return "1م1";
-}
-
-// دالة لمعالجة وتوحيد تواريخ الإكسل بمختلف الصيغ (Serial number, DD/MM/YYYY, YYYY-MM-DD)
-function parseExcelDate(val: any): string {
-  if (!val) return "";
-  if (typeof val === "number") {
-    try {
-      const date = new Date(Math.round((val - 25569) * 86400 * 1000));
-      const y = date.getUTCFullYear();
-      const m = String(date.getUTCMonth() + 1).padStart(2, "0");
-      const d = String(date.getUTCDate()).padStart(2, "0");
-      if (y > 1990 && y < 2030) return `${y}-${m}-${d}`;
-    } catch {
-      // fallback
-    }
-  }
-  const str = String(val).trim();
-  const dmyMatch = str.match(/^(\d{1,2})[\/\-\.](\d{1,2})[\/\-\.](\d{4})$/);
-  if (dmyMatch) {
-    const d = dmyMatch[1].padStart(2, "0");
-    const m = dmyMatch[2].padStart(2, "0");
-    const y = dmyMatch[3];
-    return `${y}-${m}-${d}`;
-  }
-  const ymdMatch = str.match(/^(\d{4})[\/\-\.](\d{1,2})[\/\-\.](\d{1,2})$/);
-  if (ymdMatch) {
-    const y = ymdMatch[1];
-    const m = ymdMatch[2].padStart(2, "0");
-    const d = ymdMatch[3].padStart(2, "0");
-    return `${y}-${m}-${d}`;
-  }
-  return str;
 }
 
 // دالة لتطبيع الحروف العربية للترتيب الأبجدي الدقيق
@@ -149,25 +117,18 @@ export default function AdminStudentsPage() {
   const [targetMoveClass, setTargetMoveClass] = useState<TeacherClass>("1م1");
 
   // حالة نافذة معاينة واستيراد ملف Excel
-  const [showExcelModal, setShowExcelModal] = useState(false);
-  const [excelPreviewRows, setExcelPreviewRows] = useState<StudentRosterItem[]>([]);
-  const [excelFileName, setExcelFileName] = useState("");
-  const [importMode, setImportMode] = useState<"merge" | "replace">("merge");
-  const [importLoading, setImportLoading] = useState(false);
-  const [isDragOver, setIsDragOver] = useState(false);
 
   // قفل تمرير خلفية الصفحة عندما تكون أي نافذة منبثقة مفتوحة لتظهر أمام الأستاذ مباشرة
   useEffect(() => {
-    if (showAddModal || showMoveModal || showExcelModal) {
+    if (showAddModal || showMoveModal) {
       const orig = document.body.style.overflow;
       document.body.style.overflow = "hidden";
       return () => {
         document.body.style.overflow = orig;
       };
     }
-  }, [showAddModal, showMoveModal, showExcelModal]);
+  }, [showAddModal, showMoveModal]);
 
-  const fileInputRef = useRef<HTMLInputElement>(null);
 
   // إظهار تنبيه مؤقت
   const notify = (type: "ok" | "err", text: string) => {
@@ -612,240 +573,6 @@ export default function AdminStudentsPage() {
   };
 
   // معالجة ملف الإكسل
-  const handleProcessExcelBuffer = (buffer: ArrayBuffer, fileName: string) => {
-    try {
-      const workbook = XLSX.read(buffer, { type: "array" });
-      const firstSheetName = workbook.SheetNames[0];
-      if (!firstSheetName) {
-        notify("err", "ملف الإكسل فارغ ولا يحتوي على أوراق عمل!");
-        return;
-      }
-      const worksheet = workbook.Sheets[firstSheetName];
-      const rawRows: any[] = XLSX.utils.sheet_to_json(worksheet, { defval: "" });
-
-      if (!rawRows || rawRows.length === 0) {
-        notify("err", "لم يتم العثور على أي بيانات داخل ملف الإكسل!");
-        return;
-      }
-
-      const parsedStudents: StudentRosterItem[] = [];
-
-      rawRows.forEach((row, idx) => {
-        const nameKey = Object.keys(row).find((k) => {
-          const lk = k.trim().toLowerCase();
-          return (
-            lk.includes("اسم") ||
-            lk.includes("لقب") ||
-            lk.includes("تلميذ") ||
-            lk === "name" ||
-            lk === "fullname" ||
-            lk === "nom"
-          );
-        });
-        const studentNameVal = nameKey ? String(row[nameKey]).trim() : "";
-        if (!studentNameVal) return;
-
-        const classKey = Object.keys(row).find((k) => {
-          const lk = k.trim().toLowerCase();
-          return lk.includes("قسم") || lk.includes("فوج") || lk.includes("صف") || lk === "class" || lk === "classe";
-        });
-        let rawClassVal = classKey ? String(row[classKey]).trim() : "";
-        if (!rawClassVal) {
-          rawClassVal = selectedClass !== "all" ? selectedClass : "1م1";
-        }
-        const classVal = normalizeClassName(rawClassVal);
-
-        const subgroupKey = Object.keys(row).find((k) => {
-          const lk = k.trim().toLowerCase();
-          return (
-            (lk.includes("فوج") && lk.includes("فرعي")) ||
-            lk.includes("مجموعة") ||
-            lk === "group" ||
-            lk === "subgroup" ||
-            lk === "groupe"
-          );
-        });
-        let groupVal: "فوج 1" | "فوج 2" = "فوج 1";
-        if (subgroupKey) {
-          const subText = String(row[subgroupKey]).trim();
-          if (subText.includes("2") || subText.includes("٢")) groupVal = "فوج 2";
-        }
-
-        const birthKey = Object.keys(row).find((k) => {
-          const lk = k.trim().toLowerCase();
-          return (
-            lk.includes("ميلاد") ||
-            lk.includes("تاريخ") ||
-            lk === "dob" ||
-            lk === "birthdate" ||
-            lk.includes("naissance")
-          );
-        });
-        const birthVal = birthKey ? parseExcelDate(row[birthKey]) : "";
-
-        const genderKey = Object.keys(row).find((k) => {
-          const lk = k.trim().toLowerCase();
-          return lk.includes("جنس") || lk.includes("نوع") || lk === "gender" || lk === "sexe" || lk === "sex";
-        });
-        let genderVal: "M" | "F" = "M";
-        if (genderKey) {
-          const gText = String(row[genderKey]).trim().toLowerCase();
-          if (gText.includes("أنثى") || gText.includes("بنت") || gText === "f" || gText === "female") {
-            genderVal = "F";
-          }
-        }
-
-        const repeaterKey = Object.keys(row).find((k) => {
-          const lk = k.trim().toLowerCase();
-          return lk.includes("حالة") || lk.includes("معيد") || lk.includes("إعادة") || lk === "repeater" || lk === "redoublant";
-        });
-        let isRepeaterVal = false;
-        if (repeaterKey) {
-          const rText = String(row[repeaterKey]).trim().toLowerCase();
-          if (rText.includes("معيد") || rText === "نعم" || rText === "true" || rText === "1" || rText === "oui") {
-            isRepeaterVal = true;
-          }
-        }
-
-        const phoneKey = Object.keys(row).find((k) => {
-          const lk = k.trim().toLowerCase();
-          return lk.includes("هاتف") || lk.includes("جوال") || lk === "phone" || lk === "tel" || lk === "telephone";
-        });
-        const phoneVal = phoneKey ? String(row[phoneKey]).trim() : "";
-
-        parsedStudents.push({
-          id: `excel_${Date.now()}_${idx}_${Math.random().toString(36).substring(2, 6)}`,
-          studentName: studentNameVal,
-          className: classVal,
-          groupName: groupVal,
-          birthDate: birthVal,
-          gender: genderVal,
-          isRepeater: isRepeaterVal,
-          parentPhone: phoneVal,
-        });
-      });
-
-      if (parsedStudents.length === 0) {
-        notify("err", "لم يتم التعرف على أسماء التلاميذ في ملف الإكسل. يرجى مراجعة رؤوس الأعمدة!");
-        return;
-      }
-
-      setExcelPreviewRows(parsedStudents);
-      setExcelFileName(fileName);
-      setShowExcelModal(true);
-    } catch (err: any) {
-      console.error(err);
-      notify("err", `حدث خطأ أثناء قراءة ملف الإكسل: ${err.message || "تنسيق غير مدعوم"}`);
-    }
-  };
-
-  const handleFileInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = (event) => {
-      const buffer = event.target?.result as ArrayBuffer;
-      handleProcessExcelBuffer(buffer, file.name);
-    };
-    reader.readAsArrayBuffer(file);
-    e.target.value = "";
-  };
-
-  const handleDrop = (e: React.DragEvent<HTMLDivElement>) => {
-    e.preventDefault();
-    setIsDragOver(false);
-    const file = e.dataTransfer.files?.[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = (event) => {
-      const buffer = event.target?.result as ArrayBuffer;
-      handleProcessExcelBuffer(buffer, file.name);
-    };
-    reader.readAsArrayBuffer(file);
-  };
-
-  const handleConfirmExcelImport = async () => {
-    if (excelPreviewRows.length === 0) return;
-    setImportLoading(true);
-
-    try {
-      const res = await fetch("/api/students/import", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          studentsList: excelPreviewRows,
-          mode: importMode,
-        }),
-      });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "فشل حفظ بيانات الإكسل");
-
-      notify("ok", `🎉 تم استيراد وحفظ ${excelPreviewRows.length} تلميذاً بنجاح في قاعدة البيانات!`);
-      setShowExcelModal(false);
-      setExcelPreviewRows([]);
-      fetchRoster();
-    } catch (err: any) {
-      notify("err", err.message || "حدث خطأ أثناء الحفظ");
-    } finally {
-      setImportLoading(false);
-    }
-  };
-
-  // تنزيل نموذج فارغ للتسجيل
-  const handleDownloadBlankTemplate = () => {
-    const sampleData = [
-      {
-        "الرقم": 1,
-        "الاسم واللقب": "محمد بن أحمد",
-        "القسم": "1م1",
-        "الفوج الفرعي": "فوج 1",
-        "تاريخ الميلاد": "2012-05-14",
-        "الجنس": "ذكر",
-        "الحالة": "جديد",
-        "هاتف الولي": "0661234567",
-        "ملاحظات": "",
-      },
-      {
-        "الرقم": 2,
-        "الاسم واللقب": "فاطمة الزهراء علي",
-        "القسم": "1م2",
-        "الفوج الفرعي": "فوج 2",
-        "تاريخ الميلاد": "2012-09-21",
-        "الجنس": "أنثى",
-        "الحالة": "جديد",
-        "هاتف الولي": "0669876543",
-        "ملاحظات": "",
-      },
-      {
-        "الرقم": 3,
-        "الاسم واللقب": "أمين باهي",
-        "القسم": "1م3",
-        "الفوج الفرعي": "فوج 1",
-        "تاريخ الميلاد": "2011-11-03",
-        "الجنس": "ذكر",
-        "الحالة": "معيد",
-        "هاتف الولي": "0665554433",
-        "ملاحظات": "تلميذ معيد",
-      },
-      {
-        "الرقم": 4,
-        "الاسم واللقب": "ياسين شريف",
-        "القسم": "2م3",
-        "الفوج الفرعي": "فوج 2",
-        "تاريخ الميلاد": "2011-03-18",
-        "الجنس": "ذكر",
-        "الحالة": "جديد",
-        "هاتف الولي": "0667778899",
-        "ملاحظات": "",
-      },
-    ];
-
-    const worksheet = XLSX.utils.json_to_sheet(sampleData);
-    const workbook = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(workbook, worksheet, "قائمة التلاميذ");
-    XLSX.writeFile(workbook, "نموذج_تسجيل_التلاميذ_موقع_الرياضيات.xlsx");
-  };
-
   // تصدير القائمة كملف Excel
   const handleExportCurrentRosterExcel = () => {
     const target =
@@ -978,15 +705,6 @@ export default function AdminStudentsPage() {
 
   return (
     <div className="pb-24 pt-3 space-y-4 max-w-6xl mx-auto px-2 sm:px-4" dir="rtl">
-      {/* مدخل رفع ملف الإكسل المخفي */}
-      <input
-        ref={fileInputRef}
-        type="file"
-        accept=".xlsx, .xls, .csv"
-        className="hidden"
-        onChange={handleFileInputChange}
-      />
-
       {/* شريط الإشعارات والتنبيهات */}
       {alertMsg && (
         <div
@@ -1048,28 +766,6 @@ export default function AdminStudentsPage() {
 
           {/* أزرار الإجراءات الرئيسية الملونة */}
           <div className="flex items-center gap-2 flex-wrap">
-            {/* زر رفع ملف الإكسل */}
-            <button
-              onClick={() => fileInputRef.current?.click()}
-              type="button"
-              className="px-3.5 py-2 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-700 hover:from-emerald-700 hover:to-teal-800 text-white text-xs font-black transition shadow-sm flex items-center gap-1.5 cursor-pointer active:scale-95 ring-2 ring-emerald-500/20"
-              title="اضغط لرفع ملف Excel أو CSV لقائمة تلاميذك مباشرة"
-            >
-              <FileUp className="w-4 h-4 text-emerald-200" />
-              <span>📥 رفع ملف Excel</span>
-            </button>
-
-            {/* زر تنزيل نموذج فارغ */}
-            <button
-              onClick={handleDownloadBlankTemplate}
-              type="button"
-              className="px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 text-xs font-bold transition flex items-center gap-1.5 cursor-pointer active:scale-95"
-              title="تنزيل نموذج Excel فارغ معبأ بالعناوين النموذجية لتسجيل التلاميذ"
-            >
-              <Download className="w-3.5 h-3.5 text-slate-500" />
-              <span>نموذج Excel فارغ</span>
-            </button>
-
             {/* زر تصدير القائمة */}
             <button
               onClick={handleExportCurrentRosterExcel}
@@ -1428,46 +1124,9 @@ export default function AdminStudentsPage() {
 
         {/* ─── منطقة الإفلات السريع إذا كان الفوج فارغاً ─── */}
         {filteredRoster.length === 0 && !loading && (
-          <div
-            onDragOver={(e) => {
-              e.preventDefault();
-              setIsDragOver(true);
-            }}
-            onDragLeave={() => setIsDragOver(false)}
-            onDrop={handleDrop}
-            className={`m-6 p-8 rounded-3xl border-2 border-dashed text-center transition-all ${
-              isDragOver
-                ? "border-emerald-500 bg-emerald-50/50 scale-[1.01]"
-                : "border-slate-300 bg-slate-50/50 hover:bg-slate-50"
-            }`}
-          >
-            <div className="w-16 h-16 rounded-3xl bg-emerald-100 text-emerald-700 flex items-center justify-center mx-auto mb-3 shadow-2xs">
-              <FileUp className="w-8 h-8" />
-            </div>
-            <h3 className="text-sm font-black text-slate-900 mb-1">
-              لا توجد أسماء تلاميذ معروضة في هذا الفوج حالياً
-            </h3>
-            <p className="text-xs text-slate-500 font-bold max-w-md mx-auto mb-4">
-              اسحب وأفلت ملف إكسل (XLSX / XLS / CSV) هنا مباشرة، أو اضغط على الزر أدناه لتصفح ملف التلاميذ من جهازك
-            </p>
-            <div className="flex items-center justify-center gap-2 flex-wrap">
-              <button
-                onClick={() => fileInputRef.current?.click()}
-                type="button"
-                className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black shadow-xs transition active:scale-95 flex items-center gap-2"
-              >
-                <FileUp className="w-4 h-4" />
-                <span>اختيار ملف Excel من جهازك</span>
-              </button>
-              <button
-                onClick={handleDownloadBlankTemplate}
-                type="button"
-                className="px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-slate-700 text-xs font-bold hover:bg-slate-100 transition flex items-center gap-1.5"
-              >
-                <Download className="w-4 h-4 text-slate-500" />
-                <span>تحميل نموذج فارغ للتعبئة</span>
-              </button>
-            </div>
+          <div className="m-6 p-8 rounded-3xl border-2 border-dashed border-slate-300 bg-slate-50/50 text-center">
+            <h3 className="text-sm font-black text-slate-900 mb-1">لا توجد أسماء تلاميذ معروضة هنا</h3>
+            <p className="text-xs text-slate-500 font-bold">غيّر الفوج أو البحث، أو أضف تلميذاً بزر «إضافة تلميذ».</p>
           </div>
         )}
 
@@ -2091,165 +1750,6 @@ export default function AdminStudentsPage() {
               >
                 <Check className="w-4 h-4" />
                 <span>تأكيد النقل إلى فوج {targetMoveClass}</span>
-              </button>
-            </div>
-          </div>
-        </div>,
-        document.body
-      )}
-
-      {/* ─── نافذة معاينة وتأكيد استيراد ملف Excel (Portaled to Document Body) ─── */}
-      {mounted && showExcelModal && createPortal(
-        <div
-          className="fixed inset-0 z-[9999] bg-slate-950/75 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 overflow-y-auto animate-in fade-in duration-150"
-          onClick={(e) => {
-            if (e.target === e.currentTarget) setShowExcelModal(false);
-          }}
-        >
-          <div
-            className="bg-white rounded-3xl max-w-2xl w-full shadow-2xl border border-slate-200 my-auto max-h-[90vh] flex flex-col overflow-hidden text-right"
-            dir="rtl"
-          >
-            {/* Header */}
-            <div className="flex items-center justify-between p-4 sm:px-5 sm:py-3.5 border-b border-slate-100 bg-slate-50/80 shrink-0">
-              <div className="flex items-center gap-2">
-                <div className="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-800 flex items-center justify-center">
-                  <FileSpreadsheet className="w-5 h-5" />
-                </div>
-                <div>
-                  <h3 className="text-sm sm:text-base font-black text-slate-900">
-                    معاينة استيراد ملف Excel
-                  </h3>
-                  <p className="text-xs text-slate-500 font-bold truncate max-w-xs sm:max-w-md">
-                    الملف: <span className="font-mono text-emerald-700">{excelFileName}</span>
-                  </p>
-                </div>
-              </div>
-              <button
-                type="button"
-                onClick={() => setShowExcelModal(false)}
-                className="w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-500 transition cursor-pointer"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-
-            {/* Scrollable Content */}
-            <div className="flex-1 overflow-y-auto p-4 sm:p-5 space-y-3.5 text-xs">
-              {/* ملخص البيانات المقروءة */}
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center text-xs">
-                <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
-                  <span className="text-slate-500 block text-[11px] font-bold">التلاميذ المكتشفون</span>
-                  <strong className="text-emerald-700 text-base font-mono font-black">
-                    {excelPreviewRows.length}
-                  </strong>
-                </div>
-                <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
-                  <span className="text-slate-500 block text-[11px] font-bold">الأقسام المكتشفة</span>
-                  <strong className="text-slate-800 text-xs font-mono font-black">
-                    {Array.from(new Set(excelPreviewRows.map((r) => r.className))).join("، ") || "1م1"}
-                  </strong>
-                </div>
-                <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
-                  <span className="text-slate-500 block text-[11px] font-bold">ذكور / إناث</span>
-                  <strong className="text-blue-700 text-xs font-bold">
-                    {excelPreviewRows.filter((r) => r.gender === "M").length} ذ /{" "}
-                    {excelPreviewRows.filter((r) => r.gender === "F").length} أ
-                  </strong>
-                </div>
-                <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
-                  <span className="text-slate-500 block text-[11px] font-bold">فوج 1 / 2</span>
-                  <strong className="text-purple-700 text-xs font-bold">
-                    {excelPreviewRows.filter((r) => r.groupName === "فوج 1").length} ف1 /{" "}
-                    {excelPreviewRows.filter((r) => r.groupName === "فوج 2").length} ف2
-                  </strong>
-                </div>
-              </div>
-
-              {/* وضع الاستيراد */}
-              <div className="flex items-center justify-between p-3 rounded-2xl bg-slate-50 border border-slate-200 text-xs font-bold">
-                <span className="text-slate-700">طريقة الحفظ في الموقع:</span>
-                <div className="flex items-center gap-2">
-                  <label className="flex items-center gap-1.5 cursor-pointer">
-                    <input
-                      type="radio"
-                      name="importMode"
-                      value="merge"
-                      checked={importMode === "merge"}
-                      onChange={() => setImportMode("merge")}
-                      className="accent-emerald-600 cursor-pointer"
-                    />
-                    <span>دمج وتحديث (مستحسن)</span>
-                  </label>
-                  <label className="flex items-center gap-1.5 cursor-pointer text-red-700">
-                    <input
-                      type="radio"
-                      name="importMode"
-                      value="replace"
-                      checked={importMode === "replace"}
-                      onChange={() => setImportMode("replace")}
-                      className="accent-red-600 cursor-pointer"
-                    />
-                    <span>استبدال الكل</span>
-                  </label>
-                </div>
-              </div>
-
-              {/* جدول عينة من الأسطر */}
-              <div className="border border-slate-200 rounded-2xl overflow-hidden max-h-52 overflow-y-auto">
-                <table className="w-full text-right text-xs">
-                  <thead className="bg-slate-100 text-slate-700 font-bold sticky top-0">
-                    <tr>
-                      <th className="py-2 px-3">الاسم واللقب</th>
-                      <th className="py-2 px-3">القسم</th>
-                      <th className="py-2 px-3">الفوج</th>
-                      <th className="py-2 px-3">تاريخ الميلاد</th>
-                      <th className="py-2 px-3">الجنس</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-slate-100">
-                    {excelPreviewRows.slice(0, 10).map((r, i) => (
-                      <tr key={i} className="hover:bg-slate-50">
-                        <td className="py-2 px-3 font-bold text-slate-900">{r.studentName}</td>
-                        <td className="py-2 px-3 font-mono">{r.className}</td>
-                        <td className="py-2 px-3">{r.groupName}</td>
-                        <td className="py-2 px-3 font-mono text-slate-600">{r.birthDate || "-"}</td>
-                        <td className="py-2 px-3">{r.gender === "M" ? "ذكر" : "أنثى"}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-                {excelPreviewRows.length > 10 && (
-                  <div className="py-2 text-center text-[11px] font-bold text-slate-500 bg-slate-50 border-t border-slate-100">
-                    + {excelPreviewRows.length - 10} تلميذاً إضافياً سيتم استيرادهم أيضاً
-                  </div>
-                )}
-              </div>
-            </div>
-
-            {/* Fixed Footer */}
-            <div className="flex items-center justify-end gap-2 p-3 sm:px-5 sm:py-3.5 border-t border-slate-100 bg-slate-50 shrink-0">
-              <button
-                type="button"
-                onClick={() => setShowExcelModal(false)}
-                className="px-4 py-2 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-100 text-xs font-bold transition cursor-pointer"
-              >
-                إلغاء
-              </button>
-              <button
-                type="button"
-                disabled={importLoading}
-                onClick={handleConfirmExcelImport}
-                className="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black transition shadow-xs flex items-center gap-2 disabled:opacity-50 cursor-pointer active:scale-95"
-              >
-                {importLoading ? (
-                  <span>جاري الاستيراد والحفظ...</span>
-                ) : (
-                  <>
-                    <Check className="w-4 h-4" />
-                    <span>تأكيد استيراد {excelPreviewRows.length} تلميذاً الآن</span>
-                  </>
-                )}
               </button>
             </div>
           </div>

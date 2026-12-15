@@ -390,6 +390,7 @@ export type LessonsData = {
   progression?: ProgressionPlan[]; // التدرج السنوي لكل مستوى — خاص بالأستاذ
   monthlyPlans?: MonthlyPlan[]; // المخطط الشهري (تعديلات الأستاذ على ما يُشتق من التدرج)
   internship?: import("./internship").InternshipNotebook; // دفتر التربص — خاص بالأستاذ
+  diaryTimetable?: import("./timetable").Timetable; // جدول التوقيت الأسبوعي للأستاذ
   diaryReadiness?: import("./readiness").ReadinessChecks; // جاهزية الملف: البنود الورقية التي يؤشّرها الأستاذ
 };
 

@@ -39,7 +39,7 @@ const norm = (s: string) =>
 export function isClassSession(e: Pick<WeeklyDiaryEntry, "className" | "lessonTitle" | "sessionType">): boolean {
   if (!/^\s*\d\s*م\s*\d/.test(e.className || "")) return false; // فوج حقيقي مثل 1م2
   const t = norm(`${e.sessionType || ""} ${e.lessonTitle || ""}`);
-  return !/فراغ|شاغره|استقبال|اوليا|مسافر|عطله|غياب الاستاذ/.test(t);
+  return !/فراغ|شاغره|استقبال|اوليا|مسافر|عطله|غياب الاستاذ|اكتب العنوان/.test(t);
 }
 
 /**

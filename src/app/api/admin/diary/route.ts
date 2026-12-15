@@ -5,6 +5,7 @@ import { fromJusoor, mergeImported, sanitizeEntry } from "@/lib/diary";
 import { sanitizeMonthly, sanitizeProgression } from "@/lib/progression";
 import { sanitizeNotebook } from "@/lib/internship";
 import { sanitizeChecks } from "@/lib/readiness";
+import { sanitizeTimetable } from "@/lib/timetable";
 import type { DiarySettings, LessonsData } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
@@ -20,6 +21,7 @@ function payload(data: LessonsData) {
     monthlyPlans: data.monthlyPlans || [],
     internship: data.internship || null,
     readiness: data.diaryReadiness || {},
+    timetable: data.diaryTimetable || null,
     // قائمة دروس المنصة لاقتراح العناوين (حقول الدرس فقط)
     lessons: (data.lessons || []).map((l) => ({
       id: l.id,
@@ -59,7 +61,7 @@ export async function PUT(req: NextRequest) {
   if (!(await verifyAdminSession())) {
     return NextResponse.json({ error: "غير مصرح لك" }, { status: 401 });
   }
-  let body: { upsert?: unknown[]; remove?: unknown[]; settings?: unknown; progression?: unknown; monthly?: unknown; internship?: unknown; readiness?: unknown };
+  let body: { upsert?: unknown[]; remove?: unknown[]; settings?: unknown; progression?: unknown; monthly?: unknown; internship?: unknown; readiness?: unknown; timetable?: unknown };
   try {
     body = await req.json();
   } catch {
@@ -76,7 +78,8 @@ export async function PUT(req: NextRequest) {
   const monthly = body.monthly === undefined ? undefined : sanitizeMonthly(body.monthly);
   const internship = body.internship === undefined ? undefined : sanitizeNotebook(body.internship);
   const readiness = body.readiness === undefined ? undefined : sanitizeChecks(body.readiness);
-  if (monthly === null || internship === null || readiness === null) {
+  const timetable = body.timetable === undefined ? undefined : sanitizeTimetable(body.timetable);
+  if (monthly === null || internship === null || readiness === null || timetable === null) {
     return NextResponse.json({ error: "بيانات غير صالحة" }, { status: 400 });
   }
   const remove = new Set((Array.isArray(body.remove) ? body.remove : []).filter((x): x is string => typeof x === "string"));
@@ -96,6 +99,7 @@ export async function PUT(req: NextRequest) {
   }
   if (internship) data.internship = internship;
   if (readiness) data.diaryReadiness = readiness;
+  if (timetable) data.diaryTimetable = timetable;
   if (progression) {
     data.progression = [...(data.progression || []).filter((p) => p.level !== progression.level), progression].sort((a, b) => a.level - b.level);
   }

@@ -37,6 +37,8 @@ import type { WeeklyDiaryEntry } from "@/lib/types";
 import { DiaryGate, Toast, useDiary } from "@/components/diary/shared";
 import { ProgressChip } from "@/components/diary/ProgressBadges";
 import { classesOfLevel, compareClass, flatten } from "@/lib/progression";
+import { fillWeek, missingSessions } from "@/lib/timetable";
+import { levelOfClass } from "@/lib/diary";
 import EntryEditor from "@/components/diary/EntryEditor";
 import WeeklyGrid, { WeeklyPrintTable, type Orientation } from "@/components/diary/WeeklyGrid";
 import DiaryPrintShell, { SignatureRow } from "@/components/diary/DiaryPrintShell";
@@ -62,7 +64,7 @@ function pickJusoorEntries(json: unknown): Record<string, unknown>[] {
 
 export default function WeeklyDiaryPage() {
   const diary = useDiary();
-  const { entries, lessons, settings, progression, status, saving, toast, save, saveSettings, importJusoor, notify } = diary;
+  const { entries, lessons, settings, progression, timetable, status, saving, toast, save, saveSettings, importJusoor, notify } = diary;
 
   const [today, setToday] = useState("");
   const [refDate, setRefDate] = useState("");
@@ -75,7 +77,8 @@ export default function WeeklyDiaryPage() {
   useEffect(() => {
     const t = ymd(new Date());
     setToday(t);
-    setRefDate(t);
+    const q = new URLSearchParams(window.location.search).get("date");
+    setRefDate(q && /^\d{4}-\d{2}-\d{2}$/.test(q) ? q : t);
     try {
       const o = localStorage.getItem(ORIENTATION_KEY);
       if (o === "days-as-rows" || o === "days-as-cols") setOrientation(o);
@@ -117,6 +120,26 @@ export default function WeeklyDiaryPage() {
 
   const slots = useMemo<Slot[]>(() => [...MORNING_SLOTS, ...afternoonSlots(entries)], [entries]);
   const weekCount = Object.values(byDate).reduce((n, l) => n + l.length, 0);
+  // من جدول التوقيت: حصص هذا الأسبوع (حتى اليوم) غير المدوّنة
+  const ttBreaks = useMemo(() => progression.flatMap((p) => p.breaks || []), [progression]);
+  const weekMissing = useMemo(() => {
+    if (!timetable || !today) return [];
+    const to = week.thursday < today ? week.thursday : today;
+    return to < week.sunday ? [] : missingSessions(timetable, entries, week.sunday, to, ttBreaks);
+  }, [timetable, entries, week, today, ttBreaks]);
+
+  const handleFillFromTimetable = () => {
+    if (!timetable) return notify(false, "أدخل جدول التوقيت أولاً");
+    const titleFor = (c: string) => {
+      const plan = progression.find((p) => p.level === levelOfClass(c));
+      return plan && flatten(plan).length ? compareClass(plan, entries, c, week.sunday).reached?.title : undefined;
+    };
+    const fresh = fillWeek(timetable, entries, week.sunday, titleFor, ttBreaks);
+    if (!fresh.length) return notify(false, "كل خانات هذا الأسبوع مشغولة أو عطلة");
+    if (!window.confirm(`إنشاء ${fresh.length} حصة من جدول التوقيت في الخانات الفارغة؟ العناوين مقترحة من آخر مورد في التدرج، فعدّلها بعد ذلك.`)) return;
+    save(fresh, [], `أُنشئت ${fresh.length} حصة ✅ عدّل عناوينها`);
+  };
+
   const lastWeekCount = useMemo(
     () => entries.filter((e) => e.date >= addDays(week.sunday, -7) && e.date <= addDays(week.sunday, -3)).length,
     [entries, week]
@@ -211,6 +234,20 @@ export default function WeeklyDiaryPage() {
             >
               ✅ جاهزية الملف
             </Link>
+            <Link
+              href="/admin/diary/timetable"
+              className="flex items-center gap-1.5 rounded-xl border border-gray-200 bg-white px-3 py-2 text-xs font-black text-gray-700 hover:bg-gray-50"
+            >
+              🕘 جدول التوقيت
+            </Link>
+            <button
+              type="button"
+              onClick={handleFillFromTimetable}
+              className="flex items-center gap-1.5 rounded-xl border border-gray-200 bg-white px-3 py-2 text-xs font-black text-gray-700 hover:bg-gray-50"
+              title="ينشئ حصص الأسبوع من جدول التوقيت في الخانات الفارغة"
+            >
+              🕘 ملء من الجدول
+            </button>
             <button
               type="button"
               onClick={handleCopyLastWeek}
@@ -305,6 +342,21 @@ export default function WeeklyDiaryPage() {
             </label>
           </div>
         </div>
+
+        {weekMissing.length > 0 && (
+          <Link
+            href="/admin/diary/timetable"
+            className="flex flex-wrap items-center gap-2 rounded-2xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs font-bold text-amber-900 hover:bg-amber-100"
+          >
+            ⚠️ {weekMissing.length} حصة في جدول التوقيت لم تُدوَّن هذا الأسبوع:
+            {weekMissing.slice(0, 6).map((x) => (
+              <span key={x.date + x.periodTime} className="font-black">
+                {dayNameOf(x.date)} {x.periodTime.slice(0, 5)} {x.className}
+              </span>
+            ))}
+            {weekMissing.length > 6 && <span>…</span>}
+          </Link>
+        )}
 
         {progressSummary.length > 0 && (
           <Link

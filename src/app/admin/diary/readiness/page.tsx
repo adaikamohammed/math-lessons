@@ -25,14 +25,14 @@ function Icon({ s }: { s: ReadinessStatus }) {
 }
 
 export default function ReadinessPage() {
-  const { entries, progression, monthlyPlans, internship, readiness, settings, status, saving, toast, saveReadiness, saveSettings } = useDiary();
+  const { entries, progression, monthlyPlans, internship, readiness, timetable, settings, status, saving, toast, saveReadiness, saveSettings } = useDiary();
   const today = ymd(new Date());
   const [trainee, setTrainee] = useState(true);
   const [printing, setPrinting] = useState<null | "list" | "textbooks">(null);
 
   const items = useMemo(
-    () => readinessItems({ entries, progression, monthlyPlans, internship, checks: readiness, today, isTrainee: trainee }),
-    [entries, progression, monthlyPlans, internship, readiness, today, trainee]
+    () => readinessItems({ entries, progression, monthlyPlans, internship, checks: readiness, today, isTrainee: trainee, timetable }),
+    [entries, progression, monthlyPlans, internship, readiness, today, trainee, timetable]
   );
   const score = readinessScore(items);
   const classes = useMemo(() => sortClasses(entries.filter(isClassSession).map((e) => e.className)), [entries]);
