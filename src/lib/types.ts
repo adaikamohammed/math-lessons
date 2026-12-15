@@ -386,6 +386,7 @@ export type LessonsData = {
   gradesViews?: import("./gradesViews").GradesViewsState; // عدّاد اطلاع الأولياء (بلا أسماء)
   weeklyDiary?: WeeklyDiaryEntry[]; // الدفتر الأسبوعي: حصة لكل (تاريخ، توقيت، فوج) — خاص بالأستاذ
   diarySettings?: DiarySettings; // ترويسة طباعة الدفترين
+  publicStats?: import("./publicStats").PublicStatsSettings; // صفحة مستوى الأفواج العامة (أرقام مجمّعة فقط)
 };
 
 /** مرحلة من سيرورة الحصة في الدفتر اليومي */

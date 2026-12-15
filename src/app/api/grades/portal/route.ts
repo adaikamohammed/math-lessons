@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getLessonsData, saveLessonsData } from "@/lib/storage";
 import { verifyAdminSession } from "@/lib/auth";
 import { getGradesPortal, GRADES_PORTAL_MESSAGE_MAX } from "@/lib/gradesPortal";
+import { getPublicStatsSettings } from "@/lib/publicStats";
 import { countSentToday, parseServiceAccount, PUSH_LIMITS, sendPush, validatePush } from "@/lib/fcm";
 
 type PushResult = { status: "sent" | "not_configured" | "limit" | "error"; message: string };
@@ -45,6 +46,8 @@ export async function GET() {
         message: p.message || "",
         showComparison: p.showComparison,
         updatedAt: p.updatedAt || null,
+        // صفحة مستوى الأفواج العامة منشورة؟ (لإظهار رابطها للأولياء)
+        statsOpen: getPublicStatsSettings(data).open,
         isAdmin,
         // للأستاذ فقط: هل يمكن إرسال إشعار عند الفتح
         ...(isAdmin ? { pushConfigured: parseServiceAccount(process.env.FCM_SERVICE_ACCOUNT_JSON) !== null } : {}),

@@ -95,12 +95,12 @@ type LookupResult = {
 
 export default function GradesLookupPage() {
   // حالة فضاء الاستعلام: يغلقه الأستاذ مع ملاحظة (null = قيد التحميل)
-  const [portal, setPortal] = useState<{ open: boolean; message: string; isAdmin: boolean } | null>(null);
+  const [portal, setPortal] = useState<{ open: boolean; message: string; isAdmin: boolean; statsOpen: boolean } | null>(null);
   useEffect(() => {
     fetch("/api/grades/portal", { cache: "no-store" })
       .then((r) => r.json())
-      .then((d) => setPortal({ open: d.open !== false, message: d.message || "", isAdmin: !!d.isAdmin }))
-      .catch(() => setPortal({ open: true, message: "", isAdmin: false }));
+      .then((d) => setPortal({ open: d.open !== false, message: d.message || "", isAdmin: !!d.isAdmin, statsOpen: d.statsOpen === true }))
+      .catch(() => setPortal({ open: true, message: "", isAdmin: false, statsOpen: false }));
   }, []);
   // الغلق يشمل الجميع، حتى الأستاذ المسجّل
   const portalClosed = portal !== null && !portal.open;
@@ -537,6 +537,20 @@ export default function GradesLookupPage() {
           <ArrowRight className="w-4 h-4 text-teal-600 group-hover:-translate-x-1 transition-transform" />
         </div>
       </Link>
+
+      {/* مستوى الأفواج: أرقام مجمّعة بلا أسماء، تظهر حين ينشرها الأستاذ */}
+      {portal?.statsOpen && (
+        <Link
+          href="/grades/stats"
+          className="flex items-center justify-between gap-3 rounded-2xl border border-indigo-200 bg-indigo-50 px-4 py-3 print:hidden group"
+        >
+          <div>
+            <div className="text-xs font-black text-indigo-950">📊 مستوى الأفواج</div>
+            <div className="text-[11px] text-indigo-700/80 font-medium">معدل كل فوج ونسب النجاح وتوزيع النتائج، دون أي اسم</div>
+          </div>
+          <ArrowRight className="w-4 h-4 text-indigo-600 shrink-0 group-hover:-translate-x-1 transition-transform" />
+        </Link>
+      )}
 
       {/* الفضاء مغلق: رسالة الأستاذ بدل نموذج البحث */}
       {portalClosed ? (

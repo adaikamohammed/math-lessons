@@ -69,6 +69,7 @@ import {
 import AnalyticsDashboard from "@/components/admin/AnalyticsDashboard";
 import DailyStats from "@/components/admin/DailyStats";
 import GradesPortalPanel from "@/components/admin/GradesPortalPanel";
+import PublicStatsPanel from "@/components/admin/PublicStatsPanel";
 import GradesViewsPanel from "@/components/admin/GradesViewsPanel";
 import FormattedAnnouncementContent from "@/components/FormattedAnnouncementContent";
 import { LessonCard, EditLessonModal, DeleteLessonModal } from "@/components/admin/LessonCard";
@@ -1553,6 +1554,7 @@ function Dashboard({ onLogout }: { onLogout: () => void }) {
           </Link>
 
           <GradesPortalPanel />
+          <PublicStatsPanel />
           <GradesViewsPanel />
         </div>
       </div>
