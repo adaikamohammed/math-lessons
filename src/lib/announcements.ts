@@ -128,3 +128,23 @@ export function remedialTemplate(p: { classes: string[]; date: string; time?: st
     .join("\n");
   return { title, content };
 }
+
+/** إشعار مختصر لتطبيق الهاتف يرافق إعلان الفرض/المعالجة (بلا أسماء تلاميذ) */
+export function noticePush(p: { kind: "فرض" | "اختبار" | "معالجة"; classes: string[]; date: string; time?: string; weekly?: boolean }): {
+  title: string;
+  body: string;
+  audience: "all" | "level-1" | "level-2";
+} {
+  const lv = new Set(p.classes.map((c) => c.replace(/\s+/g, "").charAt(0)));
+  const audience = lv.size === 1 && lv.has("1") ? "level-1" : lv.size === 1 && lv.has("2") ? "level-2" : "all";
+  const at = p.time ? ` على الساعة ${p.time}` : "";
+  if (p.kind === "معالجة") {
+    const when = p.weekly ? `كل ${longDate(p.date).split(" ")[0]}` : `يوم ${longDate(p.date)}`;
+    return { title: "🩹 حصة معالجة في الرياضيات", body: `حصة معالجة لـ${whom(p.classes)} ${when}${at}. الحضور مفيد جداً.`.slice(0, 180), audience };
+  }
+  return {
+    title: `📝 موعد ${p.kind} الرياضيات`,
+    body: `${p.kind} الرياضيات لـ${whom(p.classes)} يوم ${longDate(p.date)}${at}. التفاصيل ومحاور المراجعة في الإعلانات.`.slice(0, 180),
+    audience,
+  };
+}

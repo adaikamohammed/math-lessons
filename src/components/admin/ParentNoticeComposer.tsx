@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { DEFAULT_CLASSES, parseYmd, periodStart } from "@/lib/diary";
-import { countdown, longDate, remedialTemplate, testTemplate } from "@/lib/announcements";
+import { countdown, longDate, noticePush, remedialTemplate, testTemplate } from "@/lib/announcements";
 import type { Timetable } from "@/lib/timetable";
 
 type Kind = "فرض" | "اختبار" | "معالجة";
@@ -27,9 +27,15 @@ export default function ParentNoticeComposer({ onPublished }: { onPublished?: ()
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [timetable, setTimetable] = useState<Timetable | null>(null);
+  const [push, setPush] = useState<{ configured: boolean; left: number } | null>(null);
+  const [withPush, setWithPush] = useState(false);
 
   // جدول التوقيت لاقتراح الساعة
   useEffect(() => {
+    fetch("/api/admin/push", { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => d && setPush({ configured: !!d.configured, left: Math.max(0, d.maxPerDay - d.sentToday) }))
+      .catch(() => {});
     fetch("/api/admin/diary", { cache: "no-store" })
       .then((r) => (r.ok ? r.json() : null))
       .then((p) => p?.timetable && setTimetable(p.timetable))
@@ -94,7 +100,19 @@ export default function ParentNoticeComposer({ onPublished }: { onPublished?: ()
       });
       const j = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(j.error || "تعذر النشر");
-      setMsg({ ok: true, text: "نُشر الإعلان ✅ يظهر في الصفحة الرئيسية وصفحة الإعلانات وتطبيق الهاتف" });
+      let pushText = "";
+      if (withPush && push?.configured && push.left > 0) {
+        const n = noticePush({ kind, classes, date, time: time || suggestedTime || undefined, weekly: kind === "معالجة" && weekly });
+        const pr = await fetch("/api/admin/push", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ ...n, route: "/announcements" }),
+        });
+        const pj = await pr.json().catch(() => ({}));
+        pushText = pr.ok ? " • وأُرسل إشعار للهواتف 📲" : ` • لم يُرسل الإشعار: ${pj.error || "خطأ"}`;
+        if (pr.ok) setPush((x) => (x ? { ...x, left: x.left - 1 } : x));
+      }
+      setMsg({ ok: true, text: `نُشر الإعلان ✅ يظهر في الصفحة الرئيسية وصفحة الإعلانات وتطبيق الهاتف${pushText}` });
       reset();
       onPublished?.();
     } catch (e) {
@@ -195,6 +213,28 @@ export default function ParentNoticeComposer({ onPublished }: { onPublished?: ()
           />
         </div>
       )}
+
+      <label className={`flex items-start gap-2 rounded-xl border p-2 text-xs font-bold ${push?.configured && push.left > 0 ? "border-sky-200 bg-sky-50 text-sky-900" : "border-slate-200 bg-slate-50 text-slate-400"}`}>
+        <input
+          type="checkbox"
+          checked={withPush && !!push?.configured && push.left > 0}
+          disabled={!push?.configured || push.left <= 0}
+          onChange={(e) => setWithPush(e.target.checked)}
+          className="mt-0.5 h-4 w-4 accent-sky-700"
+        />
+        <span>
+          📲 أرسل أيضاً إشعاراً لهواتف {classes.length ? "الفوج المعني (حسب المستوى)" : "الجميع"}
+          <span className="block text-[10px] font-medium">
+            {!push
+              ? "…"
+              : !push.configured
+                ? "الإشعارات غير مفعّلة على الخادم بعد (تحتاج إعداد Firebase)."
+                : push.left > 0
+                  ? `متبقٍ اليوم: ${push.left} من الحد اليومي. نص قصير بلا أسماء، يفتح صفحة الإعلانات.`
+                  : "بلغت الحد اليومي للإشعارات."}
+          </span>
+        </span>
+      </label>
 
       {msg && <p className={`text-xs font-black ${msg.ok ? "text-emerald-700" : "text-rose-700"}`}>{msg.text}</p>}
 

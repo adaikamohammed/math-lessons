@@ -32,8 +32,10 @@ import {
   type PeriodKind,
 } from "@/lib/calendar";
 import type { Announcement } from "@/lib/types";
+import type { RemedialSession } from "@/lib/remedial";
 import { DiaryGate, Toast, useDiary } from "@/components/diary/shared";
 import DiaryPrintShell from "@/components/diary/DiaryPrintShell";
+import { GradeReminder } from "@/components/admin/GradeReminder";
 
 const LAYERS: { kind: LayerKind; label: string; dot: string }[] = [
   { kind: "training", label: "تكوين", dot: "bg-teal-700" },
@@ -59,6 +61,7 @@ export default function CalendarPage() {
   const [selected, setSelected] = useState<string | null>(null);
   const [hidden, setHidden] = useState<Set<LayerKind>>(new Set());
   const [announcements, setAnnouncements] = useState<Announcement[]>([]);
+  const [remedial, setRemedial] = useState<RemedialSession[]>([]);
   const [printing, setPrinting] = useState(false);
   const [newEvent, setNewEvent] = useState<{ title: string; kind: EventKind; time: string }>({ title: "", kind: "meeting", time: "" });
 
@@ -67,6 +70,10 @@ export default function CalendarPage() {
     fetch("/api/announcements?all=true", { cache: "no-store" })
       .then((r) => (r.ok ? r.json() : null))
       .then((d) => d?.announcements && setAnnouncements(d.announcements))
+      .catch(() => {});
+    fetch("/api/admin/remedial", { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => d?.sessions && setRemedial(d.sessions))
       .catch(() => {});
   }, []);
 
@@ -86,6 +93,10 @@ export default function CalendarPage() {
     const tests = announcements
       .filter((a) => (a.category === "test" || a.category === "remedial") && a.eventDate)
       .map((a) => ({ date: a.eventDate!, title: a.title, time: a.eventTime, classes: a.classes, kind: a.category as "test" | "remedial" }));
+    // حصص معالجة مسجلة في قائمة الحضور ولا يقابلها إعلان في اليوم نفسه
+    for (const r of remedial)
+      if (!tests.some((t) => t.kind === "remedial" && t.date === r.date))
+        tests.push({ date: r.date, title: `حصة معالجة${r.topic ? ` — ${r.topic}` : ""} (حضر ${r.present.length})`, time: r.time, classes: r.classes, kind: "remedial" });
     const mentoring = (internship?.sessions || [])
       .map((s) => ({ date: s.date || s.altDate || s.proposedDate || "", title: `مرافقة — الحصة ${s.n}: ${SESSIONS.find((d) => d.n === s.n)?.title || ""}`, done: s.done || !!s.date }))
       .filter((m) => m.date);
@@ -95,7 +106,7 @@ export default function CalendarPage() {
         missing[m.date] = (missing[m.date] || 0) + 1;
     }
     return { calendar: cal, breaks, sessionsPerWeekday: timetable ? perDay : undefined, tests, mentoring, missing };
-  }, [cal, breaks, timetable, announcements, internship, entries, today]);
+  }, [cal, breaks, timetable, announcements, remedial, internship, entries, today]);
 
   const dayMap = useMemo(() => buildDayMap(sources, range.from, range.to), [sources, range.from, range.to]);
   const conflicts = useMemo(() => (today ? findConflicts(dayMap).filter((c) => c.date >= addDays(today, -30)) : []), [dayMap, today]);
@@ -245,6 +256,7 @@ export default function CalendarPage() {
             )}
           </div>
         )}
+        <GradeReminder />
         {dirty && <div className="rounded-xl border border-sky-200 bg-sky-50 px-3 py-2 text-xs font-black text-sky-900">تعديلات غير محفوظة — اضغط «حفظ».</div>}
 
         {hasTraining && (

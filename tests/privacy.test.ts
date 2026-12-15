@@ -36,3 +36,16 @@ describe("message abuse guards", () => {
     expect(floodCheck(many, "جديد", now)).toBe("flood");
   });
 });
+
+import { noticePush } from "../src/lib/announcements";
+describe("notice push", () => {
+  it("targets the right level and stays within limits", () => {
+    const a = noticePush({ kind: "فرض", classes: ["1م1", "1م3"], date: "2026-12-21", time: "10:00" });
+    expect(a.audience).toBe("level-1");
+    expect(a.body).toContain("الإثنين 21");
+    expect(a.title.length).toBeLessThanOrEqual(60);
+    expect(noticePush({ kind: "معالجة", classes: ["2م3"], date: "2026-12-21", weekly: true }).audience).toBe("level-2");
+    expect(noticePush({ kind: "اختبار", classes: ["1م1", "2م3"], date: "2026-12-21" }).audience).toBe("all");
+    expect(noticePush({ kind: "اختبار", classes: [], date: "2026-12-21" }).body).toContain("كل الأفواج");
+  });
+});
