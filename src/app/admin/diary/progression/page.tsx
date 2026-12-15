@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { ArrowDown, ArrowRight, ArrowUp, BookOpen, CalendarDays, ClipboardPaste, FileText, Plus, Printer, Save, ScrollText, Trash2, Wand2, X } from "lucide-react";
+import { ArrowDown, ArrowRight, ArrowUp, BookOpen, CalendarDays, ClipboardPaste, FileText, Flag, Landmark, Plus, Printer, Save, ScrollText, Trash2, Wand2, X } from "lucide-react";
 import { levelOfClass, longArabicDate, ymd } from "@/lib/diary";
 import {
   autoSchedule,
@@ -12,12 +12,17 @@ import {
   firstTaughtDates,
   flatten,
   levelName,
+  monthFirstSunday,
   newProgressionId,
+  parseSlot,
   parseProgressionText,
   prefillFromLessons,
+  slotSunday,
   statusText,
   weekNumber,
+  ARABIC_MONTH_NAMES,
 } from "@/lib/progression";
+import { officialPlan } from "@/lib/officialProgression";
 import { curriculumSections } from "@/lib/curriculum";
 import type { ProgressionPlan, ProgressionResource, ProgressionSection } from "@/lib/types";
 import { ClassBadge, DiaryGate, Toast, useDiary } from "@/components/diary/shared";
@@ -93,7 +98,10 @@ export default function ProgressionPage() {
 
   const week = weekNumber(plan.yearStart, today, plan.breaks);
   const flat = flatten(plan);
-  const resourceCount = flat.length;
+  const resourceCount = flat.filter((r) => !r.kind).length;
+  const usesSlots = flat.some((r) => r.slot);
+  const y0 = Number(plan.yearStart.slice(0, 4));
+  const months = [9, 10, 11, 12, 1, 2, 3, 4, 5, 6].map((m) => `${m >= 9 ? y0 : y0 + 1}-${String(m).padStart(2, "0")}`);
 
   const prefill = () => {
     const sections = prefillFromLessons(lessons, level);
@@ -101,6 +109,14 @@ export default function ProgressionPage() {
     if (plan.sections.length && !window.confirm("استبدال التدرج الحالي بدروس الموقع؟")) return;
     setSections(sections);
     notify(true, `أُضيف ${sections.reduce((n, s) => n + s.resources.length, 0)} مورداً، راجعها ثم احفظ`);
+  };
+
+  const fromOfficial = () => {
+    const o = officialPlan(level);
+    if (!o) return notify(false, "التدرج الرسمي متوفر للسنتين الأولى والثانية فقط");
+    if (plan.sections.length && !window.confirm("استبدال التدرج الحالي بالتدرج الرسمي (مديرية التربية لولاية الوادي 2026/2027)؟")) return;
+    setDraft({ ...o, yearStart: plan.yearStart || o.yearStart, breaks: plan.breaks?.length ? plan.breaks : o.breaks });
+    notify(true, "حُمّل التدرج الرسمي: راجع العطل وأول أحد في كل شهر، ثم احفظ");
   };
 
   const fromCurriculum = () => {
@@ -239,6 +255,10 @@ export default function ProgressionPage() {
 
         {/* أدوات الإدخال */}
         <div className="flex flex-wrap items-center gap-1.5">
+          <button type="button" onClick={fromOfficial} className="flex items-center gap-1.5 rounded-xl bg-amber-600 px-3 py-2 text-xs font-black text-white hover:bg-amber-700" title="التدرج السنوي للتعلمات — مديرية التربية لولاية الوادي 2026/2027">
+            <Landmark className="h-4 w-4" />
+            التدرج الرسمي 2026/2027
+          </button>
           <button type="button" onClick={fromCurriculum} className={btn} title="المحتويات المعرفية من منهاج 2016">
             <ScrollText className="h-4 w-4" />
             تعبئة من المنهاج
@@ -317,6 +337,8 @@ export default function ProgressionPage() {
           </div>
         )}
 
+        {usesSlots && <MonthCalendar plan={plan} update={update} months={months} />}
+
         {/* المقاطع والموارد */}
         {plan.sections.length === 0 ? (
           <div className="rounded-2xl border border-dashed border-gray-300 bg-white py-14 text-center text-sm font-bold text-gray-600">
@@ -346,15 +368,58 @@ export default function ProgressionPage() {
                 </header>
                 <div className="divide-y divide-gray-100">
                   {sec.resources.map((r, ri) => {
-                    const current = r.weekFrom !== undefined && r.weekFrom <= week && (r.weekTo ?? r.weekFrom) >= week;
+                    const f = flat.find((x) => x.id === r.id);
+                    const current = f?.weekFrom !== undefined && f.weekFrom <= week && (f.weekTo ?? f.weekFrom) >= week;
                     return (
-                      <div key={r.id} className={`flex flex-wrap items-center gap-1.5 px-3 py-1.5 ${current ? "bg-amber-50" : ""}`}>
-                        <input className={`${input} w-12 text-center text-xs`} value={r.number ?? ""} placeholder={String(ri + 1)} onChange={(e) => setResource(si, ri, { number: num(e.target.value) })} aria-label="رقم المورد" />
+                      <div key={r.id} className={`flex flex-wrap items-center gap-1.5 px-3 py-1.5 ${current ? "bg-amber-50" : ""} ${r.kind ? "text-violet-900" : ""}`}>
+                        <input className={`${input} w-12 text-center text-xs`} value={r.kind ? "" : r.number ?? ""} disabled={Boolean(r.kind)} placeholder={r.kind ? "•" : String(f?.numberInSection ?? ri + 1)} onChange={(e) => setResource(si, ri, { number: num(e.target.value) })} aria-label="رقم المورد" />
                         <input className={`${input} min-w-0 flex-1`} value={r.title} onChange={(e) => setResource(si, ri, { title: e.target.value })} aria-label="المورد" />
-                        <span className="text-[10px] font-bold text-gray-500">أسبوع</span>
-                        <input className={`${input} w-12 text-center text-xs`} value={r.weekFrom ?? ""} onChange={(e) => setResource(si, ri, { weekFrom: num(e.target.value) })} aria-label="من الأسبوع" />
-                        <span className="text-gray-400">←</span>
-                        <input className={`${input} w-12 text-center text-xs`} value={r.weekTo ?? ""} onChange={(e) => setResource(si, ri, { weekTo: num(e.target.value) })} aria-label="إلى الأسبوع" />
+                        {usesSlots ? (
+                          <>
+                            <select
+                              className={`${input} w-24 text-xs`}
+                              value={parseSlot(r.slot)?.month || ""}
+                              onChange={(e) => setResource(si, ri, { slot: e.target.value ? `${e.target.value}:${parseSlot(r.slot)?.week || 1}` : undefined })}
+                              aria-label="الشهر"
+                            >
+                              <option value="">—</option>
+                              {months.map((m) => (
+                                <option key={m} value={m}>
+                                  {ARABIC_MONTH_NAMES[Number(m.slice(5)) - 1]}
+                                </option>
+                              ))}
+                            </select>
+                            <select
+                              className={`${input} w-14 text-xs`}
+                              value={parseSlot(r.slot)?.week || ""}
+                              disabled={!r.slot}
+                              onChange={(e) => setResource(si, ri, { slot: `${parseSlot(r.slot)!.month}:${e.target.value}` })}
+                              aria-label="الأسبوع"
+                            >
+                              {[1, 2, 3, 4, 5].map((w) => (
+                                <option key={w} value={w}>
+                                  {String(w).padStart(2, "0")}
+                                </option>
+                              ))}
+                            </select>
+                          </>
+                        ) : (
+                          <>
+                            <span className="text-[10px] font-bold text-gray-500">أسبوع</span>
+                            <input className={`${input} w-12 text-center text-xs`} value={r.weekFrom ?? ""} onChange={(e) => setResource(si, ri, { weekFrom: num(e.target.value) })} aria-label="من الأسبوع" />
+                            <span className="text-gray-400">←</span>
+                            <input className={`${input} w-12 text-center text-xs`} value={r.weekTo ?? ""} onChange={(e) => setResource(si, ri, { weekTo: num(e.target.value) })} aria-label="إلى الأسبوع" />
+                          </>
+                        )}
+                        <button
+                          type="button"
+                          onClick={() => setResource(si, ri, { kind: r.kind ? undefined : "milestone" })}
+                          className={`rounded p-1 ${r.kind ? "bg-violet-100 text-violet-700" : "text-gray-300 hover:bg-gray-100"}`}
+                          title={r.kind ? "محطة (وضعية، تقويم، وظيفة، فرض...) لا تُحسب في المقارنة" : "مورد معرفي — اضغط لجعله محطة"}
+                          aria-label="محطة"
+                        >
+                          <Flag className="h-3 w-3" />
+                        </button>
                         <span className="flex min-w-16 gap-0.5">
                           {classes.map((c) =>
                             taught.get(c)?.has(r.id) ? (
@@ -400,80 +465,334 @@ export default function ProgressionPage() {
       </div>
 
       {printing && (
-        <DiaryPrintShell landscape title={`التدرج السنوي ${level}م`} settings={settings} onSaveSettings={saveSettings} onClose={() => setPrinting(false)}>
-          <div style={{ textAlign: "center", fontWeight: 700, fontSize: "13pt", margin: "1mm 0 3mm" }}>
-            التدرج السنوي لبناء التعلمات — {levelName(level)}
-          </div>
-          <table style={{ fontSize: "9pt", tableLayout: "fixed" }}>
-            <colgroup>
-              <col style={{ width: "48mm" }} />
-              <col style={{ width: "10mm" }} />
-              <col />
-              <col style={{ width: "20mm" }} />
-              {classes.map((c) => (
-                <col key={c} style={{ width: "22mm" }} />
-              ))}
-              <col style={{ width: "30mm" }} />
-            </colgroup>
-            <thead>
-              <tr style={{ background: "#e5e7eb", fontWeight: 700, textAlign: "center" }}>
-                <th>المقطع</th>
-                <th>رقم</th>
-                <th>المورد</th>
-                <th>الأسابيع</th>
-                {classes.map((c) => (
-                  <th key={c}>إنجاز {c}</th>
-                ))}
-                <th>ملاحظات</th>
-              </tr>
-            </thead>
-            <tbody>
-              {plan.sections.map((sec) =>
-                sec.resources.map((r, ri) => (
-                  <tr key={r.id} className="dp-avoid">
-                    {ri === 0 && (
-                      <td rowSpan={sec.resources.length} style={{ fontWeight: 700, verticalAlign: "middle" }}>
-                        {sec.title}
-                        {sec.field ? <div style={{ fontWeight: 400, fontSize: "8pt" }}>{sec.field}</div> : null}
-                      </td>
-                    )}
-                    <td style={{ textAlign: "center" }}>{r.number ?? ri + 1}</td>
-                    <td>{r.title}</td>
-                    <td style={{ textAlign: "center", fontFamily: "Arial" }}>
-                      {r.weekFrom ? (r.weekTo && r.weekTo !== r.weekFrom ? `${r.weekFrom} - ${r.weekTo}` : r.weekFrom) : ""}
-                    </td>
+        <DiaryPrintShell
+          title={`التدرج السنوي ${level}م`}
+          settings={settings}
+          onSaveSettings={saveSettings}
+          onClose={() => setPrinting(false)}
+          noHeader
+          pages={[
+            <OfficialProgressionPrint key="o" plan={plan} level={level} school={settings.schoolName} flat={flat} />,
+            <div key="t">
+              <div style={{ textAlign: "center", fontWeight: 700, fontSize: "12pt", margin: "1mm 0 3mm" }}>متابعة إنجاز التدرج — {levelName(level)}</div>
+              <table style={{ fontSize: "8.5pt", tableLayout: "fixed" }}>
+                <colgroup>
+                  <col style={{ width: "8mm" }} />
+                  <col />
+                  <col style={{ width: "24mm" }} />
+                  {classes.map((c) => (
+                    <col key={c} style={{ width: "18mm" }} />
+                  ))}
+                </colgroup>
+                <thead>
+                  <tr style={{ background: "#e5e7eb", fontWeight: 700, textAlign: "center" }}>
+                    <th>رقم</th>
+                    <th>المورد</th>
+                    <th>المبرمج</th>
                     {classes.map((c) => (
-                      <td key={c} style={{ textAlign: "center", fontFamily: "Arial", fontSize: "8pt" }}>
-                        {taught.get(c)?.get(r.id) || ""}
-                      </td>
+                      <th key={c}>إنجاز {c}</th>
                     ))}
-                    <td />
                   </tr>
-                ))
+                </thead>
+                <tbody>
+                  {plan.sections.map((sec) => [
+                    <tr key={sec.id} style={{ background: "#f3f4f6" }}>
+                      <td colSpan={3 + classes.length} style={{ fontWeight: 700 }}>
+                        {sec.title}
+                      </td>
+                    </tr>,
+                    ...flat
+                      .filter((r) => r.sectionTitle === sec.title && !r.kind)
+                      .map((r) => (
+                        <tr key={r.id} className="dp-avoid">
+                          <td style={{ textAlign: "center" }}>{r.numberInSection}</td>
+                          <td>{r.title}</td>
+                          <td style={{ textAlign: "center", fontSize: "8pt" }}>{r.slot ? slotShort(r.slot) : r.weekFrom ? `أ${r.weekFrom}` : ""}</td>
+                          {classes.map((c) => (
+                            <td key={c} style={{ textAlign: "center", fontFamily: "Arial", fontSize: "8pt" }}>
+                              {taught.get(c)?.get(r.id) || ""}
+                            </td>
+                          ))}
+                        </tr>
+                      )),
+                  ])}
+                </tbody>
+              </table>
+              {progress.length > 0 && (
+                <div className="dp-avoid" style={{ fontSize: "9pt", marginTop: "3mm" }}>
+                  <b>الوضعية عند الأسبوع {week} ({longArabicDate(today)}):</b> {progress.map((p) => `${p.className}: ${statusText(p)}`).join(" — ")}
+                </div>
               )}
-            </tbody>
-          </table>
-          {progress.length > 0 && (
-            <div className="dp-avoid" style={{ fontSize: "9pt", marginTop: "3mm" }}>
-              <b>الوضعية عند الأسبوع {week} ({longArabicDate(today)}):</b> {progress.map((p) => `${p.className}: ${statusText(p)}`).join(" — ")}
-            </div>
-          )}
-          <div className="dp-avoid" style={{ display: "flex", gap: "6mm", marginTop: "6mm", fontSize: "9.5pt", fontWeight: 700 }}>
-            {[
-              ["الأستاذ(ة)", settings.teacherName],
-              ["المدير", settings.principalName],
-              ["المفتش", settings.inspectorName],
-            ].map(([k, v]) => (
-              <div key={k} style={{ flex: 1, border: "0.6pt solid #000", height: "24mm", padding: "2mm" }}>
-                {k}: {v || ""}
-                <div style={{ fontWeight: 400, fontSize: "8pt", marginTop: "1mm" }}>التاريخ والإمضاء:</div>
-              </div>
-            ))}
-          </div>
-        </DiaryPrintShell>
+            </div>,
+          ]}
+        />
       )}
 
       <Toast toast={toast} />
     </main>
+  );
+}
+
+const slotShort = (slot: string) => {
+  const p = parseSlot(slot);
+  return p ? `${ARABIC_MONTH_NAMES[Number(p.month.slice(5)) - 1]} ${String(p.week).padStart(2, "0")}` : "";
+};
+
+const TERM_NAMES = ["الفصل الأول", "الفصل الثاني", "الفصل الثالث"];
+
+/** أول أحد لكل شهر، والأعمال الموجهة لكل أسبوع، والسطور الخاصة (اختبارات...) */
+function MonthCalendar({ plan, update, months }: { plan: ProgressionPlan; update: (p: Partial<ProgressionPlan>) => void; months: string[] }) {
+  const setGuided = (slot: string, v: string) => {
+    const g = { ...(plan.guided || {}) };
+    if (v) g[slot] = v;
+    else delete g[slot];
+    update({ guided: g });
+  };
+  return (
+    <details className="rounded-2xl border border-gray-200 bg-white shadow-2xs">
+      <summary className="cursor-pointer px-4 py-3 text-sm font-black">📆 أسابيع الأشهر والأعمال الموجهة</summary>
+      <div className="space-y-3 border-t border-gray-100 p-3">
+        <p className="text-[11px] text-gray-500">
+          الأسبوع 01 من كل شهر هو أول أسبوع دراسي فيه (بعد العطلة إن وُجدت). إن خالف تقويم مؤسستك ذلك فاضبط «أول أحد» للشهر، وتُعدّ الأسابيع بعده متتالية مع تخطي العطل.
+        </p>
+        <div className="overflow-x-auto">
+          <table className="w-full min-w-[720px] text-xs">
+            <thead className="text-[11px] font-black text-gray-600">
+              <tr>
+                <th className="p-1 text-right">الشهر</th>
+                <th className="p-1 text-right">أول أحد</th>
+                {[1, 2, 3, 4].map((w) => (
+                  <th key={w} className="p-1 text-right">
+                    أعمال موجهة — الأسبوع {String(w).padStart(2, "0")}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-gray-100">
+              {months.map((m) => (
+                <tr key={m}>
+                  <td className="p-1 font-black">{ARABIC_MONTH_NAMES[Number(m.slice(5)) - 1]}</td>
+                  <td className="p-1">
+                    <input
+                      type="date"
+                      className={`${input} w-32 font-mono text-[11px] ${plan.monthStarts?.[m] ? "ring-2 ring-amber-300" : ""}`}
+                      value={monthFirstSunday(plan, m) || ""}
+                      onChange={(e) => {
+                        const ms = { ...(plan.monthStarts || {}) };
+                        if (e.target.value) ms[m] = e.target.value;
+                        else delete ms[m];
+                        update({ monthStarts: ms });
+                      }}
+                      aria-label={`أول أحد في ${m}`}
+                    />
+                  </td>
+                  {[1, 2, 3, 4].map((w) => {
+                    const slot = `${m}:${w}`;
+                    const sun = slotSunday(plan, slot);
+                    return (
+                      <td key={w} className="p-1">
+                        <input className={`${input} w-full text-[11px]`} value={plan.guided?.[slot] || ""} onChange={(e) => setGuided(slot, e.target.value)} title={sun || ""} placeholder={sun ? sun.slice(5).replace("-", "/") : ""} />
+                      </td>
+                    );
+                  })}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <div className="space-y-1">
+          <div className="text-[11px] font-black text-gray-600">سطور خارج المقاطع (تقويم تشخيصي، اختبارات الفصل...)</div>
+          {(plan.markers || []).map((mk, i) => (
+            <div key={mk.id} className="flex items-center gap-1">
+              <select
+                className={`${input} w-24 text-xs`}
+                value={parseSlot(mk.slot)?.month}
+                onChange={(e) => update({ markers: plan.markers!.map((x, j) => (j === i ? { ...x, slot: `${e.target.value}:${parseSlot(x.slot)?.week || 1}` } : x)) })}
+                aria-label="الشهر"
+              >
+                {months.map((m) => (
+                  <option key={m} value={m}>
+                    {ARABIC_MONTH_NAMES[Number(m.slice(5)) - 1]}
+                  </option>
+                ))}
+              </select>
+              <select
+                className={`${input} w-14 text-xs`}
+                value={parseSlot(mk.slot)?.week}
+                onChange={(e) => update({ markers: plan.markers!.map((x, j) => (j === i ? { ...x, slot: `${parseSlot(x.slot)!.month}:${e.target.value}` } : x)) })}
+                aria-label="الأسبوع"
+              >
+                {[1, 2, 3, 4, 5].map((w) => (
+                  <option key={w} value={w}>
+                    {String(w).padStart(2, "0")}
+                  </option>
+                ))}
+              </select>
+              <input className={`${input} min-w-0 flex-1 text-xs`} value={mk.text} onChange={(e) => update({ markers: plan.markers!.map((x, j) => (j === i ? { ...x, text: e.target.value } : x)) })} />
+              <button type="button" onClick={() => update({ markers: plan.markers!.filter((_, j) => j !== i) })} className="text-rose-500" aria-label="حذف السطر">
+                <X className="h-3.5 w-3.5" />
+              </button>
+            </div>
+          ))}
+          <button
+            type="button"
+            onClick={() => update({ markers: [...(plan.markers || []), { id: newProgressionId("mk"), slot: `${months[3]}:1`, text: "اختبارات الفصل" }] })}
+            className="text-[11px] font-black text-sky-700"
+          >
+            + سطر
+          </button>
+        </div>
+      </div>
+    </details>
+  );
+}
+
+/** الطباعة على شكل الوثيقة الرسمية: الفصل، الشهر، الأسبوع، المقطع، الباب، الموارد، أعمال موجهة */
+function OfficialProgressionPrint({ plan, level, school, flat }: { plan: ProgressionPlan; level: number; school?: string; flat: ReturnType<typeof flatten> }) {
+  type Row = { slot: string; sunday: string; si: number | null; items: { text: string; milestone: boolean }[] };
+  const rows: Row[] = [];
+  const key = (slot: string, si: number | null) => `${slot}|${si}`;
+  const map = new Map<string, Row>();
+  const push = (slot: string, si: number | null, text: string, milestone: boolean) => {
+    let r = map.get(key(slot, si));
+    if (!r) {
+      r = { slot, sunday: slotSunday(plan, slot) || slot, si, items: [] };
+      map.set(key(slot, si), r);
+      rows.push(r);
+    }
+    r.items.push({ text, milestone });
+  };
+  for (const f of flat) if (f.slot) push(f.slot, f.sectionIndex, f.title, Boolean(f.kind));
+  for (const m of plan.markers || []) push(m.slot, null, m.text, true);
+  rows.sort((a, b) => a.slot.localeCompare(b.slot) || (a.si ?? 99) - (b.si ?? 99));
+  const breaks = [...(plan.breaks || [])].sort((a, b) => a.from.localeCompare(b.from));
+  const termOf = (sunday: string) => Math.min(breaks.filter((b) => b.to < sunday).length, 2);
+  const span = (i: number, same: (a: Row, b: Row) => boolean) => {
+    if (i > 0 && same(rows[i - 1], rows[i])) return 0;
+    let n = 1;
+    while (i + n < rows.length && same(rows[i], rows[i + n])) n++;
+    return n;
+  };
+  const sameTerm = (a: Row, b: Row) => termOf(a.sunday) === termOf(b.sunday);
+  const sameMonth = (a: Row, b: Row) => a.slot.slice(0, 7) === b.slot.slice(0, 7);
+  const sameSlot = (a: Row, b: Row) => a.slot === b.slot;
+  const sameSec = (a: Row, b: Row) => a.si !== null && a.si === b.si;
+  const secParts = (t: string) => {
+    const i = t.indexOf(":");
+    return i > 0 ? [t.slice(0, i).replace(/المقطع\s*/, "").trim(), t.slice(i + 1).trim()] : [t, ""];
+  };
+  const v: React.CSSProperties = { textAlign: "center", verticalAlign: "middle", fontWeight: 700 };
+  return (
+    <div style={{ fontSize: "9pt" }}>
+      <div style={{ textAlign: "center", fontWeight: 700, lineHeight: 1.5 }}>
+        <div>الجمهورية الجزائرية الديمقراطية الشعبية</div>
+        <div>وزارة التربية الوطنية</div>
+      </div>
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", fontWeight: 700, margin: "2mm 0 3mm" }}>
+        <div>
+          <div>مديرية التربية لولاية {plan.directorate || "..............."}</div>
+          <div>متوسطة: {school || "..............................."}</div>
+        </div>
+        <div style={{ fontSize: "16pt", border: "1pt solid #000", padding: "1mm 6mm", borderRadius: "2mm" }}>التدرّج السّنوي للتعلّمات</div>
+        <div>
+          <div>السنة الدراسية: {plan.schoolYear || "......../........"}</div>
+          <div>المستوى: {levelName(level)}</div>
+        </div>
+      </div>
+      <table style={{ tableLayout: "fixed" }}>
+        <colgroup>
+          <col style={{ width: "8mm" }} />
+          <col style={{ width: "10mm" }} />
+          <col style={{ width: "9mm" }} />
+          <col style={{ width: "11mm" }} />
+          <col style={{ width: "24mm" }} />
+          <col />
+          <col style={{ width: "27mm" }} />
+        </colgroup>
+        <thead>
+          <tr style={{ background: "#e5e7eb" }}>
+            {["الفصل", "الشهر", "الأسبوع", "المقطع", "الباب", "الموارد المعرفية والمنهجية", "أعمال موجهة"].map((h) => (
+              <th key={h} style={v}>
+                {h}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((r, i) => {
+            const p = parseSlot(r.slot)!;
+            const sec = r.si !== null ? plan.sections[r.si] : null;
+            const [ord, bab] = sec ? secParts(sec.title) : ["", ""];
+            const tSpan = span(i, sameTerm);
+            const mSpan = span(i, sameMonth);
+            const wSpan = span(i, sameSlot);
+            const sSpan = r.si === null ? 1 : span(i, sameSec);
+            const breakBefore = i > 0 && breaks.find((b) => b.from > rows[i - 1].sunday && b.to < r.sunday);
+            return [
+              breakBefore ? (
+                <tr key={`b${i}`}>
+                  <td colSpan={7} style={{ ...v, background: "#f3f4f6" }}>
+                    {termOf(r.sunday) === 1 ? "عطلة الشتاء" : termOf(r.sunday) === 2 ? "عطلة الربيع" : "عطلة"}
+                  </td>
+                </tr>
+              ) : null,
+              <tr key={i} className="dp-avoid">
+                {tSpan > 0 && (
+                  <td rowSpan={tSpan} style={{ ...v, writingMode: "vertical-rl" }}>
+                    {TERM_NAMES[termOf(r.sunday)]}
+                  </td>
+                )}
+                {mSpan > 0 && (
+                  <td rowSpan={mSpan} style={v}>
+                    {ARABIC_MONTH_NAMES[Number(p.month.slice(5)) - 1]}
+                  </td>
+                )}
+                {wSpan > 0 && (
+                  <td rowSpan={wSpan} style={v}>
+                    {String(p.week).padStart(2, "0")}
+                  </td>
+                )}
+                {r.si === null ? (
+                  <td colSpan={3} style={{ ...v, background: "#f3f4f6" }}>
+                    {r.items.map((x) => x.text).join(" — ")}
+                  </td>
+                ) : sSpan > 0 ? (
+                  [
+                    <td key="o" rowSpan={sSpan} style={v}>
+                      {ord}
+                    </td>,
+                    <td key="b" rowSpan={sSpan} style={{ ...v, fontSize: "8pt" }}>
+                      {bab}
+                    </td>,
+                  ]
+                ) : null}
+                {r.si !== null && (
+                  <td>
+                    {r.items.map((x, k) => (
+                      <div key={k} style={x.milestone ? { fontWeight: 700 } : undefined}>
+                        - {x.text}
+                      </div>
+                    ))}
+                  </td>
+                )}
+                {wSpan > 0 && (
+                  <td rowSpan={wSpan} style={{ ...v, fontSize: "8pt" }}>
+                    {plan.guided?.[r.slot] || ""}
+                  </td>
+                )}
+              </tr>,
+            ];
+          })}
+        </tbody>
+      </table>
+      <div className="dp-avoid" style={{ fontSize: "8.5pt", marginTop: "3mm", lineHeight: 1.6 }}>
+        <b>تنبيه هام:</b> هذا التدرج يساعد الأستاذ على التحكم في سير البرنامج زمنياً ويساعده على إنجاز توزيعات شهرية أو أسبوعية، ولكنه لا يغني بأي حال من الأحوال عن الرجوع إلى المخطط السنوي للتعلمات والمنهاج أثناء التحضير للحصص التعلمية. الموارد المدرجة في التدرج على شكل نقاط لا تعني أنها حصة تعلمية: يمكن لمورد أن يأخذ أكثر من حصة، ويمكن لحصة أن تشمل أكثر من مورد.
+      </div>
+      <div className="dp-avoid" style={{ display: "flex", justifyContent: "space-between", fontWeight: 700, marginTop: "5mm", padding: "0 6mm" }}>
+        <span>إمضاء الأستاذ(ة):</span>
+        <span>إمضاء المدير(ة):</span>
+        <span>إمضاء المفتش:</span>
+      </div>
+    </div>
   );
 }

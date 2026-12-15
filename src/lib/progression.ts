@@ -78,9 +78,15 @@ export function resourceNumberOf(text: string): number | null {
 }
 
 /** "المقطع 2 | ..." → 2 */
+const ORDINALS = ["اول", "ثاني", "ثالث", "رابع", "خامس", "سادس", "سابع", "ثامن", "تاسع", "عاشر"];
+
 export function sectionNumberOf(text: string): number | null {
-  const m = normalizeArabic(text).match(/(?:^|\s)(?:ال)?مقطع(?:\s+(?:التعلمي|رقم))?\s*(\d{1,2})(?!\d)/);
-  return m ? Number(m[1]) : null;
+  const t = normalizeArabic(text);
+  const m = t.match(/(?:^|\s)(?:ال)?مقطع(?:\s+(?:التعلمي|رقم))?\s*(\d{1,2})(?!\d)/);
+  if (m) return Number(m[1]);
+  const o = t.match(/(?:^|\s)(?:ال)?مقطع(?:\s+التعلمي)?\s+(?:ال)?(\S+)/);
+  const i = o ? ORDINALS.indexOf(o[1]) : -1;
+  return i >= 0 ? i + 1 : null;
 }
 
 // ───────── المطابقة ─────────
@@ -88,20 +94,91 @@ export function sectionNumberOf(text: string): number | null {
 /** حصص لا تدرّس مورداً: فراغ، استقبال الأولياء، فرض، اختبار، تفويج */
 export function isTeachingEntry(e: Pick<WeeklyDiaryEntry, "lessonTitle" | "sessionType">): boolean {
   const s = `${e.sessionType || ""} ${e.lessonTitle || ""}`;
-  return !/فراغ|استقبال الأولياء|فرض|اختبار|امتحان|تفويج|عطلة/.test(s);
+  return !/فراغ|استقبال الأولياء|فرض|اختبارات|اختبار (ال)?فصل|الاختبار|امتحان|تفويج|عطلة/.test(s);
 }
 
-export type FlatResource = ProgressionResource & { sectionIndex: number; sectionTitle: string; index: number; numberInSection: number };
+export type FlatResource = ProgressionResource & {
+  sectionIndex: number;
+  sectionTitle: string;
+  /** ترتيب المورد بين الموارد المعرفية (المحطات تأخذ ترتيب المورد الذي قبلها) */
+  index: number;
+  numberInSection: number;
+};
 
+// ───────── الأسابيع الرسمية: الشهر + الأسبوع (01–04) ─────────
+
+export function parseSlot(slot: string | undefined): { month: string; week: number } | null {
+  const m = (slot || "").match(/^(\d{4}-\d{2}):(\d)$/);
+  return m ? { month: m[1], week: Number(m[2]) } : null;
+}
+
+const inBreak = (breaks: { from: string; to: string }[], sunday: string) => breaks.some((b) => b.from <= sunday && b.to >= addDays(sunday, 4));
+
+/** أول أحد دراسي في الشهر: ما ضبطه الأستاذ، وإلا أول أسبوع يقع ثلاثاؤه في الشهر وليس عطلة */
+export function monthFirstSunday(plan: Pick<ProgressionPlan, "monthStarts" | "breaks">, month: string): string | null {
+  const set = plan.monthStarts?.[month];
+  if (set && isValidYmd(set)) return schoolWeek(set).sunday;
+  return monthWeeks(month).find((w) => !inBreak(plan.breaks || [], w.sunday))?.sunday || null;
+}
+
+/** أحد الأسبوع "w" من الشهر: يُعدّ من أول أحد ويتخطى أسابيع العطل */
+export function slotSunday(plan: Pick<ProgressionPlan, "monthStarts" | "breaks">, slot: string): string | null {
+  const s = parseSlot(slot);
+  if (!s) return null;
+  let sun = monthFirstSunday(plan, s.month);
+  if (!sun) return null;
+  for (let n = 1; ; sun = addDays(sun, 7)) {
+    if (inBreak(plan.breaks || [], sun)) continue;
+    if (n === s.week) return sun;
+    n++;
+    if (n > 8) return null;
+  }
+}
+
+/** رقم الأسبوع الدراسي المقابل لشهر/أسبوع */
+export function slotWeek(plan: ProgressionPlan, slot: string): number | undefined {
+  const sun = slotSunday(plan, slot);
+  if (!sun) return undefined;
+  const w = weekNumber(plan.yearStart, sun, plan.breaks || []);
+  return w || undefined;
+}
+
+export function slotLabel(slot: string): string {
+  const s = parseSlot(slot);
+  return s ? `${ARABIC_MONTH_NAMES[Number(s.month.slice(5)) - 1]} • الأسبوع ${String(s.week).padStart(2, "0")}` : "";
+}
+
+/** كل موارد التدرج بترتيبها، مع أسبوعها الدراسي الفعلي (من الشهر/الأسبوع إن وُجد) */
 export function flatten(plan: ProgressionPlan): FlatResource[] {
   const out: FlatResource[] = [];
-  plan.sections.forEach((sec, si) =>
-    sec.resources.forEach((r, ri) =>
-      out.push({ ...r, sectionIndex: si, sectionTitle: sec.title, index: out.length, numberInSection: r.number ?? ri + 1 })
-    )
-  );
+  const cache = new Map<string, number | undefined>();
+  const weekOf = (slot: string) => {
+    if (!cache.has(slot)) cache.set(slot, slotWeek(plan, slot));
+    return cache.get(slot);
+  };
+  let index = -1;
+  plan.sections.forEach((sec, si) => {
+    let n = 0;
+    sec.resources.forEach((r) => {
+      const milestone = r.kind === "milestone";
+      if (!milestone) {
+        index++;
+        n++;
+      }
+      const f: FlatResource = { ...r, sectionIndex: si, sectionTitle: sec.title, index: Math.max(index, 0), numberInSection: r.number ?? n };
+      if (r.slot) {
+        const w = weekOf(r.slot);
+        f.weekFrom = w;
+        f.weekTo = w;
+      }
+      out.push(f);
+    });
+  });
   return out;
 }
+
+/** الموارد المعرفية فقط (بلا محطات) */
+export const teachingResources = (flat: FlatResource[]) => flat.filter((r) => r.kind !== "milestone");
 
 /** المقطع الذي تنتمي إليه الحصة: برقمه، وإلا بتشابه العنوان */
 function sectionOf(plan: ProgressionPlan, text: string): number | null {
@@ -124,29 +201,33 @@ function sectionOf(plan: ProgressionPlan, text: string): number | null {
 }
 
 /** أي مورد من التدرج درّسته هذه الحصة؟ (lessonId، ثم رقم المورد داخل المقطع، ثم تشابه العنوان) */
-export function matchEntry(plan: ProgressionPlan, e: WeeklyDiaryEntry, flat = flatten(plan)): FlatResource | null {
+export function matchEntry(plan: ProgressionPlan, e: WeeklyDiaryEntry, all = flatten(plan)): FlatResource | null {
   if (!isTeachingEntry(e)) return null;
+  const flat = teachingResources(all);
   if (e.lessonId) {
     const r = flat.find((x) => x.lessonId === e.lessonId);
     if (r) return r;
   }
   const si = sectionOf(plan, e.section || "") ?? sectionOf(plan, e.lessonTitle);
-  const num = resourceNumberOf(e.lessonTitle) ?? resourceNumberOf(e.section || "");
-  if (si !== null && num !== null) {
-    const r = flat.find((x) => x.sectionIndex === si && x.numberInSection === num);
-    if (r) return r;
-  }
+  // العنوان أولاً: ترقيم الأستاذ للموارد قد يختلف عن ترقيم التدرج الرسمي
   const pool = si !== null ? flat.filter((x) => x.sectionIndex === si) : flat;
   let best: FlatResource | null = null;
   let score = 0;
   for (const r of pool) {
     const sc = titleSimilarity(r.title, e.lessonTitle);
-    if (sc > score) {
+    if (sc > score || (sc === score && sc > 0 && best && r.index > best.index)) {
       score = sc;
       best = r;
     }
   }
-  return score >= 0.6 ? best : null;
+  if (score >= 0.6) return best;
+  // عنوان غير واضح: نعتمد رقم المورد داخل المقطع
+  const num = resourceNumberOf(e.lessonTitle) ?? resourceNumberOf(e.section || "");
+  if (si !== null && num !== null) {
+    const r = flat.find((x) => x.sectionIndex === si && x.numberInSection === num);
+    if (r) return r;
+  }
+  return null;
 }
 
 // ───────── المقارنة ─────────
@@ -158,7 +239,8 @@ export type ClassProgress = {
   expectedIndex: number; // آخر مورد كان يجب أن يُبدأ (‎-1 = لا شيء بعد)
   reached: FlatResource | null; // أبعد مورد دُرّس فعلاً
   reachedOn?: string; // تاريخ آخر حصة فيه
-  delta: number | null; // موجب = متقدم، سالب = متأخر، null = لا يمكن الحكم
+  delta: number | null; // بالموارد: موجب = متقدم، سالب = متأخر، null = لا يمكن الحكم
+  deltaWeeks: number | null; // بالأسابيع تقريباً
   status: "ahead" | "on_time" | "behind" | "unknown";
   matched: number; // حصص تدريس مطابقة
   unmatched: number; // حصص تدريس لم نعرف موردها
@@ -171,7 +253,7 @@ export function plannedForWeek(flat: FlatResource[], week: number): FlatResource
 /** آخر مورد يُفترض أنه بدأ عند الأسبوع المعطى */
 export function expectedIndexAt(flat: FlatResource[], week: number): number {
   let idx = -1;
-  for (const r of flat) if (r.weekFrom !== undefined && r.weekFrom <= week) idx = Math.max(idx, r.index);
+  for (const r of teachingResources(flat)) if (r.weekFrom !== undefined && r.weekFrom <= week) idx = Math.max(idx, r.index);
   return idx;
 }
 
@@ -186,6 +268,10 @@ export function firstTaughtDates(plan: ProgressionPlan, entries: WeeklyDiaryEntr
   return out;
 }
 
+/**
+ * أين الفوج من التدرج؟ «في الموعد» إن أنهى موارد الأسابيع السابقة ولم يتجاوز موارد هذا الأسبوع؛
+ * متأخر بعدد موارد الأسابيع السابقة التي لم يصلها، ومتقدم بما تجاوز به آخر موارد هذا الأسبوع.
+ */
 export function compareClass(
   plan: ProgressionPlan,
   entries: WeeklyDiaryEntry[],
@@ -193,7 +279,8 @@ export function compareClass(
   today: string,
   breaks: { from: string; to: string }[] = plan.breaks || []
 ): ClassProgress {
-  const flat = flatten(plan);
+  const all = flatten(plan);
+  const flat = teachingResources(all);
   const week = weekNumber(plan.yearStart, today, breaks);
   let reached: FlatResource | null = null;
   let reachedOn: string | undefined;
@@ -202,7 +289,7 @@ export function compareClass(
   for (const e of entries) {
     if (e.className !== className || e.date > today || e.date < plan.yearStart) continue;
     if (!isTeachingEntry(e)) continue;
-    const r = matchEntry(plan, e, flat);
+    const r = matchEntry(plan, e, all);
     if (!r) {
       unmatched++;
       continue;
@@ -215,10 +302,28 @@ export function compareClass(
   }
   const expectedIndex = expectedIndexAt(flat, week);
   const hasWeeks = flat.some((r) => r.weekFrom !== undefined);
+  // أول مورد مبرمج لهذا الأسبوع (أو لما بعده إن لم يُبرمج فيه شيء)
+  const before = flat.filter((r) => r.weekFrom !== undefined && r.weekFrom < week);
+  const lo = before.length ? Math.max(...before.map((r) => r.index)) + 1 : 0;
+  const hi = Math.max(expectedIndex, lo);
+  const at = reached ? reached.index : -1;
   let delta: number | null = null;
-  if (hasWeeks && (reached || expectedIndex >= 0)) delta = (reached ? reached.index : -1) - expectedIndex;
+  let deltaWeeks: number | null = null;
+  if (hasWeeks && (reached || expectedIndex >= 0)) {
+    if (at > hi) delta = at - hi;
+    // أنهى كل ما بُرمج قبل هذا الأسبوع = في الموعد، وإلا فمتأخر بما بقي منه
+    else if (at >= lo - 1) delta = 0;
+    else delta = at - (lo - 1);
+    if (delta < 0) {
+      const next = flat.find((r) => r.index === at + 1);
+      // أسابيع التدريس الفائتة فقط (أسابيع الاختبارات والعطل لا تُحسب)
+      const missed = new Set(flat.filter((r) => r.index > at && r.weekFrom !== undefined && r.weekFrom < week).map((r) => r.weekFrom));
+      deltaWeeks = next?.weekFrom !== undefined ? -Math.max(missed.size, 1) : null;
+    } else if (delta > 0 && reached?.weekFrom !== undefined) deltaWeeks = Math.max(reached.weekFrom - week, 0);
+    else deltaWeeks = 0;
+  }
   const status: ClassProgress["status"] = delta === null ? "unknown" : delta > 0 ? "ahead" : delta < 0 ? "behind" : "on_time";
-  return { className, week, planned: plannedForWeek(flat, week), expectedIndex, reached, reachedOn, delta, status, matched, unmatched };
+  return { className, week, planned: plannedForWeek(all, week), expectedIndex, reached, reachedOn, delta, deltaWeeks, status, matched, unmatched };
 }
 
 export function classesOfLevel(entries: WeeklyDiaryEntry[], level: number): string[] {
@@ -230,7 +335,9 @@ export function statusText(p: ClassProgress): string {
   if (p.status === "on_time") return "في الموعد";
   const n = Math.abs(p.delta || 0);
   const w = n === 1 ? "مورد واحد" : n === 2 ? "موردين" : `${n} موارد`;
-  return p.status === "ahead" ? `متقدم بـ${w}` : `متأخر بـ${w}`;
+  const k = Math.abs(p.deltaWeeks || 0);
+  const ww = k === 0 ? "" : k === 1 ? " (≈ أسبوع)" : k === 2 ? " (≈ أسبوعين)" : ` (≈ ${k} أسابيع)`;
+  return (p.status === "ahead" ? `متقدم بـ${w}` : `متأخر بـ${w}`) + ww;
 }
 
 // ───────── المخطط الشهري ─────────
@@ -260,6 +367,10 @@ export type MonthWeekView = {
   week: number; // رقم الأسبوع الدراسي (0 = قبل بداية السنة أو عطلة)
   holiday: boolean;
   planned: FlatResource[];
+  /** الشهر/الأسبوع الرسمي لهذا الأسبوع إن وُجد، وأعماله الموجهة وسطوره الخاصة */
+  slot?: string;
+  guided?: string;
+  markers: string[];
   /** المنجز لكل فوج: عناوين مختصرة بلا تكرار (المورد المطابق إن عُرف، وإلا عنوان الحصة) */
   done: Record<string, string[]>;
 };
@@ -286,7 +397,20 @@ export function monthView(plan: ProgressionPlan | undefined, entries: WeeklyDiar
       }
       done[c] = list;
     }
-    return { sunday, thursday, week, holiday, planned: week ? plannedForWeek(flat, week) : [], done };
+    let slot: string | undefined;
+    if (plan && !holiday) for (let w = 1; w <= 5 && !slot; w++) if (slotSunday(plan, `${month}:${w}`) === sunday) slot = `${month}:${w}`;
+    const markers = slot ? (plan?.markers || []).filter((m) => m.slot === slot).map((m) => m.text) : [];
+    return {
+      sunday,
+      thursday,
+      week,
+      holiday,
+      planned: week ? plannedForWeek(flat, week) : [],
+      slot,
+      guided: slot ? plan?.guided?.[slot] : undefined,
+      markers,
+      done,
+    };
   });
 }
 
@@ -443,6 +567,8 @@ export function sanitizeProgression(raw: unknown, now = new Date().toISOString()
           if (str(r.lessonId, 80)) out.lessonId = str(r.lessonId, 80);
           if (weekFrom !== undefined) out.weekFrom = weekFrom;
           if (weekTo !== undefined && (weekFrom === undefined || weekTo >= weekFrom)) out.weekTo = weekTo;
+          if (parseSlot(str(r.slot, 10))) out.slot = str(r.slot, 10);
+          if (r.kind === "milestone") out.kind = "milestone";
           return out;
         })
         .filter((r) => r.title),
@@ -455,5 +581,25 @@ export function sanitizeProgression(raw: unknown, now = new Date().toISOString()
     .filter((b) => b.from <= b.to);
   const out: ProgressionPlan = { id: `level-${level}`, level, yearStart, sections, updatedAt: now };
   if (breaks.length) out.breaks = breaks;
+  const rec = (v: unknown, key: RegExp, val: (x: unknown) => string | undefined, max: number) => {
+    const o: Record<string, string> = {};
+    if (v && typeof v === "object")
+      for (const [k, x] of Object.entries(v as Loose).slice(0, max)) {
+        const y = val(x);
+        if (key.test(k) && y) o[k] = y;
+      }
+    return Object.keys(o).length ? o : undefined;
+  };
+  const monthStarts = rec(p.monthStarts, /^\d{4}-\d{2}$/, (x) => (isValidYmd(x) ? (x as string) : undefined), 14);
+  if (monthStarts) out.monthStarts = monthStarts;
+  const guided = rec(p.guided, /^\d{4}-\d{2}:\d$/, (x) => str(x, 200) || undefined, 80);
+  if (guided) out.guided = guided;
+  const markers = (Array.isArray(p.markers) ? p.markers : [])
+    .filter((m): m is Loose => !!m && typeof m === "object" && !!parseSlot(str((m as Loose).slot, 10)) && !!str((m as Loose).text, 200))
+    .slice(0, 30)
+    .map((m) => ({ id: str(m.id, 60) || newProgressionId("mk"), slot: str(m.slot, 10), text: str(m.text, 200) }));
+  if (markers.length) out.markers = markers;
+  if (str(p.directorate, 80)) out.directorate = str(p.directorate, 80);
+  if (str(p.schoolYear, 20)) out.schoolYear = str(p.schoolYear, 20);
   return out;
 }

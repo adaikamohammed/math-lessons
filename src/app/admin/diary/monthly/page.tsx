@@ -72,7 +72,10 @@ export default function MonthlyPlanPage() {
   }
 
   const plannedText = (v: (typeof view)[number]) =>
-    weekOf(v.sunday).planned ?? (v.holiday ? "عطلة" : v.planned.map((r) => r.title).join("\n"));
+    weekOf(v.sunday).planned ??
+    (v.holiday ? "عطلة" : [...v.markers, ...v.planned.map((r) => (r.kind ? `• ${r.title}` : r.title))].join("\n"));
+  const weekName = (v: (typeof view)[number]) =>
+    v.holiday ? "عطلة" : v.slot ? `الأسبوع ${v.slot.slice(-1).padStart(2, "0")}` : v.week ? `الأسبوع ${v.week}` : "—";
 
   return (
     <main dir="rtl" className="min-h-screen bg-linear-to-b from-sky-50/50 to-white pb-20 text-gray-900">
@@ -167,10 +170,11 @@ export default function MonthlyPlanPage() {
               {view.map((v) => (
                 <tr key={v.sunday} className={v.holiday ? "bg-gray-50" : ""}>
                   <td className="p-2">
-                    <div className="font-black">{v.holiday ? "عطلة" : v.week ? `الأسبوع ${v.week}` : "—"}</div>
+                    <div className="font-black">{weekName(v)}</div>
                     <div className="text-[10px] text-gray-500">
                       {dm(v.sunday)} ← {dm(v.thursday)}
                     </div>
+                    {v.guided && <div className="mt-1 rounded bg-violet-50 px-1 text-[10px] font-bold text-violet-800">{v.guided}</div>}
                   </td>
                   <td className="p-2">
                     <textarea rows={3} className={area} value={plannedText(v)} onChange={(e) => editWeek(v.sunday, { planned: e.target.value })} />
@@ -231,10 +235,11 @@ export default function MonthlyPlanPage() {
               {view.map((v) => (
                 <tr key={v.sunday} className="dp-avoid">
                   <td>
-                    <b>{v.holiday ? "عطلة" : v.week ? `الأسبوع ${v.week}` : ""}</b>
+                    <b>{weekName(v)}</b>
                     <div style={{ fontSize: "8pt" }}>
                       {dm(v.sunday)} - {dm(v.thursday)}
                     </div>
+                    {v.guided && <div style={{ fontSize: "8pt", marginTop: "1mm" }}>أعمال موجهة: {v.guided}</div>}
                   </td>
                   <td style={{ whiteSpace: "pre-wrap" }}>{plannedText(v)}</td>
                   {classes.map((c) => (

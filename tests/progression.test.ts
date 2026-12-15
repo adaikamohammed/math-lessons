@@ -90,8 +90,8 @@ describe("progression matching", () => {
     expect(compareClass(PLAN, onTime, "1م1", today)).toMatchObject({ week: 3, status: "on_time", delta: 0 });
     const behind = [E({ date: "2026-09-28", lessonTitle: "المورد 1", section: "المقطع 1" }), E({ date: "2026-10-04", lessonTitle: "فراغ" })];
     const b = compareClass(PLAN, behind, "1م1", today);
-    expect(b).toMatchObject({ status: "behind", delta: -2, matched: 1 });
-    expect(statusText(b)).toBe("متأخر بـموردين");
+    expect(b).toMatchObject({ status: "behind", delta: -1, deltaWeeks: -1, matched: 1 });
+    expect(statusText(b)).toBe("متأخر بـمورد واحد (≈ أسبوع)");
     const ahead = [E({ date: "2026-10-05", lessonTitle: "المستقيمات المتعامدة والمتوازية" })];
     expect(compareClass(PLAN, ahead, "1م1", today)).toMatchObject({ status: "ahead", delta: 1 });
     // فوج آخر وحصة في المستقبل لا تُحسب

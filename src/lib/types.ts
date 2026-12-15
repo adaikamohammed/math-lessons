@@ -444,6 +444,10 @@ export type ProgressionResource = {
   lessonId?: string;
   weekFrom?: number; // الأسبوع الدراسي (1 = أول أسبوع من السنة)
   weekTo?: number;
+  /** الشهر والأسبوع فيه كما في التدرج الرسمي: "YYYY-MM:w" (يُقدَّم على weekFrom) */
+  slot?: string;
+  /** محطة (وضعية انطلاقية، تقويم، وظيفة، فرض، إدماج...) وليست مورداً معرفياً: لا تُحسب في المقارنة */
+  kind?: "milestone";
 };
 
 /** مقطع تعلمي في التدرج السنوي */
@@ -461,6 +465,14 @@ export type ProgressionPlan = {
   yearStart: string; // YYYY-MM-DD: أحد أول أسبوع دراسي
   breaks?: { from: string; to: string }[]; // العطل: أسابيعها لا تُحسب
   sections: ProgressionSection[];
+  /** أول أحد لكل شهر إن خالف الحساب الآلي: { "2026-10": "2026-10-04" } */
+  monthStarts?: Record<string, string>;
+  /** أعمال موجهة لكل أسبوع: { "2026-10:1": "إدماج جزئي" } */
+  guided?: Record<string, string>;
+  /** سطور خارج المقاطع (تقويم تشخيصي، اختبارات الفصل...) */
+  markers?: { id: string; slot: string; text: string }[];
+  directorate?: string; // مديرية التربية لولاية
+  schoolYear?: string; // 2026/2027
   updatedAt?: string;
 };
 
